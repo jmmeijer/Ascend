@@ -4,7 +4,7 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.3 · First settlement design v0.1. No playable build yet.
+**Status** · Game concept v0.3 · First settlement design v0.2. No playable build yet.
 
 ## First experiment
 
