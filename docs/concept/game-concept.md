@@ -1,78 +1,130 @@
 # Ascend · Game concept
 
-[Home](../../README.md) · v0.1 · Working title
+[Home](../../README.md) · Version 0.2 · Working title · 19 December 2026
+
+**Single-player 3D god game and real-time strategy · Browser · Mouse and keyboard or touch**
 
 ## The promise
 
-You begin as a shaman who can summon a cloud just large enough to save a patch of crops. Generations later, you can steer a hurricane. When you return to that first valley, the ridge you raised to protect a handful of huts still determines where the city ends.
+Begin as a mortal shaman, reshape the land and lead a tribe across generations as you ascend to godhood. You can conquer a settlement in a day. What would it take for its people to worship you a century later?
 
-Ascend combines a god game with real-time strategy. It is for players who enjoy shaping terrain, watching settlements grow and discovering how a small intervention can change the course of a civilisation. The first release direction is single-player in a browser, with mouse and touch controls.
+Your first rain cloud is just large enough to save a patch of crops. Generations later, you can steer a hurricane. When you return to that first valley, the ridge you raised to protect a handful of huts still determines where the city ends.
 
-## What the player does
+## Who plays and why
 
-Scout the land, learn what people need, then decide when to intervene. Lead a character directly, give orders to a settlement or reshape the environment. Observe who benefits, who suffers and who decides to follow you. Spend the faith you earn on further interventions. New knowledge and powers open routes to other territories and eventually other planets.
+Ascend is for players who enjoy setting a living world in motion and watching people respond. A player who loves simulation might follow a single family across the strait to see where they settle. A strategy player might study that same crossing to decide how to defend the harvest. Both should be able to see what their decisions changed.
 
-Three time scales make this loop work.
+The first few minutes should reward curiosity. Can I join those islands? Will anyone cross? As the tribe grows, curiosity gives way to attachment and responsibility. A storm that once looked spectacular from orbit becomes a difficult choice when you recognise the village in its path.
 
-| Time scale | Decision | Visible consequence |
+The proposed campaign gives these experiments a purpose. A free-form sandbox is a possible later mode. During a crisis, players should have time to read the terrain and weigh the consequences. Precise, rapid unit selection should rarely decide the outcome.
+
+## Five design pillars
+
+| Pillar | How it guides a design choice |
+| --- | --- |
+| Ascend | Each new rank changes what you can do or where you can act. A shaman travels to a field. A deity can answer a distant prayer. |
+| Shape the world | An altered landscape changes someone's options. A causeway carries relief supplies and opens a route for raiders. |
+| Guide a living civilisation | People make routine decisions for themselves. Let the player discover why a farmer fled or a soldier refused an order. |
+| Choose your divinity | Give mercy a cost and coercion an immediate advantage. Let different communities judge the same act differently. |
+| Leave a legacy | Keep enough evidence of past decisions for players to recognise their handiwork generations later. |
+
+## Core gameplay loop
+
+From above, rotate the globe and follow a dry riverbed down to a village. Select a farmer to learn why the fields are empty. Take direct control of your shaman to reach the village, direct the construction of a storehouse or spend faith on rain. While you decide, villagers keep working and rival tribes pursue their own interests.
+
+The recurring decision is **where to intervene and what to leave to your people**. Inspect the result, see who benefited and use the new situation to choose your next move. Active worshippers generate faith to spend on miracles. Knowledge and practice open new abilities. A frightened settlement might obey your orders while offering very little worship.
+
+### The Narrow Crossing
+
+Your people have food but little room to grow. Across a shallow strait, a rival village faces a failed harvest. You have enough faith for one intervention.
+
+- **Send rain.** Saving the crop may win your first followers across the water. Your own tribe must wait for more land. Once the newcomers begin to worship, their faith can help you raise a crossing and deliver supplies.
+- **Raise a causeway.** Lead fighters across and seize the storehouse. The rival leaders may surrender, but the families who lost their food have little reason to pray to you. The route back to your village is now open to them too.
+
+You can change course. If you send relief after a raid, the people who received the food may remember both events. A player should be able to select a household and understand why its members disagree about you.
+
+| Time scale | Decision | Evidence in the world |
 | --- | --- | --- |
-| Seconds | Raise a causeway while your shaman is stranded | A route appears across the water |
-| Seasons | Keep the crossing open or cut it during a raid | Both traders and raiders depend on the same route |
-| Generations | Entrust the crossing to a priesthood or a council | A sacred site or a trading town grows around it |
+| Seconds | Cut a channel through the causeway during a raid | Fighters turn back. A relief party is stranded too. |
+| Seasons | Reopen the route before harvest or keep it closed | Traders return or the villages grow apart. |
+| Generations | Entrust the crossing to priests or a town council | Pilgrims gather at a shrine or merchants build a port. |
 
-The longer time scales are campaign goals. The prototype tests the first interaction.
+These longer consequences illustrate the campaign vision. The [first settlement scenario](../design/first-settlement.md) tests the two routes to victory on a much smaller scale.
 
-## Design pillars
+## A world where gods have to earn their place
 
-- **Shape the land.** Terrain determines routes, settlement sites and access to resources. A changed coastline should explain a changed strategy.
-- **Live among your followers.** Begin with a vulnerable, directly controlled shaman. Later, take control of selected champions and act at a distance through worshippers.
-- **Give inhabitants agency.** People gather, build and respond to danger on their own. A player should be able to understand why someone fled, joined or refused an order.
-- **Make power tempting.** Coercion can solve a crisis quickly. Mercy can cost precious time. Communities remember what happened to them.
-- **Offer more than one way to win.** Conversion and military conquest are the first two routes. Prosperity, diplomacy and alliances can follow.
-- **Let history accumulate.** Preserve significant changes to landscapes, characters and cultures across generations. Carry the player's identity between worlds.
+The first world is a temperate sphere of sheltered bays, wooded ridges and fertile plains. Two prehistoric tribes of the same humanoid species share it. Their disagreements arise from competing needs, loyalties and beliefs. People can adopt a new religion while remaining loyal to their own village.
 
-## A choice the world can remember
+Gods and magical forces exist here. Mortals can learn magic independently, investigate miracles and build tools that once seemed impossible. As settlements grow into cities, a community might dig irrigation channels, cultivate enchanted crops or continue to pray for rain. Generations later, its descendants might ask why the being who once saved their fields still deserves a temple.
 
-Two villages face drought. A single rain cloud can save either harvest. Saving the other village could win converts at the cost of hunger at home. Keeping the rain for your own fields might invite refugees. A third option is to seize the other village's stores.
+### Four ways to grow
 
-The people involved should explain the outcome. A farmer may thank you for the harvest while a displaced family fears your soldiers. Track who witnessed an act and who bore its consequences. Whether there is also a universal moral alignment remains open.
-
-## Progression
-
-| Track | Early choices | Long-term possibilities |
+| Track | Early decisions | Later possibilities |
 | --- | --- | --- |
-| Character | Mobility, leadership, persuasion | Champions, possession and divine manifestations |
-| Divine mastery | Small rain cloud, raising and lowering soil | Storms, hurricanes and reshaping continents |
-| Civilisation | Shelters, storage and cultivation | Cities, engineering, industry and computing |
-| Mortal magic | Rituals, charms and trained practitioners | Magical academies, enchanted machinery and living constructs |
+| Character | Develop persuasion, mobility or leadership | Lead through chosen champions, possess a follower or manifest an avatar |
+| Divine mastery | Learn local miracles and shape small patches of soil | Steer storms, raise islands and intervene across great distances |
+| Civilisation | Build shelters, store food and cultivate fields | Develop cities, industry, aviation and computing |
+| Mortal magic | Teach rituals and train practitioners | Found magical academies, animate constructs and enchant machinery |
 
-Each upgrade should change a decision. A small cloud waters one field. Sustained rain covers a settlement and makes paths muddy. Wind lets the player steer a storm. A thunderstorm threatens buildings. A hurricane puts an entire coastline at risk, including friendly ports. Retain the cheaper, precise powers after larger ones unlock.
+Buildings and discoveries should open related choices. A storehouse makes surplus food useful. Cultivation makes a permanent settlement viable. Together they give players a reason to protect a field long after the first harvest.
 
-The broad historical arc runs from hunter-gatherers through agriculture, ancient cities, medieval kingdoms and the Renaissance into industrial and modern societies. These are reference points for scale. Societies can develop different answers to the same need. One might build railways, another portals, and another engines driven by bound spirits.
+Divine mastery should preserve the usefulness of earlier powers. A small cloud saves one field cheaply. Sustained rain waters a valley but turns roads to mud. Wind lets you steer a storm. A thunderstorm threatens buildings. A hurricane puts an entire coast at risk, including friendly ports. Even a god who can summon a hurricane has good reason to keep the little cloud.
 
-As people learn irrigation, rain becomes less essential. They can accept that their deity exists and still question why it deserves worship. That tension gives the late game a problem that greater destructive power alone cannot solve.
+The historical arc runs from hunter-gatherers through agriculture, ancient cities, medieval kingdoms and the Renaissance into industrial and modern societies. Different cultures can reach comparable capabilities by different routes. One builds railways, another opens portals, a third powers locomotives with bound spirits.
 
-## A campaign of worlds
+### Beyond the first planet
 
-Start on a temperate planet with one humanoid species and two tribes. Later planets can differ in gravity, day length, ocean coverage, seasonal patterns, vegetation colours, fauna and magical conditions. Make each difference matter to a decision.
+The proposed campaign lets players carry learned powers to new planets while relying on local worship to use them. Arriving with the knowledge to summon a storm and barely enough faith for a shower gives an experienced god a reason to listen to strangers.
 
-- On an ocean world, amphibious inhabitants can cross a strait that stops a land army. The same causeway that helps invaders might expose a reef settlement.
-- On a volcanic world, ash may bury fields while exposing valuable minerals. A rain miracle becomes a scarce strategic resource.
-- On a low-gravity world, flight could change where settlements are defensible. Test what gravity changes before introducing a new movement system.
+Every new world should challenge a familiar strategy. On an ocean planet, amphibious inhabitants can cross a strait that stops an invading army. Raising a causeway might bury their reef farms. On a volcanic planet, ash can destroy crops while exposing mineral deposits.
 
-Species define biological possibilities. Culture, religion and political allegiance develop separately. Over generations, environmental pressures or divine intervention may change inherited traits. Evolution, returning to persistent planets and creating new life are expansion ideas.
+Later worlds may have different gravity, weather cycles, colours, wildlife and intelligent species. Biology shapes how creatures live and move. Culture, government and religion can develop independently. Evolution across generations, revisiting worlds that changed in your absence and creating new species remain longer-term possibilities.
 
-Proposed campaign rule: the player retains learned powers between worlds, while local worship determines what they can afford to cast. This gives a powerful deity a reason to engage with a new population. Test this when a second world exists.
+## What counts as victory?
 
-## Look and feel
+In the first settlement scenario, secure the neighbouring village's voluntary patronage or compel its leadership to surrender. **Conversion changes worship. Conquest changes control.** The proposed defeat condition is losing both the shaman and the final follower. The wider campaign can revisit mortality once we have tested that rule.
 
-Use readable, stylised 3D terrain. Distinct shores, silhouettes and moving clouds should help players judge scale and direction. Keep the point under the cursor or fingers stable while navigating. At village height, a person should be recognisable. From orbit, a storm should be recognisable. Let sound carry the transition from individual voices to wind and distant thunder.
+The proposed campaign objective is to rise from a local shaman to a deity capable of founding a world. Each planet should present a local problem worth solving before departure. Whether players must dominate an entire planet to leave is still open.
 
-## Questions to resolve through play
+Replay the same strait with a different first miracle to see how loyalties change. Then try another geography where that strategy carries a different cost. A useful test of replayability is whether a player can explain why a previous winning move would be a mistake this time.
 
-1. Does faith create divinity, sustain it or amplify an existing gift? What happens when the final follower leaves?
-2. Can a shaman die permanently, and who can act while the shaman is absent?
-3. Should rival gods negotiate, share followers or form pantheons?
-4. When a planet is left behind, which changes are worth simulating on return?
+## Design influences and identity
 
-[First settlement scenario](../design/first-settlement.md) · [Roadmap](../roadmap.md)
+| Reference | What we want to explore |
+| --- | --- |
+| Populous | Sculpting terrain and navigating small planets as strategic skills |
+| Black & White | A personal relationship with worshippers and the temptation to abuse power |
+| Dungeon Keeper | Autonomous inhabitants with their own needs and opportunities for direct control |
+| Age of Empires | Settlement planning, research dependencies and territorial conflict |
+| Civilization | Decisions whose significance changes across historical eras |
+| Spore | The surprise of discovering unfamiliar life on other planets |
+
+Ascend brings these influences together around a question that grows harder as you succeed. **If you teach people to thrive without you, why should they keep you as their god?** A canal that frees a village from drought is an engineering triumph. It may also cost you your most devoted worshippers.
+
+## Visual and sound direction
+
+Use stylised 3D forms and a continuous sense of place from orbit to village height. The tone should invite playful experimentation and give its consequences weight. The following views describe the intended experience at different stages of play.
+
+- **From orbit**, a pale crescent of sand separates deep water from wooded slopes. Broken cloud shadows reveal the curve of the planet. A forked ridge helps the player find the same bay after a full rotation. Wind and distant thunder dominate.
+- **At the settlement**, the shaman stands among ordinary people. A distinctive silhouette keeps the character readable beside huts, fields and a small shrine. Footsteps, tools and conversation become audible as the camera descends.
+- **During a miracle**, wet stone breaks the surface of the strait. Water recedes along the rising ridge and the first travellers gather at the shore. Their hesitation and the sound of shifting earth tell the player what the intervention means.
+
+Keep the forked ridge, the two settlements and the strait geographically consistent across views. A player should recognise the place before reading a label.
+
+## Scope and next decisions
+
+| Stage | What it should establish |
+| --- | --- |
+| [Terrain proof of concept](../functional/terrain-poc.md) | On an uninhabited globe, find two islands, raise a crossing and cut it open again. Is the camera comfortable and the terrain satisfying to shape? |
+| [First playable scenario](../design/first-settlement.md) | One shaman, two tribes, basic settlement growth, faith and rain. Can the same map support conversion and conquest with visibly different outcomes? |
+| Core game direction | Linked scenarios, character and civilisation development, moral consequences and a growing range of divine powers. Does greater power create harder choices? |
+| Long-term vision | Persistent planets, evolving species, advanced magical and technological societies and the possibility of creating worlds. |
+
+### Questions to resolve through play
+
+1. **First settlement** — Can players explain why a conquered village obeys but withholds worship? Would a global morality score help or obscure those local reactions?
+2. **First loss** — Does faith create divinity, sustain it or amplify an existing gift? Can anyone act while the shaman is dead?
+3. **First change of age** — When irrigation replaces routine rain miracles, what makes players feel proud of their people and still eager to intervene?
+4. **Second planet** — What earns passage, which powers travel with the player and what should change on the first world during their absence?
+
+[Development roadmap](../roadmap.md)
