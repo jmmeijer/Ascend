@@ -1,6 +1,6 @@
 # Ascend · Game concept
 
-[Home](../../README.md) · Version 0.2 · Working title · 19 December 2026
+[Home](../../README.md) · Version 0.3 · Working title · 19 December 2026
 
 **Single-player 3D god game and real-time strategy · Browser · Mouse and keyboard or touch**
 
@@ -101,15 +101,45 @@ Replay the same strait with a different first miracle to see how loyalties chang
 
 Ascend brings these influences together around a question that grows harder as you succeed. **If you teach people to thrive without you, why should they keep you as their god?** A canal that frees a village from drought is an engineering triumph. It may also cost you your most devoted worshippers.
 
+## From orbit to Eldara
+
+These five concept illustrations follow the player from choosing a world to changing its geography. They show the intended experience across several stages of development. The [terrain PoC](../functional/terrain-poc.md) tests navigation and sculpting on an uninhabited planet. The names, controls, resource counts and faith costs shown here are provisional.
+
+### 01 · Celestial view
+
+![Aethea selected in a star system with routes to Pyrath and Thalasson and a purple world beyond.](art/01-celestial.webp)
+
+*Choose a world.* The selected planet comes forward so its climate and coastline are visible before entry. Aethea’s blue strait gives the player a landmark to follow as the camera descends. This view belongs to the later multi-world campaign.
+
+### 02 · Planetary overview
+
+![A rotating globe shown with teal Eldara and amber Varak marked on opposite shores of a narrow strait.](art/02-planetary.webp)
+
+*Find the crossing.* Rotate the globe, switch between terrain, territories, faith and resources, then select a settlement to approach it. Comparing political borders with religious influence should reveal where a ruler has gained land but few believers.
+
+### 03 · Regional view
+
+![Eldara’s crooked thatched huts and timber lookout stand on the western bank above the shallows.](art/03-regional.webp)
+
+*Read the land.* The creek and woodland explain why the tribe settled here. Across the meadow, two sandy points almost meet. From this height, the player should spot the shortest crossing and see how little stands between the beach and the village.
+
+### 04 · Settlement view
+
+![Taro stands inside a turquoise selection ring with work options visible. A sleeping villager has a Zzz marker and the shaman has a sun symbol.](art/04-settlement.webp)
+
+*Find someone to help.* Taro’s pause symbol means he is awake and available for work. The neighbour beside the creek is resting. A small “Zzz” lets the player tell them apart without opening either character’s details. The sun marks the shaman even when the village gets busy.
+
+### 05 · Divine intervention
+
+![The shaman raises a causeway from Eldara’s shore. Water spills off the emerging earth beneath a gold brush ring, with a cost of 12 faith displayed.](art/05-divine-intervention.webp)
+
+*Decide whether to finish the crossing.* The brush marks the next patch of seabed to rise. The player can see the cost beside the brush and their remaining faith above. Water still separates the two shores. One more stretch of dry land could let food carriers cross or give raiders a way into Eldara.
+
 ## Visual and sound direction
 
-Use stylised 3D forms and a continuous sense of place from orbit to village height. The tone should invite playful experimentation and give its consequences weight. The following views describe the intended experience at different stages of play.
+Keep the coastline recognisable as the camera moves. From orbit, cloud bands and the curve of the planet convey scale. Near the ground, use muted greens, weathered timber and ochre clay so teal tribal markings and gold interaction cues stay legible. Crooked roofs and exaggerated postures give the village character. A worker buckling under a load of wood should be recognisable before the player can see their expression.
 
-- **From orbit**, a pale crescent of sand separates deep water from wooded slopes. Broken cloud shadows reveal the curve of the planet. A forked ridge helps the player find the same bay after a full rotation. Wind and distant thunder dominate.
-- **At the settlement**, the shaman stands among ordinary people. A distinctive silhouette keeps the character readable beside huts, fields and a small shrine. Footsteps, tools and conversation become audible as the camera descends.
-- **During a miracle**, wet stone breaks the surface of the strait. Water recedes along the rising ridge and the first travellers gather at the shore. Their hesitation and the sound of shifting earth tell the player what the intervention means.
-
-Keep the forked ridge, the two settlements and the strait geographically consistent across views. A player should recognise the place before reading a label.
+Let wind and distant thunder give way to the creek, chopping wood and conversation. As the causeway rises, a low rumble and the rush of draining water draw attention to the brush. The villagers’ reactions should still be audible when the ground settles.
 
 ## Scope and next decisions
 
