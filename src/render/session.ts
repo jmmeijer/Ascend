@@ -4,23 +4,30 @@ import { SceneInstrumentation } from "@babylonjs/core/Instrumentation/sceneInstr
 import { FrameMeter } from "./metrics";
 import { planetScene } from "./planet";
 
+export class PhysicsError extends Error {}
 export type Backend = "WebGPU" | "WebGL 2";
 export async function render(
   canvas: HTMLCanvasElement,
   backend: Backend,
   lost: () => void,
+  show?: (message: string) => void,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   const meter = new FrameMeter();
   const pause = () => meter.pause();
   let instrumentation: SceneInstrumentation | undefined;
   const resize = () => engine?.resize();
+  let lab:
+    | Awaited<ReturnType<typeof import("../physics/drop").dropScene>>["lab"]
+    | undefined;
   const dispose = () => {
     canvas.removeEventListener("webglcontextlost", lost);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", pause);
     instrumentation?.dispose();
     engine?.stopRenderLoop();
+    lab?.dispose();
+    lab = undefined;
     engine?.dispose();
     engine = undefined;
   };
@@ -48,7 +55,15 @@ export async function render(
     const active = engine;
     if (active.isWebGPU) active.onContextLostObservable.addOnce(lost);
     else canvas.addEventListener("webglcontextlost", lost, { once: true });
-    const { scene, globe } = planetScene(active);
+    const fixture = show
+      ? await import("../physics/drop")
+          .then((m) => m.dropScene(active, show))
+          .catch((cause) => {
+            throw new PhysicsError("Havok failed", { cause });
+          })
+      : planetScene(active);
+    lab = fixture.lab;
+    const { scene, target } = fixture;
     instrumentation = new SceneInstrumentation(scene);
     const info = active.getInfo();
     const gpu = [
@@ -68,13 +83,13 @@ export async function render(
         15000,
       );
       let drawn = false;
-      globe.onAfterRenderObservable.addOnce(() => {
+      target.onAfterRenderObservable.addOnce(() => {
         drawn = true;
       });
       active.runRenderLoop(() => {
         try {
-          if (!reduced.matches)
-            globe.rotation.y += Math.min(active.getDeltaTime(), 50) * 0.00008;
+          if (!lab && !reduced.matches)
+            target.rotation.y += Math.min(active.getDeltaTime(), 50) * 0.00008;
           scene.render();
           if (!document.hidden) meter.frame(performance.now());
           if (drawn) {
@@ -92,6 +107,7 @@ export async function render(
     });
     return {
       dispose,
+      lab,
       gpu,
       stats: () => ({
         sample: meter.latest,

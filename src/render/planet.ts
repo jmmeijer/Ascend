@@ -51,5 +51,5 @@ export function planetScene(engine: AbstractEngine) {
   const material = new StandardMaterial("paint", scene);
   material.specularColor = new Color3(0.08, 0.11, 0.14);
   globe.material = material;
-  return { scene, globe };
+  return { scene, target: globe, lab: undefined };
 }

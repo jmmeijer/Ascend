@@ -19,7 +19,7 @@ export function diagnostics(getSession: () => Session | undefined) {
     const frame = session?.stats();
     const sample = frame?.sample;
     const rows: Record<string, string> = {
-      Build: "M01.1 · " + import.meta.env.VITE_ASCEND_BUILD,
+      Build: "M02 · " + import.meta.env.VITE_ASCEND_BUILD,
       Renderer: session?.backend ?? "Inactive",
       WebGPU: webGPU,
       GPU: session?.gpu || "Unavailable",
@@ -36,6 +36,7 @@ export function diagnostics(getSession: () => Session | undefined) {
       "Viewport (CSS px)": resolution(innerWidth, innerHeight),
       "Render (px)": frame ? resolution(frame.width, frame.height) : "—",
       "Pixel ratio": String(devicePixelRatio),
+      ...session?.lab?.report(),
     };
     for (const [key, value] of Object.entries(rows)) {
       let cell = cells.get(key);
