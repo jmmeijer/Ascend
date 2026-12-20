@@ -6,6 +6,12 @@ Ascend is a browser-based strategy game about a shaman who can reshape the land.
 
 **Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M01 rendering laboratory. Gameplay is still in design.
 
+## Test in your browser
+
+[Open Ascend](https://jmmeijer.github.io/Ascend/) · [Force WebGL 2](https://jmmeijer.github.io/Ascend/?backend=webgl2) · [Deployment history](https://github.com/jmmeijer/Ascend/actions/workflows/ci.yml)
+
+The public test build updates after successful main checks. Look for the renderer name below the planet. When reporting an issue, include your device, browser, renderer and what happened. Pull requests run tests without publishing.
+
 ## Run locally
 
 Use Node.js 24.24.0 (see `.nvmrc`) and npm 11.21.3. From the repository root run
