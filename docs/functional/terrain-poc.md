@@ -1,6 +1,6 @@
 # Terrain playground · Functional design
 
-[Home](../../README.md) · v0.2 · First engineering milestone
+[Home](../../README.md) · v0.3 · First engineering milestone
 
 **Question** — Is it enjoyable to navigate and reshape a small planet on a laptop and a phone?
 
@@ -22,9 +22,12 @@ Open a static web page, grab the globe, zoom to a strait, raise a crossing and c
 | Restore local view | Return button in orbit | Return button in orbit |
 | Stop sculpting | Escape or Navigate | Navigate |
 | Adjust view with buttons | Zoom ±, rotate left/right, tilt up/down | Same controls in the camera panel |
+| Brush radius and strength | Use on-screen size and strength controls | Same controls above the toolbar |
 | Toggle reference pin | Landmarks button | Landmarks button |
 
 Start in Navigate. A brush press previews only. Begin applying edits after a drag of 6 CSS pixels (trial threshold). A tap in Navigate marks the release point. Before a local view exists, Return focuses the starting landmark. Shift + left-drag and middle-drag take priority over sculpting. Escape ends the stroke and preserves edits already made. Keep the active tool visible. A second touch ends the brush stroke before starting navigation. A gesture that starts on a control must never edit land underneath it. Provide a visible route back to Navigate.
+
+Apply the [brush rules](../design/terrain-manipulation.md#the-brush) once per stroke, using the strongest influence at each point. Preserve the original press location as the start of the stroke once the drag threshold is reached. Free playground strokes require no mana or confirmation.
 
 ## Acceptance checks
 
@@ -51,6 +54,10 @@ Start in Navigate. A brush press previews only. Begin applying edits after a dra
 | T07 | Tap with a brush, drag off a UI control, then try Shift + left-drag with a brush armed | None of these gestures changes elevation. |
 | T08 | Interrupt a stroke with Overview, focus loss or pointer cancellation | Retain completed samples. No new edits occur before a fresh stroke. |
 | T09 | Drag a brush beyond the visible rim and back | Never edit the hidden side or connect across empty space. A fresh stroke is required. |
+| T10 | Trace the same straight path slowly and quickly from identical terrain | Same ridge within one percent of full brush strength in elevation, with no gaps. |
+| T11 | Stop mid-drag, retrace the same path, then repeat as a separate Raise stroke | No additional height during the pause or retrace. A fresh stroke raises the ridge further. |
+| T12 | Set each radius and strength at a fixed location, then zoom | The outline follows the 1:2:4 radius ratio. Stronger passes move more ground on an unclamped patch. Zoom preserves physical radius. |
+| T13 | Flatten from a submerged point towards a beach | Preview indicates the sampled depth. Dry land moves towards that depth and water appears as it crosses sea level. |
 | D01 | Change resolution using the same seed | A regeneration warning precedes loss of edits and the selected resolution is reported |
 | D02 | Force WebGL 2, then use WebGPU where available | Both paths allow the same edits. If neither works, show an actionable compatibility message |
 | D03 | Toggle performance display | Show backend, seed, resolution, frame time, FPS, visible chunks, triangles and draw calls |

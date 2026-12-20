@@ -4,7 +4,7 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.5 · GDD-00 v0.4 · GDD-01 v0.1 · GDD-02 v0.1. No playable build yet.
+**Status** · Game concept v0.5 · GDD-00 v0.5 · GDD-01 v0.1 · GDD-02 v0.1 · GDD-03 v0.1. No playable build yet.
 
 ## First experiment
 
@@ -18,6 +18,7 @@ Can a player find a pair of islands, raise a causeway between them and cut a cha
 | [GDD-00 · Game design overview](docs/design/game-design-overview.md) | Shared gameplay rules, player control, system interactions and progression |
 | [GDD-01 · World generation](docs/design/world-generation.md) | Planet sizes, environmental difficulty and playable starting locations |
 | [GDD-02 · World navigation](docs/design/world-navigation.md) | Globe navigation, camera controls, targeting and first-person possession |
+| [GDD-03 · Terrain manipulation](docs/design/terrain-manipulation.md) | Sculpting tools, live coastlines, paid miracles and later water experiments |
 | [Level 1 · The First Believer](docs/design/first-believer.md) | One rain cloud, one farmer and the first conversion |
 | [The Narrow Crossing](docs/design/first-settlement.md) | How terrain, faith, conversion and conflict could work together |
 | [Terrain PoC](docs/functional/terrain-poc.md) | Controls, acceptance tests and performance targets |

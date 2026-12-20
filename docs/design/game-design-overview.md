@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Version 0.4 · Design draft · 20 December 2026**
+**Version 0.5 · Design draft · 20 December 2026**
 
 Ascend is a single-player browser strategy game. You begin as a mortal shaman whose own devotion powers a gift from a patron deity. Your people can solve problems for themselves. You decide when to lead them, when to spend mana changing their world and when to let them live with the consequences.
 
@@ -165,6 +165,6 @@ Run the first two tests in the terrain PoC. Save the rest for the [scenario play
 | --- | --- |
 | [GDD-01 · World generation and planetary systems](world-generation.md) | What scale, landmarks and shore geometry make a generated world worth exploring and editing? |
 | [GDD-02 · Camera, navigation and player interaction](world-navigation.md) | How does a player move between globe and beach without losing a target or editing accidentally? |
-| GDD-03 (planned) · Terrain manipulation and environmental systems | How do brush size, slope and coastline feedback make the result of a stroke predictable? |
+| [GDD-03 · Terrain manipulation and environmental systems](terrain-manipulation.md) | How do brush size, slope and coastline feedback make the result of a stroke predictable? |
 
 Keep rendering and storage decisions in the [technical design](../technical/world-model.md). Record control bindings and measurable acceptance checks in the [functional design](../functional/terrain-poc.md). Add a new gameplay rule here only when more than one system needs to agree on it.
