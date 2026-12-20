@@ -1,13 +1,4 @@
-export async function start(
-  image: Pick<HTMLImageElement, "decode">,
-  status: Pick<HTMLElement, "textContent" | "dataset">,
-) {
-  try {
-    await image.decode();
-    status.textContent = "Project ready";
-    status.dataset.state = "ready";
-  } catch {
-    status.textContent = "Artwork unavailable. Reload to retry.";
-    status.dataset.state = "error";
-  }
+import type { Backend } from "../render/session";
+export function candidates(forceGL: boolean, available: boolean): Backend[] {
+  return !forceGL && available ? ["WebGPU", "WebGL 2"] : ["WebGL 2"];
 }

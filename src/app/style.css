@@ -5,67 +5,130 @@ body {
   margin: 0;
   color: #ffedc5;
   background: radial-gradient(
-    ellipse at 50% 43%,
-    #144255,
-    #091e2b 61%,
-    #06131e
+    ellipse at 50% 45%,
+    #174159,
+    #08192b 50%,
+    #030c18
   );
 }
 main {
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
-  max-width: 90rem;
+  max-width: 96rem;
   margin: auto;
-  padding: clamp(1rem, 4vw, 4rem);
+  padding: clamp(1rem, 4vw, 3rem);
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 28% 18%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 52% 62%, #ffe4ac, transparent),
+    radial-gradient(1px 1px at 70% 41%, #cef, transparent);
+  background-size:
+    101px 97px,
+    211px 181px,
+    137px 131px;
 }
 header,
-footer {
+footer,
+h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  font: 600 clamp(0.62rem, 1.3vw, 0.78rem)/1.5 system-ui;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  gap: 0.65rem;
+}
+header,
+footer {
+  font: 600 clamp(0.63rem, 1.3vw, 0.78rem)/1.5 system-ui;
+  letter-spacing: 0.1em;
   color: #b1d1cf;
 }
-header span {
-  color: #ffcb83;
+header {
+  text-transform: uppercase;
+  text-align: right;
+}
+h1 {
+  font:
+    normal clamp(0.94rem, 2vw, 1.6rem) Georgia,
+    serif;
+  letter-spacing: 0.18em;
+  color: #ffedc5;
+  margin: 0;
+}
+img {
+  width: clamp(2.6rem, 6vw, 4.5rem);
+  height: auto;
 }
 section {
   text-align: center;
   align-self: center;
-  padding: 2rem 0;
 }
-img {
-  display: block;
-  width: min(100%, 32.5rem);
-  height: auto;
+#planet {
+  position: relative;
+  width: min(86vw, 62svh, 48rem);
+  aspect-ratio: 1;
   margin: auto;
+  isolation: isolate;
 }
-h1 {
+#planet:before,
+#planet:after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 1px solid #e8bc8366;
+  z-index: -1;
+}
+#planet:after {
+  inset: 9.5%;
+  box-shadow: 0 0 42px #47cce877;
+  border-color: #a1edf599;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+h2 {
   font:
-    normal clamp(2.4rem, 11vw, 6.6rem)/1.2 Georgia,
+    normal clamp(2rem, 7svh, 5rem)/1.2 Georgia,
     serif;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.16em;
   margin: 0;
-  padding-left: 0.15em;
+  padding-left: 0.16em;
 }
 p {
   font:
-    italic clamp(1.05rem, 3vw, 1.6rem) Georgia,
+    italic clamp(1rem, 2.4svh, 1.4rem) Georgia,
     serif;
-  margin: 0.5rem 0;
+  margin: 0.3rem 0 1rem;
   color: #e8bc83;
 }
 footer {
   letter-spacing: 0.06em;
-  text-transform: none;
+  flex-wrap: wrap;
 }
-footer span:last-child {
-  text-align: right;
+a,
+button {
+  font: inherit;
+  color: #ffe4ac;
+  border: 1px solid #ffe4ac66;
+  background: #071b2b;
+  padding: 0.8rem;
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+}
+a:hover,
+button:hover {
+  background: #16334b;
 }
 [role="status"]::before {
   display: inline-block;
