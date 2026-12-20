@@ -4,6 +4,7 @@ import { SceneInstrumentation } from "@babylonjs/core/Instrumentation/sceneInstr
 import { FrameMeter } from "./metrics";
 import { planetScene } from "./planet";
 
+import type { DropSnapshot } from "../physics/drop";
 export class PhysicsError extends Error {}
 export type Backend = "WebGPU" | "WebGL 2";
 export async function render(
@@ -11,10 +12,14 @@ export async function render(
   backend: Backend,
   lost: () => void,
   show?: (message: string) => void,
+  restore?: DropSnapshot,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   const meter = new FrameMeter();
-  const pause = () => meter.pause();
+  const pause = () => {
+    meter.pause();
+    lab?.clock.resetTime();
+  };
   let instrumentation: SceneInstrumentation | undefined;
   const resize = () => engine?.resize();
   let lab:
@@ -57,7 +62,7 @@ export async function render(
     else canvas.addEventListener("webglcontextlost", lost, { once: true });
     const fixture = show
       ? await import("../physics/drop")
-          .then((m) => m.dropScene(active, show))
+          .then((m) => m.dropScene(active, show, restore))
           .catch((cause) => {
             throw new PhysicsError("Havok failed", { cause });
           })
@@ -90,6 +95,7 @@ export async function render(
         try {
           if (!lab && !reduced.matches)
             target.rotation.y += Math.min(active.getDeltaTime(), 50) * 0.00008;
+          lab?.clock.frame(performance.now(), document.hidden);
           scene.render();
           if (!document.hidden) meter.frame(performance.now());
           if (drawn) {

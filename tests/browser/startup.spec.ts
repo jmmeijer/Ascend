@@ -211,7 +211,7 @@ test("mobile diagnostics sample the current renderer and copy a local report", a
   expect(report).toContain("Viewport (CSS px): 360 × 780");
   expect(report).toMatch(/Triangles: [1-9]/);
   expect(report).toContain(
-    "M02 · " + (process.env.GITHUB_SHA?.slice(0, 12) || "local"),
+    "M03 · " + (process.env.GITHUB_SHA?.slice(0, 12) || "local"),
   );
   await page.keyboard.press("Escape");
   await expect(panel).not.toBeVisible();

@@ -28,7 +28,7 @@ A world revision identifies one loaded timeline. Increment it on replacement, re
 
 ## One simulation clock
 
-Use a 60 Hz base step and a 20 Hz water tick. Start with Babylon’s fixed lockstep mode as the single source of physics steps. Verify callback ordering and elapsed units with the pinned versions. Count actual physics callbacks. Do not separately step Havok from a second timer. If lockstep cannot enforce the contract, isolate stepping behind the physics adapter and repeat F03 before proceeding.
+Use a 60 Hz base step and a 20 Hz water tick. The active render loop feeds elapsed milliseconds to one clock. Babylon 9.40 keeps its lockstep remainder private. To reset elapsed time on resume, the [ADR-006](decisions.md) adapter disables automatic scene physics and calls Babylon’s physics step with 1000/60 milliseconds. Each call must yield exactly one plugin execution at 1/60 second and one after-physics notification. Repeat F03 when updating Babylon.
 
 | Boundary | Work in order |
 | --- | --- |
