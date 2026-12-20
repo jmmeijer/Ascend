@@ -1,14 +1,23 @@
 # World model and rendering
 
-[Home](../../README.md) · Technical design v0.2 · Proposed implementation
+[Home](../../README.md) · Technical design v0.3 · Proposed implementation
 
-**[TD-06 · Hydrology and water rendering](hydrology.md)** defines how terrain edits displace finite water, how dry basins flood and how to verify the result in a browser.
+Start with a working graphics and physics integration. Prove that a body can rest on moving terrain anywhere on a planet before building a settlement.
+
+| Design | Responsibility |
+| --- | --- |
+| [TD-01 · Engineering foundation](engineering-foundation.md) | Browser boot, WebGPU, WebGL 2, WASM, simulation clock, CI and compute probe |
+| [TD-07 · Planetary physics](planetary-physics.md) | Havok Physics V2, radial forces, collision replacement and buoyancy |
+| [TD-06 · Hydrology](hydrology.md) | Finite water, displacement, flooding and conservation |
+| [Architecture decisions](decisions.md) | Trade-offs and evidence that would justify a change |
+
+Module numbers are stable identifiers. Follow the [roadmap](../roadmap.md) for build order.
 
 ## Smallest useful build
 
-Use TypeScript, Vite and Babylon.js. Attempt WebGPU initialisation over HTTPS or localhost, then try WebGL 2 if adapter or device creation fails. Keep a forced WebGL 2 option for tests. Use ordinary HTML controls over the canvas. Vue can come in when the interface grows. Build static assets with a configurable base path for repository hosting.
+Use TypeScript, Vite, Babylon.js and Havok Physics V2 from the first build. Attempt WebGPU initialisation over HTTPS or localhost, then try WebGL 2 if adapter or device creation fails. Keep a forced WebGL 2 option for tests. Use ordinary HTML controls over the canvas. Vue can come in when the interface grows. Build static assets with a configurable base path for repository hosting.
 
-Keep the terrain model free of Babylon.js objects. A brush command includes a surface direction, radius, strength, tool and optional target height. The model returns changed chunks. The renderer updates meshes and the camera reads the new surface height. This makes the same edit testable without a browser.
+Keep the terrain model free of Babylon.js objects. A brush command includes a surface direction, radius, strength, tool and optional target height. The model stages changed vertices and chunks. Commit only after [collision replacement](planetary-physics.md#editing-beneath-a-body) succeeds. The renderer updates meshes and the camera reads the new surface height. This makes the same edit testable without a browser.
 
 ## One source of terrain heights
 
@@ -56,7 +65,7 @@ The following example defines input to generation. Values are provisional and th
 }
 ```
 
-Radius and elevation use world units. Initial sea level is an offset from the base radius. Require positive ground radii, supported generator, profile and solver revisions, and 128 or 256 cells per face side. Validate finite elevations, positive finite gravity, tick duration, mobility, reference depth and wet threshold, and the specified fill rule. Mobility is dimensionless. Depths use world units. Gravity uses world units per second squared. Reject unknown palette IDs with a useful message. Record resolution with the seed because changing the sampling grid can move a coastline.
+Radius and elevation use world units. Initial sea level is an offset from the base radius. Require positive ground radii, supported generator, profile and solver revisions, and 128 or 256 cells per face side. Validate finite elevations, positive finite gravity, a water tick of 0.05 seconds, positive finite mobility, reference depth and wet threshold, and the specified fill rule. Mobility is dimensionless. Depths use world units. Gravity uses world units per second squared. Reject unknown palette IDs with a useful message. Record resolution with the seed because changing the sampling grid can move a coastline.
 
 ## Expansion without placeholder systems
 
@@ -76,7 +85,7 @@ Store persistent terrain edits against a specific generator version and resoluti
 ## Performance and verification
 
 - Use typed arrays for height data. Avoid rebuilding the globe on pointer movement. Measure generation, brush work and GPU upload separately.
-- Keep input and camera updates independent of future fixed-step gameplay. Move expensive work to a worker if profiling identifies main-thread stalls. Do not introduce worker pools or WebAssembly before measuring.
+- Use the [shared clock](engineering-foundation.md#one-simulation-clock) from the first build. Load Havok WASM on both backends. Profile before adding worker pools, custom WASM or production GPU solvers.
 - Use Vitest for seed reproducibility, rotated edge adjacency, three-face corner identity, brush locality and smoothing order. Include a test that a corner vertex receives exactly one height increment.
 - Use Playwright for startup, renderer fallback, controls, reset and gesture cancellation. Confirm GPU performance and touch interactions on physical devices.
 - Add a GitHub Actions build and test workflow with the first code. Decide hosting and access separately before publishing a demo from a private repository.

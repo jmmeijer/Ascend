@@ -4,9 +4,11 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.5 · GDD-00 v0.6 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · FD v0.5 · TD v0.2. No playable build yet.
+**Status** · Game concept v0.5 · GDD-00 v0.6 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · FD v0.5 · TD v0.3. No playable build yet.
 
 ## First experiment
+
+Drop a boulder on opposite sides of a miniature planet. Raise and remove the ground beneath it. Repeat on WebGPU and WebGL 2 with Havok enabled.
 
 Can a player find a pair of islands, raise a causeway between them and cut a channel through it again without losing their bearings? This is the first test of the camera, terrain tools and water flowing through the breach.
 
@@ -23,8 +25,11 @@ Can a player find a pair of islands, raise a causeway between them and cut a cha
 | [The Narrow Crossing](docs/design/first-settlement.md) | How terrain, faith, conversion and conflict could work together |
 | [Terrain PoC](docs/functional/terrain-poc.md) | Functional design, controls and performance targets |
 | [Acceptance plan](docs/functional/acceptance-tests.md) | Test fixtures, crossing exercise and completion criteria |
+| [TD-01 · Engineering foundation](docs/technical/engineering-foundation.md) | Graphics backends, Havok startup, fixed steps and CI |
+| [TD-07 · Planetary physics](docs/technical/planetary-physics.md) | Gravity, editable terrain collisions and buoyancy |
+| [Architecture decisions](docs/technical/decisions.md) | Technology choices and review triggers |
 | [TD-06 · Hydrology](docs/technical/hydrology.md) | Finite water, flooding, barriers and browser performance |
 | [Technical design](docs/technical/world-model.md) | Babylon.js, terrain seams, simulation boundaries and extensible data |
 | [Roadmap](docs/roadmap.md) | Build order and decisions to revisit after playtesting |
 
-Start implementation with the [terrain PoC](docs/functional/terrain-poc.md). The campaign opens with The First Believer. The Narrow Crossing tests more advanced play.
+Start implementation with the [engineering foundation](docs/technical/engineering-foundation.md). The campaign opens with The First Believer. The Narrow Crossing tests more advanced play.

@@ -1,6 +1,6 @@
 # TD-06 · Hydrology and water rendering
 
-[Technical design](world-model.md) · [Terrain rules](../functional/terrain-tools.md) · [Acceptance plan](../functional/acceptance-tests.md#water-fixtures) · v0.2 · Proposed
+[Technical design](world-model.md) · [Terrain rules](../functional/terrain-tools.md) · [Acceptance plan](../functional/acceptance-tests.md#water-fixtures) · v0.3 · Proposed
 
 **The test is a breach.** Lower an inland hollow below the ocean. It stays dry. Cut through the last ridge and watch water advance from the opening. Raise the ridge again and the trapped water remains inland. This sequence tests connectivity, displacement and conservation in one place.
 
@@ -33,7 +33,7 @@ Use the same reference area throughout an edit. This shallow-layer approximation
 1. Validate the [generation record](world-model.md#proposed-world-definition). Bake terrain and authored overrides first. Compute floors and find edge-connected components with b below the initial sea level S.
 2. Fill the component with the greatest total reference area. Break ties by lowest member ID. Set V = A × (S − b) there and zero elsewhere. With no eligible cells the world starts dry. The reference profile must contain its strait in the filled component. Use explicit volumes for laboratory fixtures.
 3. Save the initial total V0. Sea level seeds the initial ocean once. Never rerun the fill after a brush stroke. Never refill a cell just because its floor fell below S.
-4. Batch changed vertex IDs at the start of each simulation tick. Recompute all incident floors, including across chunk and face boundaries. Keep each V unchanged. This raises or lowers H locally, so the next exchange moves water out of a raised patch or into a lowered one. Process edits even when all water was previously still.
+4. Batch changed vertex IDs at each committed terrain revision before physics. Recompute all incident floors, including across chunk and face boundaries. Keep each V unchanged. This raises or lowers H locally, so the next exchange moves water out of a raised patch or into a lowered one. Process edits even when all water was previously still.
 
 ## Reference solver
 
@@ -78,11 +78,11 @@ Reject non-finite values or volumes below −1e−12 cubic units. Round smaller 
 | Babylon.js adapter | Consume changed cells and bordering chunks. Update water geometry, bounds and shading. Keep previews and decorative waves out of the model. |
 | Camera and targeting | Use the nearest visible land or wet surface for navigation. Brush rays target near-side terrain through water. Flatten samples the seabed. Use current terrain and water for clearance. |
 
-Accumulate elapsed time independently of rendering. Trial a maximum of four ticks per frame. Report outstanding simulation time and sustained backlog. Slow simulated time under overload instead of increasing the step size. Do not process a hidden tab’s elapsed time on resume.
+Use the [shared clock](engineering-foundation.md#one-simulation-clock). Advance water after every three physics steps. The four-step frame budget applies to base steps. Report outstanding simulation time and sustained backlog. Slow simulated time under overload instead of increasing the step size. Do not process a hidden tab’s elapsed time on resume.
 
 Build updatable chunk meshes. Start with a flat radial surface per wet cell, clip it against terrain triangles and close exposed steps at wet boundaries. Share boundary positions across chunks. Omit dry cells and suppress interpolation through closed barriers. Interpolate successive display heights only where both states are wet. Check for holes, false connections and disagreement with targeting at low camera angles. Terrain remains editable while water settles.
 
-**Recovery and history.** A checkpoint pairs terrain with volumes, solver revision, world record and tick. Graphics restoration rebuilds from that pair. Generation prepares a separate candidate and swaps only on success. If optional saves or history are enabled, include water. Undo restores the tick before the stroke. Capture the state being undone for Redo, including flow since release. Resume from the restored tick. Reject incompatible checkpoints and invalidate queued updates from the abandoned timeline.
+**Recovery and history.** A checkpoint pairs terrain with volumes, solver revision, world record, base step, water tick and [active physics bodies](planetary-physics.md#recovery). Graphics restoration rebuilds from that pair. Generation prepares a separate candidate and swaps only on success. If optional saves or history are enabled, include water. Undo restores the tick before the stroke. Capture the state being undone for Redo, including flow since release. Resume from the restored tick. Reject incompatible checkpoints and invalidate queued updates from the abandoned timeline.
 
 ## Browser performance and scaling
 
@@ -94,7 +94,7 @@ Optimise only after profiling, preserving the reference fixtures.
 
 1. Skip settled areas. Wake both ends of a changed edge and all incident neighbours after edits. Include all outgoing edges of each donor before limiting. Verify a distant shoreline still responds and compare against a full sweep.
 2. If the main thread stalls, let one Web Worker own the solver. Send ordered terrain deltas with revision and tick. Return changed display data through pooled transferable buffers. Keep the authoritative volume buffer with its owner. Measure message and copy costs.
-3. Consider WebGPU compute only if needed. Keep the CPU path for WebGL 2 and replay checks. Compare drift, wet masks and settlement times before enabling any alternative. A coarser grid must still pass narrow channel and dam cases.
+3. Run the [compute probe](engineering-foundation.md#compute-experiment) in the foundation. Move production water to WebGPU only after an end-to-end benchmark. Keep the CPU path for WebGL 2 and replay checks. Compare drift, wet masks and settlement times before enabling any alternative. A coarser grid must still pass narrow channel and dam cases.
 
 ## Verification and references
 
