@@ -1,6 +1,6 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.9 · 20 December 2026 · Planning complete for Phase I. Implementation has not started.
+[Home](../README.md) · v0.9 · 20 December 2026 · Planning complete for Phase I. [M00](https://github.com/jmmeijer/Ascend/issues/1) is in progress.
 
 **Start with [M00](development/milestones/M00-project-infrastructure.md).** The first integrated demonstration is a falling sphere on a static platform, served from a production build on two graphics backends. The first full player acceptance test is the [terrain crossing](functional/acceptance-tests.md#crossing-exercise) in M16.
 

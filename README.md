@@ -4,7 +4,31 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. No playable build yet.
+**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M00 browser shell. Gameplay is still in design.
+
+## Run locally
+
+Use Node.js 24.24.0 (see `.nvmrc`) and npm 11.21.3. From the repository root run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the printed URL under `/Ascend/`. The startup screen shows **Project ready** once the local illustration decodes. Babylon.js rendering and Havok physics follow in M01 and M02.
+
+## Verify the production build
+
+```sh
+npx playwright install --with-deps chromium
+npm audit --audit-level=high
+npm run check
+npm run preview
+```
+
+The check runs strict type checking, lint, formatting validation, Vitest, a production build and Playwright against the preview server. Leave port 4173 free. Use `npm run format` to apply formatting or `npm run build` to rebuild only. For a different deployment prefix, pass `-- --base=/other/` to build and preview. Browser tests intentionally use the default path.
+
+Review the [workflow](docs/development/workflow.md) before merging. Until required checks are enforced, verify the **Ascend CI / verify** run on the latest PR commit, review the diff, then check the corresponding main run and production artifact after merge.
 
 ## First experiment
 
