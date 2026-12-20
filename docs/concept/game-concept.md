@@ -1,6 +1,6 @@
 # Ascend · Game concept
 
-[Home](../../README.md) · Version 0.4 · Working title · 20 December 2026
+[Home](../../README.md) · Version 0.5 · Working title · 20 December 2026
 
 **Single-player 3D god game and real-time strategy · Browser · Mouse and keyboard or touch**
 
@@ -113,7 +113,7 @@ Ascend brings these influences together around a question that grows harder as y
 
 ## From orbit to Eldara
 
-These five concept illustrations follow the player from choosing a world to changing its geography. They show the intended experience across several stages of development. The [terrain PoC](../functional/terrain-poc.md) tests navigation and sculpting on an uninhabited planet. The names, controls, resource counts and costs shown here are provisional. In the early artwork, the “Faith” gauge and casting cost correspond to what the current design calls mana.
+These six illustrations move from the scale of a solar system to the view through one person’s eyes. They show the intended experience across several stages of development. The [terrain PoC](../functional/terrain-poc.md) tests navigation and sculpting on an uninhabited planet. The names, controls, resource counts and costs shown here are provisional. In the early artwork, the “Faith” gauge and casting cost correspond to what the current design calls mana.
 
 ### 01 · Celestial view
 
@@ -144,6 +144,16 @@ These five concept illustrations follow the player from choosing a world to chan
 ![The shaman raises a causeway from Eldara’s shore. Water spills off the emerging earth beneath a gold brush ring, with a cost of 12 faith displayed.](art/05-divine-intervention.webp)
 
 *Decide whether to finish the crossing.* The brush marks the next patch of seabed to rise. The player can see the cost beside the brush and their remaining mana above. Water still separates the two shores. One more stretch of dry land could let food carriers cross or give raiders a way into Eldara.
+
+### 06 · Possession in first person
+
+![Through the shaman’s eyes, a raised hand and forked staff frame a small rain cloud. A farmer reaches into the shower as green shoots emerge from a wilting field.](art/06-possession.webp)
+
+*Stand beside the person whose prayer you answered.* From above, the player sees the field recover. Through the shaman’s eyes, the first sign of success might be the farmer holding out her palm to catch the rain.
+
+The deity can take direct control of the shaman or another eligible follower. Look around, walk and use the abilities available to that person. The shaman can aim a cloud at a field. A carrier can take a food parcel across the causeway and see who is waiting on the far bank. **Leave body** returns to the strategic view above that person.
+
+This is an optional perspective on [the first miracle](../design/first-believer.md). The opening lesson remains playable entirely from above. See the [proposed control rules](../design/game-design-overview.md#first-person-possession).
 
 ## Visual and sound direction
 

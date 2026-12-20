@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Version 0.2 · Design draft · 20 December 2026**
+**Version 0.3 · Design draft · 20 December 2026**
 
 Ascend is a single-player browser strategy game. You begin as a mortal shaman whose own devotion powers a gift from a patron deity. Your people can solve problems for themselves. You decide when to lead them, when to spend mana changing their world and when to let them live with the consequences.
 
@@ -128,6 +128,19 @@ The [illustrated sequence](../concept/game-concept.md#from-orbit-to-eldara) foll
 | Direct character control | Who is under control, where they can act and how to return to the wider view |
 
 Use shape and text alongside colour. At regional scale, show that a delivery has stalled. At settlement scale, reveal the carrier, parcel and reason. Keep the same event identifiable across both views.
+
+### First-person possession
+
+[Concept art 06](../concept/game-concept.md#from-orbit-to-eldara) shows the proposed view through the shaman’s eyes. Possession gives the player direct movement and interaction through a selected character. Zooming close never triggers it automatically.
+
+| Step | Proposed behaviour |
+| --- | --- |
+| Enter | Select the shaman or an eligible follower and choose **Possess**. Identify the host and available actions before switching to eye level. |
+| Act | Move, look and interact from the host’s position. Use the same reach, terrain, cargo and mana rules as in the strategic view. A carrier keeps their parcel. Entering a carrier does not grant the shaman’s rain ability. |
+| Leave | **Leave body** returns to the strategic camera centred on the host. Cancel any unconfirmed action. Resume the previous task if still valid, otherwise show why it stopped. |
+| Lose the host | Return to the last known position, clear targeting and apply the scenario’s normal loss or recovery rules. |
+
+Test the same rescue from both perspectives. Count one mana deduction and one conversion per successful rescue, even if the player leaves during the rain. Check that switching out halfway through a delivery preserves the parcel. Follower eligibility, possession costs and the campaign unlock remain open for GDD-02. Neither the terrain PoC nor Level 1 requires possession.
 
 ## Outcomes and recovery
 
