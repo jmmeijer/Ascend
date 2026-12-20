@@ -1,0 +1,17 @@
+<svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff3ba"/><stop offset="1" stop-color="#f07e4d"/></linearGradient>
+<path id="star" d="M0 -9 2 -2 7 0 2 2 0 9 -2 2 -7 0 -2 -2Z"/>
+</defs>
+<g fill="none" stroke="#f4c283" stroke-width="1">
+<path d="M112 161a148 148 0 0 1 296 0" opacity=".55"/>
+<path d="M138 161a122 122 0 0 1 244 0" stroke-dasharray="1 9" stroke-width="5"/>
+</g>
+<g fill="#ffdfa1"><use href="#star" x="260" y="13"/><use href="#star" x="81" y="93"/><use href="#star" x="444" y="72"/></g>
+<circle cx="260" cy="147" r="90" fill="url(#sun)"/>
+<path fill="#377681" d="m45 182 91-50 13 6 36-36 33 46 20-12 44 31 53-61 25 24 26-9 85 61Z"/>
+<path fill="#153d4c" d="m12 185 87-47 15 7 39-41 47 64 58 16 24-29 33-5 41-68 53 73 20-9 75 39Z"/>
+<path fill="#f3bf85" d="m356 82-41 68 29-19 9 4 9-27 21 12ZM153 104l-39 41 33-17 1 13 13-9Z"/>
+<path fill="#092536" d="m3 186 123-18 25-15 38 26 54 7 56-3 44-16 19 5 31-23 124 37-257 42Z"/>
+<path fill="#f9ca89" d="M144 186h232l-119 5Zm54 12h114l-48 5Zm31 12h64l-40 4Zm16 11h30l-15 5Z"/>
+</svg>
