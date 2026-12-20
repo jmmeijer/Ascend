@@ -2,7 +2,7 @@
 
 [Home](../README.md) · v0.9 · 20 December 2026 · Planning complete for Phase I. [M00 verification record](https://github.com/jmmeijer/Ascend/issues/1).
 
-**After [M00](development/milestones/M00-project-infrastructure.md) integration, continue with [M01](development/milestones/M01-rendering-foundation.md).** The first integrated demonstration is a falling sphere on a static platform, served from a production build on two graphics backends. The first full player acceptance test is the [terrain crossing](functional/acceptance-tests.md#crossing-exercise) in M16.
+**[M01](development/milestones/M01-rendering-foundation.md) is in hardware verification after [M00](development/milestones/M00-project-infrastructure.md).** The first integrated demonstration is a falling sphere on a static platform, served from a production build on two graphics backends. The first full player acceptance test is the [terrain crossing](functional/acceptance-tests.md#crossing-exercise) in M16.
 
 [Workflow](development/workflow.md) · [Definition of Done](development/definition-of-done.md) · [Testing](development/testing-strategy.md) · [Releases](development/release-strategy.md) · [Review decisions](#review-decisions)
 

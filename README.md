@@ -4,7 +4,7 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M00 browser shell. Gameplay is still in design.
+**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M01 rendering laboratory. Gameplay is still in design.
 
 ## Run locally
 
@@ -15,7 +15,9 @@ npm ci
 npm run dev
 ```
 
-Open the printed URL under `/Ascend/`. The startup screen shows **Project ready** once the local illustration decodes. Babylon.js rendering and Havok physics follow in M01 and M02.
+Open the printed URL under `/Ascend/`. Aethea is a rotating, lit Babylon.js sphere. The land and water colours are a visual fixture. The status shows the renderer that drew the first frame. Use **Force WebGL 2** or open `/Ascend/?backend=webgl2` to bypass WebGPU. **Automatic graphics** restores the default. Reduced motion stops rotation. Havok follows in M02.
+
+For hardware verification use a normal browser with hardware acceleration, outside the software-rendered Playwright configuration. Record the browser GPU diagnostics alongside the backend label and a screenshot. In a fresh profile, read `performance.getEntriesByName("ascend-ready")[0].startTime` in milliseconds from navigation start to the first submitted sphere draw. This excludes display latency.
 
 ## Verify the production build
 

@@ -3,27 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#091e2b" />
-    <title>Ascend · Engineering foundation</title>
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#061320" />
+    <title>Ascend · Aethea</title>
+    <link rel="icon" href="%BASE_URL%horizon.svg" />
   </head>
   <body>
     <main>
-      <header>Engineering foundation <span>M00</span></header>
+      <header>
+        <h1>
+          <img
+            src="%BASE_URL%horizon.svg"
+            width="72"
+            height="36"
+            alt=""
+          />Ascend
+        </h1>
+        <span>Rendering lab · M01</span>
+      </header>
       <section>
-        <img
-          id="horizon"
-          src="%BASE_URL%horizon.svg"
-          width="520"
-          height="250"
-          alt=""
-        />
-        <h1>Ascend</h1>
+        <div id="planet"></div>
+        <h2>Aethea</h2>
         <p>From mortal to myth.</p>
       </section>
       <footer>
-        <span role="status" data-state="loading">Loading artwork…</span
-        ><span>Development build</span>
+        <span role="status" data-state="loading">Starting graphics…</span
+        ><button hidden>Retry</button
+        ><a id="mode" href="?backend=webgl2">Force WebGL 2</a>
       </footer>
     </main>
     <script type="module" src="/src/app/main.ts"></script>
