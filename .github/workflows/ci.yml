@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   verify:
+    outputs:
+      index_hash: ${{ steps.fingerprint.outputs.index_hash }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -45,3 +47,43 @@ jobs:
         with:
           name: ascend-${{ github.sha }}
           path: dist/
+      - name: Fingerprint the tested page
+        id: fingerprint
+        run: echo "index_hash=$(sha256sum dist/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified build
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Check the published homepage against the tested build
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED: ${{ needs.verify.outputs.index_hash }}
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 10 "${SITE%/}/?build=$GITHUB_SHA" -o live.html &&
+               echo "$EXPECTED  live.html" | sha256sum --check; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages did not return the tested homepage"
+          exit 1
