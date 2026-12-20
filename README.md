@@ -30,6 +30,6 @@ Can a player find a pair of islands, raise a causeway between them and cut a cha
 | [Architecture decisions](docs/technical/decisions.md) | Technology choices and review triggers |
 | [TD-06 · Hydrology](docs/technical/hydrology.md) | Finite water, flooding, barriers and browser performance |
 | [Technical design](docs/technical/world-model.md) | Babylon.js, terrain seams, simulation boundaries and extensible data |
-| [Roadmap](docs/roadmap.md) | Build order and decisions to revisit after playtesting |
+| [Roadmap](docs/roadmap.md) | Six phases, 41 milestones and five architecture reviews |
 
-Start implementation with the [engineering foundation](docs/technical/engineering-foundation.md). The campaign opens with The First Believer. The Narrow Crossing tests more advanced play.
+Start with [M00 · Project infrastructure](docs/development/milestones/M00-project-infrastructure.md) and the [development workflow](docs/development/workflow.md). The campaign opens with The First Believer. The Narrow Crossing tests more advanced play.

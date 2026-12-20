@@ -1,49 +1,110 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.7 · Planned work
+[Home](../README.md) · v0.8 · 20 December 2026 · Planning complete for Phase I. Implementation has not started.
 
-## 0. Engineering foundation
+**Start with [M00](development/milestones/M00-project-infrastructure.md).** The first integrated demonstration is a falling sphere on a static platform, served from a production build on two graphics backends. The first full player acceptance test is the [terrain crossing](functional/acceptance-tests.md#crossing-exercise) in M16.
 
-- [ ] Build the static app with strict TypeScript, Vite, locked dependencies and CI. Load local Havok WASM on WebGPU and forced WebGL 2.
-- [ ] Exercise the fixed clock, compute probe, graphics fallback and failure recovery. Record [F01–F05](technical/engineering-foundation.md#foundation-checks).
+[Workflow](development/workflow.md) · [Definition of Done](development/definition-of-done.md) · [Testing](development/testing-strategy.md) · [Releases](development/release-strategy.md) · [Review decisions](#review-decisions)
 
-## 1. Planetary physics laboratory
+## Reading the plan
 
-- [ ] Add a uniform cube-sphere, radial gravity and a test brush. Drop, roll and throw spheres. Replace collision chunks under sleeping bodies and verify [B01–B04](technical/planetary-physics.md#laboratory-checks).
-- [ ] **Navigate** — Test [GDD-02 navigation](design/world-navigation.md) on mouse and touch. Grab, zoom, turn, tilt, focus a location and return from orbit.
+Each phase starts after the preceding review records **Proceed**. The prerequisites column lists direct technical dependencies in addition to that review. Rows without a dependency on each other can overlap. IDs stay stable if scheduling changes. All milestones are planned until an issue or review records progress.
 
-## 2. Dynamic planet
+Sizes compare engineering uncertainty and effort. They are provisional, with no conversion to days. Re-estimate after Phase I using actual work and failures. Detail only the next phase before opening its implementation issues. Track tasks and defects in GitHub Issues, evidence in build reports and phase decisions below.
 
-- [ ] **Generate** — Add seeded terrain to the cube-sphere. Initialise finite ocean volumes and add readable biomes, lighting, seed and resolution controls. Mark the reference strait with a toggleable pin.
-- [ ] **Sculpt** — Test the [four terrain tools](design/terrain-manipulation.md#the-brush) with adjustable size and strength. Verify stroke consistency, shared edges, corners and live coastlines.
-- [ ] **Simulate water** — Implement [TD-06](technical/hydrology.md). Raise an island, flood a dry basin, seal and breach a dam and verify conservation across seams at both resolutions.
-- [ ] **Visualise water** — Update wet cells and shorelines during sculpting. Check submerged targeting and camera clearance.
-- [ ] **Integrate** — Run the pond buoyancy check B05 and repeat B04 while water flows. Compare physics costs on both backends.
-- [ ] **Measure** — Use the foundation counters and run the [crossing playtest](functional/acceptance-tests.md#crossing-exercise) on a laptop and a phone. Record the results here against the [completion criteria](functional/acceptance-tests.md#definition-of-done).
+## Phase I · Engineering foundation
 
-**Decision point** — Can a new player confidently build and remove a crossing? If the globe causes disorientation, try better landmarks and camera behaviour before comparing a flat map. If frame stalls dominate, profile the failing action before changing engines.
+Build one deployable laboratory. The sphere, platform, clock and diagnostics must work together on the same build. Start with [TD-01](technical/engineering-foundation.md).
 
-## 3. Living world and campaign opening
+| ID | Milestone | Prerequisites | Size | What to demonstrate |
+| --- | --- | --- | --- | --- |
+| M00 | [Project infrastructure](development/milestones/M00-project-infrastructure.md) | — | Small | A clean checkout produces a tested static build under a nested URL. CI retains failure evidence. |
+| M01 | [Rendering foundation](development/milestones/M01-rendering-foundation.md) | M00 | Medium | Render a lit sphere on WebGPU and forced WebGL 2. Recover from initialisation failure without duplicate input. |
+| M02 | [Physics foundation](development/milestones/M02-physics-foundation.md) | M01 | Medium | Load local Havok WASM and stop a falling sphere on a platform. Distinguish broken physics assets from renderer failure. |
+| M03 | [Simulation architecture](development/milestones/M03-simulation-architecture.md) | M02 | Large | Drive physics and a counting water callback from one clock. Verify cadence, pause and recovery. |
+| M04 | [Diagnostics and compute](development/milestones/M04-diagnostics-and-compute.md) | M03 | Medium | Show subsystem counters and check the isolated GPU result against the CPU. Complete F01–F05. |
 
-Test [The First Believer](design/first-believer.md) on a tiny, forgiving world using the [GDD-01 world checks](design/world-generation.md#world-checks-by-milestone).
+## Phase II · Planetary engine
 
-- [ ] Frame the shaman, farmer and reachable crop together. Introduce the patron’s gift.
-- [ ] Generate mana from personal devotion. Cast rain and show the crop recover.
-- [ ] Let the farmer join once. Show the increase in mana income and test whether players can explain it.
-- [ ] Check that missed taps, exploration and waiting cannot cause defeat.
+Prove that a boulder can rest, fall and roll on editable ground anywhere on the globe. [TD-07](technical/planetary-physics.md) defines the tests. Use a reloadable uniform planet for B04 so procedural generation can wait.
 
-## 4. Two-tribe strategy trial
+| ID | Milestone | Prerequisites | Size | What to demonstrate |
+| --- | --- | --- | --- | --- |
+| M05 | Spherical topology | M00 | Large | Compare normalised, equal-angle and approximate equal-area projections. Record distortion, brush coverage and inverse mapping cost. Test all edges and corners. |
+| M06 | Planetary rendering | M01 M05 | Medium | Display both grid sizes with shared normals and bounds. Compare a stylised lighting and colour sample with the concept art. |
+| M07 | World navigation | M06 | Large | Grab, zoom, turn, tilt, focus and return across poles on mouse and touch. Recover a landmark without editing. |
+| M08 | Planetary physics | M03 M06 | Large | Drop equal-size bodies of different masses on every hemisphere. Verify inward acceleration and resting clearance with B01. |
+| M09 | Dynamic collision geometry | M07 M08 | Very large | Edit support with a minimal test brush. Repeat B02–B04 using reloadable fixed geometry and injected replacement failures. |
 
-Use [The Narrow Crossing](design/first-settlement.md) to test whether changes to the land matter to the people living on it.
+## Phase III · Dynamic environment
 
-- [ ] Move a controllable shaman across a raised path. Recalculate routes when land disappears.
-- [ ] Introduce one humanoid species, two tribes, food, wood, shelters and autonomous gathering.
-- [ ] Add cultivation, a shrine, worship, mana income and the first rain upgrade.
-- [ ] Make conversion and military surrender separately achievable. Show how each affects loyalty.
-- [ ] Play both routes from the same starting state and record where they differ.
+Join [terrain tools](design/terrain-manipulation.md) and [water](technical/hydrology.md) on the same planet. Generation supplies terrain and the initial water configuration. M12 owns the actual fill. M13 completes wet brush checks.
 
-## 5. Expand only after the core loop works
+| ID | Milestone | Prerequisites | Size | What to demonstrate |
+| --- | --- | --- | --- | --- |
+| M10 | Procedural generation | M05 M06 | Large | Reproduce seeded islands, author the strait and corner fixtures at both resolutions, and recover from failed world replacement. |
+| M11 | Terrain manipulation | M09 M10 | Large | Apply all four tools across seams. Test stroke independence, preview and interruption. Defer wet outcomes to M13. |
+| M12 | Hydrology simulation | M05 M10 | Very large | Run the CPU solver on unequal cells and generated terrain. Audit volume, still lakes and barrier flow before drawing water. |
+| M13 | Water rendering | M07 M11 M12 | Large | Show a dry enclosed basin filling through a breach. Verify submerged picking, shoreline updates and camera clearance. |
+| M14 | Environmental interaction | M13 | Large | Seal and breach a dam, drain a pond and test buoyancy. Repeat B04 with water enabled, run B05 and complete Y01–Y07. |
+| M15 | Visual identity | M13 | Medium | Make terrain, plants, water depth and brush targets distinguishable from orbit and ground level on phone and laptop. |
+| M16 | Integrated PoC evaluation | M14 M15 | Large | Run the full terrain acceptance plan, uncoached crossing, recovery tests and device stress suite. Record misses and deferrals. |
 
-Test one new dependency at a time. A settlement behind a dam can test flood consequences. A second planet can test persistence, species variation and whether learned abilities stay useful under different conditions. A later age can test whether technology changes the value of miracles.
+## Phase IV · The living world
 
-Longer-term directions include biological evolution, magical and industrial societies, returning to earlier planets and creating new worlds. See the [game concept](concept/game-concept.md). No release dates or commitments are attached to these ideas.
+Build the systems behind [The First Believer](design/first-believer.md). Keep the lesson to one successful cast on a tiny forgiving world. Movement, construction, enemies and timers stay out of the lesson.
+
+| ID | Milestone | Prerequisites | Size | What to demonstrate |
+| --- | --- | --- | --- | --- |
+| M17 | Entity architecture | M03 M10 | Large | Give the shaman, farmer and crop stable IDs. Restore their state without duplicating entities. Decide whether an ECS earns its complexity. |
+| M18 | Planetary pathfinding | M13 M17 | Very large | Route around steep terrain and deep water. Invalidate affected routes after a breach and recover stranded agents. |
+| M19 | Inhabitant simulation | M18 | Large | Demonstrate needs, work, waiting and task recovery as a route disappears and reopens. |
+| M20 | Character visualisation | M15 M19 | Medium | Animate recognisable inhabitants. Test whether a new player distinguishes idle, working and blocked villagers at settlement scale. |
+| M21 | Divine influence | M17 M20 | Large | Devotion fills mana. Preview one rain cloud, charge once on a valid cast and show the crop recover. |
+| M22 | The First Believer | M21 | Medium | A newcomer waters the crop, sees one conversion and explains faster mana gain. Waiting and missed taps remain safe. |
+
+## Phase V · Strategic gameplay
+
+Preserve choices and their consequences from the first interaction. M32 evaluates accumulated effects. Keep the [two-tribe trial](design/first-settlement.md) reproducible with its own starting balance, independent of campaign unlocks.
+
+| ID | Milestone | Prerequisites | Size | What to demonstrate |
+| --- | --- | --- | --- | --- |
+| M23 | Economy | M19 M22 | Large | Move food and wood between stores without loss or duplication when delivery is interrupted. |
+| M24 | Construction | M18 M23 | Large | Validate slope, flooding and access before construction. Consume materials once and show blocked placement reasons. |
+| M25 | Settlement simulation | M24 | Large | Autonomous households gather, eat and use shelter. Recover from a shortage without stalled orders. |
+| M26 | Religion | M21 M25 | Large | Track worship separately from control. Show who converted and how devotion affects income. |
+| M27 | Character control | M20 M25 | Large | Possess and release a shaman or follower in first person. Preserve inventory and avoid duplicate orders across viewpoint changes. |
+| M28 | Divine progression | M26 | Medium | Unlock a stronger rain miracle. Keep the first cloud useful and show cost, reach and consequences. |
+| M29 | Civilisation progression | M24 M25 | Large | Research a prerequisite and unlock a building with a measurable effect on settlement choices. |
+| M30 | Factions and diplomacy | M26 | Large | Model two tribes, remembered aid or harm, patronage and independent political allegiance. |
+| M31 | Combat | M27 M30 | Large | Test defence, retreat, severed supply routes and surrender without automatic conversion. |
+| M32 | Moral consequences | M28 M29 M31 | Large | Trace how early choices affect trust and retaliation. Compare the consequences of relief, coercion and destruction. |
+| M33 | The Narrow Crossing | M32 | Large | Play both victory routes from the same start. Exercise defeat and recovery and compare food, time, worship and retaliation. |
+
+## Phase VI · A universe of worlds
+
+These are candidate experiments from the [game concept](concept/game-concept.md). Reassess order and scope after AR-05. Introduce one new dependency per experiment. No release date is implied.
+
+| ID | Milestone | Prerequisites | Size | What to demonstrate |
+| --- | --- | --- | --- | --- |
+| M34 | Campaign architecture | M33 | TBD | Carry powers across two scenario records while keeping local faith and terrain separate. |
+| M35 | Celestial navigation | M34 | TBD | Select a planet, descend to a region and return to the celestial view with context intact. |
+| M36 | Planetary diversity | M34 M35 | TBD | Compare an early small forgiving world with a larger challenging one. Vary gravity and climate independently. |
+| M37 | Species and ecology | M36 | TBD | Show different movement or survival traits without coupling species to culture or faith. |
+| M38 | Advanced environmental systems | M36 | TBD | Trial one weather or erosion mechanic and account for its effects on the water budget. |
+| M39 | Civilisation ages | M29 M34 | TBD | Advance from prehistoric society into a later age and test how technology changes the value of miracles. |
+| M40 | Divine ascension | M35 M36 M37 M38 M39 | TBD | Test a mortal’s path to the Council of Gods, including patron dependency and retained powers. |
+
+## Review decisions
+
+Record one outcome per review. **Proceed** opens the next phase. **Optimise** keeps the design and targets a measured problem. **Revise** changes a design rule. **Replace** substitutes a component. For the last three, link a corrective issue and rerun affected checks before reconsideration. Preserve superseded decisions in the [architecture records](technical/decisions.md).
+
+| Review | After | Evidence and decision | Result |
+| --- | --- | --- | --- |
+| AR-01 | M04 | Do [F01–F05](technical/engineering-foundation.md#foundation-checks) pass on the integrated build, including real graphics paths and a compute-capable device? | Pending |
+| AR-02 | M09 | Do [B01–B04](technical/planetary-physics.md#laboratory-checks) and navigation trials show continuous movement, stable contacts and safe rollback at seams? Record collision cost at both resolutions. | Pending |
+| AR-03 | M16 | Meet the [PoC completion criteria](functional/acceptance-tests.md#definition-of-done). Can a newcomer find, connect and reopen the strait? Record B04 with water, B05, device evidence and decisions on missed targets. | Pending |
+| AR-04 | M22 | Does a first-time player explain the shaman’s initial mana and the farmer’s contribution after the [lesson](design/first-believer.md#playtest)? If confused, revise feedback and replay. | Pending |
+| AR-05 | M33 | Does the [scenario playtest](design/first-settlement.md#playtest-plan) demonstrate distinct viable routes and recovery? If one route dominates, adjust one variable and repeat. | Pending |
+
+Replace Pending with the decision, date and report link. Each report identifies the tested SHA, delivered milestones, failed or blocked checks, measurements, deferred Should items, risks, owners and retest triggers. Never treat missing evidence as a pass.
