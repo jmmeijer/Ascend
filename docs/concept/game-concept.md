@@ -1,6 +1,6 @@
 # Ascend · Game concept
 
-[Home](../../README.md) · Version 0.3 · Working title · 19 December 2026
+[Home](../../README.md) · Version 0.4 · Working title · 20 December 2026
 
 **Single-player 3D god game and real-time strategy · Browser · Mouse and keyboard or touch**
 
@@ -22,7 +22,7 @@ The proposed campaign gives these experiments a purpose. A free-form sandbox is 
 
 | Pillar | How it guides a design choice |
 | --- | --- |
-| Ascend | Each new rank changes what you can do or where you can act. A shaman travels to a field. A deity can answer a distant prayer. |
+| Ascend | Each new ability changes what you can do or where you can act. A shaman travels to a field. A deity can answer a distant prayer. |
 | Shape the world | An altered landscape changes someone's options. A causeway carries relief supplies and opens a route for raiders. |
 | Guide a living civilisation | People make routine decisions for themselves. Let the player discover why a farmer fled or a soldier refused an order. |
 | Choose your divinity | Give mercy a cost and coercion an immediate advantage. Let different communities judge the same act differently. |
@@ -30,13 +30,17 @@ The proposed campaign gives these experiments a purpose. A free-form sandbox is 
 
 ## Core gameplay loop
 
-From above, rotate the globe and follow a dry riverbed down to a village. Select a farmer to learn why the fields are empty. Take direct control of your shaman to reach the village, direct the construction of a storehouse or spend faith on rain. While you decide, villagers keep working and rival tribes pursue their own interests.
+From above, rotate the globe and follow a dry riverbed down to a village. Select a farmer to learn why the fields are empty. Take direct control of your shaman to reach the village, direct the construction of a storehouse or spend mana on rain. While you decide, villagers keep working and rival tribes pursue their own interests.
 
-The recurring decision is **where to intervene and what to leave to your people**. Inspect the result, see who benefited and use the new situation to choose your next move. Active worshippers generate faith to spend on miracles. Knowledge and practice open new abilities. A frightened settlement might obey your orders while offering very little worship.
+The recurring decision is **where to intervene and what to leave to your people**. Inspect the result, see who benefited and use the new situation to choose your next move. Active worshippers generate mana to spend on miracles. Knowledge and practice open new abilities. A frightened settlement might obey your orders while offering very little worship.
+
+### The First Believer
+
+A mortal shaman asks an established god for rain. The god answers by lending the shaman a little of that power. The shaman’s own faith generates the first mana. A small cloud restores a wilting crop, and the farmer who sees it grow becomes the first convert. [Level 1](../design/first-believer.md) ends when the player sees how the farmer’s devotion helps the next cloud arrive sooner.
 
 ### The Narrow Crossing
 
-Your people have food but little room to grow. Across a shallow strait, a rival village faces a failed harvest. You have enough faith for one intervention.
+Your people have food but little room to grow. Across a shallow strait, a rival village faces a failed harvest. You have enough mana for one intervention.
 
 - **Send rain.** Saving the crop may win your first followers across the water. Your own tribe must wait for more land. Once the newcomers begin to worship, their faith can help you raise a crossing and deliver supplies.
 - **Raise a causeway.** Lead fighters across and seize the storehouse. The rival leaders may surrender, but the families who lost their food have little reason to pray to you. The route back to your village is now open to them too.
@@ -49,13 +53,19 @@ You can change course. If you send relief after a raid, the people who received 
 | Seasons | Reopen the route before harvest or keep it closed | Traders return or the villages grow apart. |
 | Generations | Entrust the crossing to priests or a town council | Pilgrims gather at a shrine or merchants build a port. |
 
-These longer consequences illustrate the campaign vision. The [first settlement scenario](../design/first-settlement.md) tests the two routes to victory on a much smaller scale.
+These longer consequences illustrate the campaign vision. The [two-tribe scenario](../design/first-settlement.md) tests the two routes to victory on a much smaller scale.
 
 ## A world where gods have to earn their place
 
-The first world is a temperate sphere of sheltered bays, wooded ridges and fertile plains. Two prehistoric tribes of the same humanoid species share it. Their disagreements arise from competing needs, loyalties and beliefs. People can adopt a new religion while remaining loyal to their own village.
+The campaign opens in one peaceful community on a tiny temperate planet. [Worlds generally grow larger and more demanding](../design/world-generation.md) as the player learns to manage distance, scarcity and danger. In The Narrow Crossing, two prehistoric tribes of the same humanoid species share a strait. Their disagreements arise from competing needs, loyalties and beliefs. People can adopt a new religion while remaining loyal to their own village.
 
 Gods and magical forces exist here. Mortals can learn magic independently, investigate miracles and build tools that once seemed impossible. As settlements grow into cities, a community might dig irrigation channels, cultivate enchanted crops or continue to pray for rain. Generations later, its descendants might ask why the being who once saved their fields still deserves a temple.
+
+### The Council of Gods
+
+The gods who sponsor mortals also decide whom they recognise as a peer. A patron may grant a gift to solve a problem or to secure a candidate’s loyalty. As worship grows, the shaman can seek greater independence and eventually a seat on the council. A powerful rival may still lack its approval.
+
+That dependency returns in a different form when mortals learn to irrigate their own fields. Will you grant them the freedom you once asked of your patron?
 
 ### Four ways to grow
 
@@ -74,7 +84,7 @@ The historical arc runs from hunter-gatherers through agriculture, ancient citie
 
 ### Beyond the first planet
 
-The proposed campaign lets players carry learned powers to new planets while relying on local worship to use them. Arriving with the knowledge to summon a storm and barely enough faith for a shower gives an experienced god a reason to listen to strangers.
+The proposed campaign lets players carry learned powers to new planets while relying on local worship to use them. Arriving with the knowledge to summon a storm and barely enough mana for a shower gives an experienced god a reason to listen to strangers.
 
 Every new world should challenge a familiar strategy. On an ocean planet, amphibious inhabitants can cross a strait that stops an invading army. Raising a causeway might bury their reef farms. On a volcanic planet, ash can destroy crops while exposing mineral deposits.
 
@@ -82,9 +92,9 @@ Later worlds may have different gravity, weather cycles, colours, wildlife and i
 
 ## What counts as victory?
 
-In the first settlement scenario, secure the neighbouring village's voluntary patronage or compel its leadership to surrender. **Conversion changes worship. Conquest changes control.** The proposed defeat condition is losing both the shaman and the final follower. The wider campaign can revisit mortality once we have tested that rule.
+In the two-tribe scenario, secure the neighbouring village's voluntary patronage or compel its leadership to surrender. **Conversion changes worship. Conquest changes control.** The proposed defeat condition is losing both the shaman and the final follower. The wider campaign can revisit mortality once we have tested that rule.
 
-The proposed campaign objective is to rise from a local shaman to a deity capable of founding a world. Each planet should present a local problem worth solving before departure. Whether players must dominate an entire planet to leave is still open.
+The proposed campaign goal is to ascend from mortal shaman to godhood. Council membership is one possible outcome. Creating worlds remains a longer-term ambition. Each planet should present a local problem worth solving before departure. Whether players must dominate an entire planet to leave is still open.
 
 Replay the same strait with a different first miracle to see how loyalties change. Then try another geography where that strategy carries a different cost. A useful test of replayability is whether a player can explain why a previous winning move would be a mistake this time.
 
@@ -103,7 +113,7 @@ Ascend brings these influences together around a question that grows harder as y
 
 ## From orbit to Eldara
 
-These five concept illustrations follow the player from choosing a world to changing its geography. They show the intended experience across several stages of development. The [terrain PoC](../functional/terrain-poc.md) tests navigation and sculpting on an uninhabited planet. The names, controls, resource counts and faith costs shown here are provisional.
+These five concept illustrations follow the player from choosing a world to changing its geography. They show the intended experience across several stages of development. The [terrain PoC](../functional/terrain-poc.md) tests navigation and sculpting on an uninhabited planet. The names, controls, resource counts and costs shown here are provisional. In the early artwork, the “Faith” gauge and casting cost correspond to what the current design calls mana.
 
 ### 01 · Celestial view
 
@@ -133,7 +143,7 @@ These five concept illustrations follow the player from choosing a world to chan
 
 ![The shaman raises a causeway from Eldara’s shore. Water spills off the emerging earth beneath a gold brush ring, with a cost of 12 faith displayed.](art/05-divine-intervention.webp)
 
-*Decide whether to finish the crossing.* The brush marks the next patch of seabed to rise. The player can see the cost beside the brush and their remaining faith above. Water still separates the two shores. One more stretch of dry land could let food carriers cross or give raiders a way into Eldara.
+*Decide whether to finish the crossing.* The brush marks the next patch of seabed to rise. The player can see the cost beside the brush and their remaining mana above. Water still separates the two shores. One more stretch of dry land could let food carriers cross or give raiders a way into Eldara.
 
 ## Visual and sound direction
 
@@ -146,13 +156,14 @@ Let wind and distant thunder give way to the creek, chopping wood and conversati
 | Stage | What it should establish |
 | --- | --- |
 | [Terrain proof of concept](../functional/terrain-poc.md) | On an uninhabited globe, find two islands, raise a crossing and cut it open again. Is the camera comfortable and the terrain satisfying to shape? |
-| [First playable scenario](../design/first-settlement.md) | One shaman, two tribes, basic settlement growth, faith and rain. Can the same map support conversion and conquest with visibly different outcomes? |
+| [Campaign opening](../design/first-believer.md) | Can the player see how a borrowed miracle draws a follower and increases mana income? |
+| [Two-tribe scenario](../design/first-settlement.md) | One shaman, two tribes, basic settlement growth, faith and rain. Can the same map support conversion and conquest with visibly different outcomes? |
 | Core game direction | Linked scenarios, character and civilisation development, moral consequences and a growing range of divine powers. Does greater power create harder choices? |
 | Long-term vision | Persistent planets, evolving species, advanced magical and technological societies and the possibility of creating worlds. |
 
 ### Questions to resolve through play
 
-1. **First settlement** — Can players explain why a conquered village obeys but withholds worship? Would a global morality score help or obscure those local reactions?
+1. **The Narrow Crossing** — Can players explain why a conquered village obeys but withholds worship? Would a global morality score help or obscure those local reactions?
 2. **First loss** — Does faith create divinity, sustain it or amplify an existing gift? Can anyone act while the shaman is dead?
 3. **First change of age** — When irrigation replaces routine rain miracles, what makes players feel proud of their people and still eager to intervene?
 4. **Second planet** — What earns passage, which powers travel with the player and what should change on the first world during their absence?

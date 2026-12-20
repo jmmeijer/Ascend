@@ -2,9 +2,9 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Version 0.1 · Design draft · 19 December 2026**
+**Version 0.2 · Design draft · 20 December 2026**
 
-Ascend is a single-player browser strategy game. You begin as a mortal shaman with a small following. Your people can solve problems for themselves. You decide when to lead them, when to spend faith changing their world and when to let them live with the consequences.
+Ascend is a single-player browser strategy game. You begin as a mortal shaman whose own devotion powers a gift from a patron deity. Your people can solve problems for themselves. You decide when to lead them, when to spend mana changing their world and when to let them live with the consequences.
 
 **The first strategic question is whether to finish a crossing.** One more strip of dry ground would let a carrier reach a hungry village. It would also let that village send fighters back. Before committing, the player should understand both possibilities. What the neighbours actually do depends on what they need and how they have been treated.
 
@@ -15,15 +15,22 @@ The [concept](../concept/game-concept.md#five-design-pillars) explains the inten
 | Stage | Player question | Scope |
 | --- | --- | --- |
 | Terrain PoC | Can I find a strait, reshape it and recognise it again from orbit? | One uninhabited globe, free sculpting, fixed sea level. No victory condition. |
-| First settlement | Can I help or overpower my neighbours and explain the consequences? | Two tribes, a controllable shaman, local miracles, household reactions, deliveries and conflict. |
+| [Campaign opening](first-believer.md) | Can I help a farmer with one small cloud? | One shaman, one gift, a guaranteed witness and no danger. |
+| The Narrow Crossing | Can I help or overpower my neighbours and explain the consequences? | Two tribes, a controllable shaman, local miracles, household reactions, deliveries and conflict. |
 | Campaign direction | What survives when my people outgrow their dependence on me? | Later experiments with generations, new ages and travel between worlds. |
 
-The rules below describe the first settlement unless a different stage is named. The [terrain acceptance checks](../functional/terrain-poc.md#acceptance-checks) define the first build.
+The rules below describe The Narrow Crossing unless a different stage is named. The [terrain acceptance checks](../functional/terrain-poc.md#acceptance-checks) define the first build.
+
+## Divine power and rank
+
+The shaman begins as a believer in an existing god. A patron grants access to rain. Personal devotion supplies the first mana, and new followers can contribute more. The [opening lesson](first-believer.md) uses individual contributions. The later crossing experiment groups contributions by community. Use each scenario’s income rules once.
+
+Track the source of a gift, the ability to pay for it and recognition by the Council of Gods separately. A mortal can gain followers without gaining a seat. The long-term proposal is that a candidate gradually learns to sustain borrowed powers independently. The conditions for independence and admission to the council remain open.
 
 ## The recurring decision
 
 1. **Observe.** Find a need and its deadline. Inspect the field to see whether rain can still save it. Inspect the storehouse to see what Eldara can spare.
-2. **Choose who acts.** Move the shaman, give a group an order, assign work or wait. Waiting gives worshippers time to generate faith while Varak’s crop continues to dry out.
+2. **Choose who acts.** Move the shaman, give a group an order, assign work or wait. Waiting gives worshippers time to generate mana while Varak’s crop continues to dry out.
 3. **Preview the cost.** Show where the action can take effect, what it consumes and who gains or loses access. Leave the player free to cancel.
 4. **Commit.** Apply the action once. Update the landscape, routes and affected orders. Let people respond according to their circumstances.
 5. **Read the result.** Show the change where it happened. Let the player inspect a person or settlement to see why work stopped, worship began or a raid departed. That response creates the next decision.
@@ -32,7 +39,7 @@ The rules below describe the first settlement unless a different stage is named.
 
 ```mermaid
 flowchart TD
-    A["Worshippers generate faith"] --> B{"Spend faith"}
+    A["Worshippers generate mana"] --> B{"Spend mana"}
     B --> C["Rain saves a field"]
     B --> D["Raise or cut a crossing"]
     D --> E{"Route usable by this group?"}
@@ -59,19 +66,19 @@ A fighter can cross ground that a civilian considers unsafe. Both use the same g
 | Lead fighters or order a withdrawal | Fighters resolve opposition and retreat under the scenario rules | Which side has the advantage, who is contesting the objective and what breaks a hold |
 | Offer relief or occupy a storehouse | Households decide whom to worship. Leadership may surrender. | What each group remembers and who now governs the village |
 
-Inspection is always distinct from intervention. Moving the camera across the strait does not move the shaman or extend casting range. Returning to the overview preserves the world and pending orders. In the first scenario, pausing stops simulation time, including faith income, travel and deadlines. Inspection and previews remain available.
+Inspection is always distinct from intervention. Moving the camera across the strait does not move the shaman or extend casting range. Returning to the overview preserves the world and pending orders. In The Narrow Crossing, pausing stops simulation time, including mana income, travel and deadlines. Inspection and previews remain available.
 
 ## Rules shared between systems
 
 ### Terrain, routes and orders
 
-The terrain PoC offers raise, lower, flatten and smooth. The first settlement grants the shaman raise and lower within the trial channel. Access to a tool in the playground does not grant the corresponding miracle in a scenario.
+The terrain PoC offers raise, lower, flatten and smooth. The Narrow Crossing grants the shaman raise and lower within the trial channel. Access to a tool in the playground does not grant the corresponding miracle in a scenario.
 
 A dry strip is a potential route. Its width and slope must also suit the traveller. Opening a route changes access for both tribes. Closing it affects both tribes, including the player’s own returning party.
 
 | When this happens | Expected result |
 | --- | --- |
-| A player previews a stroke and cancels | No terrain changes, faith expenditure or reactions. |
+| A player previews a stroke and cancels | No terrain changes, mana expenditure or reactions. |
 | A proposed edit becomes invalid before commitment | Recheck range, cost and permitted area. Explain the failed condition and leave the world unchanged. |
 | A completed edit closes a route | Recalculate affected paths. Move anyone on submerged ground to safety under the scenario rule. Show who is stranded. |
 | A carrier is cut off | Keep the parcel with the carrier. Credit it once on delivery or return it once on reaching home. |
@@ -85,14 +92,15 @@ A dry strip is a potential route. Its width and slope must also suit the travell
 | --- | --- |
 | Faction | The political group a person belongs to. |
 | Control | Who governs a settlement and can direct its resources. |
-| Worship | A commitment to a deity that contributes to faith income under the scenario rules. |
-| Faith | The spendable reserve available for miracles. Show its balance separately from its income. |
+| Worship | A commitment to a deity that contributes to mana income under the scenario rules. |
+| Faith | The devotion believers place in a divine power. It can generate mana through worship. |
+| Mana | The spendable reserve available for miracles. Show its balance separately from its income. |
 | Trust | How previous help and harm affect willingness to accept patronage. |
-| Fear | A reaction to danger or coercion. In the first scenario it can explain flight without changing worship. |
+| Fear | A reaction to danger or coercion. In The Narrow Crossing it can explain flight without changing worship. |
 | Patronage | A settlement voluntarily accepts the player as its deity while keeping local leadership. |
 | Surrender | Leadership yields political control. Existing religious commitments persist. |
 
-The settlement panel should answer three separate questions. **Who governs here? Who worships me? What happened to change their minds?** In the first scenario, a household can worship before the village accepts patronage. A hostile occupation can succeed without generating any additional faith.
+The settlement panel should answer three separate questions. **Who governs here? Who worships me? What happened to change their minds?** In The Narrow Crossing, a household can worship before the village accepts patronage. A hostile occupation can succeed without generating any additional mana.
 
 Start with visible event history and the scenario’s aid and incursion rules. A universal morality score remains an open question. Preserve the memory of both a raid and a later rescue.
 
@@ -103,7 +111,7 @@ Start with visible event history and the scenario’s aid and incursion rules. A
 | Character | Lead a group personally and see the effect of the shaman’s presence. | Which duties can be entrusted to champions as divine reach grows? |
 | Divine mastery | Saving an endangered crop unlocks wider rain for a later trial. Empty casts grant nothing. | When would the player still prefer a precise cloud after learning to summon a storm? |
 | Civilisation | Test cultivation and field construction after both victory routes work. | How does reliable irrigation change the need for miracles? |
-| Mortal magic | Outside the first settlement. | What can people learn without divine assistance? |
+| Mortal magic | Outside The Narrow Crossing. | What can people learn without divine assistance? |
 
 Keep learned capabilities separate from the resources needed to use them. The proposed campaign carries knowledge between planets while local worship determines casting power. Test that proposal when a second world exists.
 
@@ -123,9 +131,9 @@ Use shape and text alongside colour. At regional scale, show that a delivery has
 
 ## Outcomes and recovery
 
-Scenarios define victory and defeat. The first settlement treats voluntary patronage and surrender as separate victories. On either outcome, let the player inspect control, worship, food and remembered events before restarting. The terrain PoC has no loss state.
+Scenarios define victory and defeat. The Narrow Crossing treats voluntary patronage and surrender as separate victories. On either outcome, let the player inspect control, worship, food and remembered events before restarting. The terrain PoC has no loss state.
 
-For each new scenario, trace a wasted intervention, a blocked route and loss of the player’s source of power. Each case needs a visible recovery action or a clear ending. [The first settlement’s recovery rules](first-settlement.md#victory-recovery-and-defeat) include trial states for future lethal combat. In the draft rules, defeated fighters retreat.
+For each new scenario, trace a wasted intervention, a blocked route and loss of the player’s source of power. Each case needs a visible recovery action or a clear ending. [Recovery rules for The Narrow Crossing](first-settlement.md#victory-recovery-and-defeat) include trial states for future lethal combat. In the draft rules, defeated fighters retreat.
 
 ## What to test next
 
@@ -134,16 +142,16 @@ For each new scenario, trace a wasted intervention, a blocked route and loss of 
 | Find the same beach after orbiting | Where the player loses orientation and which landmarks they use | Camera focus, heading and landmark visibility |
 | Raise and reopen the channel | Whether a player can predict the next stroke and spot the last gap | Brush preview, shoreline contrast and scale |
 | Cut a route during delivery | Where the player expects the parcel to be and what they do next | Route warnings, cargo ownership and waiting orders |
-| Compare the two victories | Whether the player can explain who governs Varak and why faith income changed | Household feedback and the outcome summary |
+| Compare the two victories | Whether the player can explain who governs Varak and why mana income changed | Household feedback and the outcome summary |
 
 Run the first two tests in the terrain PoC. Save the rest for the [scenario playtest](first-settlement.md#playtest-plan). No playtest results have been recorded yet.
 
-## Next design documents
+## Design modules
 
-| Planned module | Decision it should resolve |
+| Module | Decision it should resolve |
 | --- | --- |
-| GDD-01 · World generation and planetary systems | What scale, landmarks and shore geometry make a generated world worth exploring and editing? |
-| GDD-02 · Camera, navigation and player interaction | How does a player move between globe and beach without losing a target or editing accidentally? |
-| GDD-03 · Terrain manipulation and environmental systems | How do brush size, slope and coastline feedback make the result of a stroke predictable? |
+| [GDD-01 · World generation and planetary systems](world-generation.md) | What scale, landmarks and shore geometry make a generated world worth exploring and editing? |
+| GDD-02 (planned) · Camera, navigation and player interaction | How does a player move between globe and beach without losing a target or editing accidentally? |
+| GDD-03 (planned) · Terrain manipulation and environmental systems | How do brush size, slope and coastline feedback make the result of a stroke predictable? |
 
 Keep rendering and storage decisions in the [technical design](../technical/world-model.md). Record control bindings and measurable acceptance checks in the [functional design](../functional/terrain-poc.md). Add a new gameplay rule here only when more than one system needs to agree on it.

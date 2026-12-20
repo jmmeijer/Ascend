@@ -1,6 +1,6 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.1 · Planned work
+[Home](../README.md) · v0.2 · Planned work
 
 ## 1. Terrain proof of concept
 
@@ -14,17 +14,26 @@ Build in small increments. Keep a working browser demo at the end of each step.
 
 **Decision point** — Can a new player confidently build and remove a crossing? If the globe causes disorientation, try better landmarks and camera behaviour before comparing a flat map. If frame stalls dominate, profile the failing action before changing engines.
 
-## 2. First playable settlement
+## 2. Campaign opening
+
+Test [The First Believer](design/first-believer.md) on a tiny, forgiving world using the [GDD-01 world checks](design/world-generation.md#world-checks-by-milestone).
+
+- [ ] Frame the shaman, farmer and reachable crop together. Introduce the patron’s gift.
+- [ ] Generate mana from personal devotion. Cast rain and show the crop recover.
+- [ ] Let the farmer join once. Show the increase in mana income and test whether players can explain it.
+- [ ] Check that missed taps, exploration and waiting cannot cause defeat.
+
+## 3. Two-tribe strategy trial
 
 Use [The Narrow Crossing](design/first-settlement.md) to test whether changes to the land matter to the people living on it.
 
 - [ ] Move a controllable shaman across a raised path. Recalculate routes when land disappears.
 - [ ] Introduce one humanoid species, two tribes, food, wood, shelters and autonomous gathering.
-- [ ] Add cultivation, a shrine, local faith and the first rain upgrade.
+- [ ] Add cultivation, a shrine, worship, mana income and the first rain upgrade.
 - [ ] Make conversion and military surrender separately achievable. Show how each affects loyalty.
 - [ ] Play both routes from the same starting state and record where they differ.
 
-## 3. Expand only after the core loop works
+## 4. Expand only after the core loop works
 
 Test one new dependency at a time. A dam scenario can justify flowing water. A second planet can test persistence, species variation and whether learned abilities stay useful under different conditions. A later age can test whether technology changes the value of miracles.
 
