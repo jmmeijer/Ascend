@@ -1,14 +1,14 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.2 · Planned work
+[Home](../README.md) · v0.3 · Planned work
 
 ## 1. Terrain proof of concept
 
 Build in small increments. Keep a working browser demo at the end of each step.
 
 - [ ] **Boot** — Set up Vite, TypeScript, Babylon.js, tests and a static build. Show a lit sphere and the selected graphics backend.
-- [ ] **Navigate** — Implement grab, cursor-centred zoom, heading, tilt and overview. Try touch controls immediately.
-- [ ] **Generate** — Replace the sphere with seeded cube-sphere terrain. Add ocean, readable biomes, lighting, seed and resolution controls.
+- [ ] **Navigate** — Test [GDD-02 navigation](design/world-navigation.md) on mouse and touch. Grab, zoom, turn, tilt, focus a location and return from orbit.
+- [ ] **Generate** — Replace the sphere with seeded cube-sphere terrain. Add ocean, readable biomes, lighting, seed and resolution controls. Mark the reference strait with a toggleable pin.
 - [ ] **Sculpt** — Add raise and lower, then flatten and smooth. Verify shared edges, corners and live coastlines.
 - [ ] **Measure** — Add counters and run the [crossing playtest](functional/terrain-poc.md) on a laptop and a phone. Record the results here.
 

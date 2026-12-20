@@ -69,4 +69,4 @@ The first build needs only an editable sphere, fixed sea level, legible surface 
 
 Later profiles can vary gravity, day length, seasons, weather, palettes, fauna, species and access to magic independently. Introduce a property alongside its first gameplay consequence. For example, on a flooded world, validate separate routes for walking and amphibious travellers. Keep biological movement abilities independent from political or religious allegiance.
 
-**Next design question for GDD-02.** Can a player rotate away from a familiar bay, find it from orbit and zoom to the same field on a phone without casting accidentally?
+**[GDD-02 navigation test](world-navigation.md).** Can a player rotate away from a familiar bay, find it from orbit and zoom to the same field on a phone without casting accidentally?
