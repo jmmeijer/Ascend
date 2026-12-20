@@ -1,20 +1,30 @@
 import "./style.css";
-import { candidates } from "./startup";
+import { diagnostics, type Session } from "./diagnostics";
+import { candidates, webGPUFailure } from "./startup";
 import { render } from "../render/session";
 
 const host = document.querySelector<HTMLElement>("#planet")!;
 const status = document.querySelector<HTMLElement>("[role=status]")!;
-const retry = document.querySelector<HTMLButtonElement>("button")!;
+const retry = document.querySelector<HTMLButtonElement>("#retry")!;
 const forceGL = new URL(location.href).searchParams.get("backend") === "webgl2";
-let session: Awaited<ReturnType<typeof render>> | undefined;
+let session: Session | undefined;
+const report = diagnostics(() => session);
 let revision = 0;
 async function start() {
   const id = ++revision;
+  const began = id === 1 ? 0 : performance.now();
   retry.hidden = true;
   status.dataset.state = "loading";
   status.textContent = "Starting graphics…";
   session?.dispose();
   session = undefined;
+  report(
+    forceGL
+      ? "Skipped · forced WebGL 2"
+      : !("gpu" in navigator)
+        ? "API unavailable"
+        : "Starting",
+  );
   for (const backend of candidates(forceGL, "gpu" in navigator)) {
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-label", "Aethea, a sunlit ocean planet");
@@ -32,9 +42,11 @@ async function start() {
       if (id !== revision || interrupted) {
         result.dispose();
         if (id !== revision) return;
+        if (backend === "WebGPU") report("Interrupted before first draw");
         continue;
       }
-      session = result;
+      session = { ...result, firstDrawMs: performance.now() - began };
+      if (backend === "WebGPU") report("Active");
       ready = true;
       status.textContent = result.backend;
       status.dataset.state = "ready";
@@ -43,6 +55,7 @@ async function start() {
     } catch (error) {
       console.warn(backend, error);
       if (id !== revision) return;
+      if (backend === "WebGPU") report(webGPUFailure(error));
     }
   }
   host.replaceChildren();

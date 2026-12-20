@@ -1,5 +1,7 @@
 import { Engine } from "@babylonjs/core/Engines/engine";
-import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
+import type { WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
+import { SceneInstrumentation } from "@babylonjs/core/Instrumentation/sceneInstrumentation";
+import { FrameMeter } from "./metrics";
 import { planetScene } from "./planet";
 
 export type Backend = "WebGPU" | "WebGL 2";
@@ -8,11 +10,16 @@ export async function render(
   backend: Backend,
   lost: () => void,
 ) {
-  let engine: AbstractEngine | undefined;
+  let engine: Engine | WebGPUEngine | undefined;
+  const meter = new FrameMeter();
+  const pause = () => meter.pause();
+  let instrumentation: SceneInstrumentation | undefined;
   const resize = () => engine?.resize();
   const dispose = () => {
     canvas.removeEventListener("webglcontextlost", lost);
     window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", pause);
+    instrumentation?.dispose();
     engine?.stopRenderLoop();
     engine?.dispose();
     engine = undefined;
@@ -42,6 +49,16 @@ export async function render(
     if (active.isWebGPU) active.onContextLostObservable.addOnce(lost);
     else canvas.addEventListener("webglcontextlost", lost, { once: true });
     const { scene, globe } = planetScene(active);
+    instrumentation = new SceneInstrumentation(scene);
+    const info = active.getInfo();
+    const gpu = [
+      info.vendor,
+      info.renderer,
+      active.isWebGPU ? info.version : "",
+    ]
+      .filter((value) => value && !/^unknown/i.test(value))
+      .join(" · ");
+    document.addEventListener("visibilitychange", pause);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     window.addEventListener("resize", resize);
     resize();
@@ -59,6 +76,7 @@ export async function render(
           if (!reduced.matches)
             globe.rotation.y += Math.min(active.getDeltaTime(), 50) * 0.00008;
           scene.render();
+          if (!document.hidden) meter.frame(performance.now());
           if (drawn) {
             drawn = false;
             clearTimeout(timer);
@@ -72,7 +90,18 @@ export async function render(
         }
       });
     });
-    return { dispose, backend: active.isWebGPU ? "WebGPU" : "WebGL 2" };
+    return {
+      dispose,
+      gpu,
+      stats: () => ({
+        sample: meter.latest,
+        calls: instrumentation!.drawCallsCounter.current,
+        triangles: Math.floor(scene.getActiveIndices() / 3),
+        width: active.getRenderWidth(),
+        height: active.getRenderHeight(),
+      }),
+      backend: active.isWebGPU ? "WebGPU" : "WebGL 2",
+    };
   } catch (error) {
     dispose();
     throw error;

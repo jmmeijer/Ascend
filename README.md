@@ -4,13 +4,21 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M01 rendering laboratory. Gameplay is still in design.
+**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M01.1 rendering diagnostics. Gameplay is still in design.
 
 ## Test in your browser
 
 [Open Ascend](https://jmmeijer.github.io/Ascend/) · [Force WebGL 2](https://jmmeijer.github.io/Ascend/?backend=webgl2) · [Deployment history](https://github.com/jmmeijer/Ascend/actions/workflows/ci.yml)
 
 The public test build updates after successful main checks. Look for the renderer name below the planet. When reporting an issue, include your device, browser, renderer and what happened. Pull requests run tests without publishing.
+
+## Compare renderers
+
+Leave the planet visible for about 30 seconds, then open **Diagnostics** and choose **Copy diagnostics**. If clipboard access fails, select the report in the text box. Repeat with **Force WebGL 2** at the same orientation and screen size. Use **Automatic graphics** to return. Check the actual renderer on both runs. Automatic mode can also choose WebGL 2.
+
+Reports stay on the device until you share them. Review the GPU description before sharing. Missing adapter details are normal on some browsers. A missing WebGPU adapter alone cannot identify a driver blocklist.
+
+FPS and frame interval cover the latest completed sample of roughly one second. Average FPS uses total frames divided by sampled time. Minimum FPS is the slowest completed sample. Background time and partial samples at suspension are excluded. Reload to reset the baseline. First draw measures navigation to the first submitted sphere draw, or time since restart after recovery. The panel reports browser frame cadence, not GPU execution time.
 
 ## Run locally
 
