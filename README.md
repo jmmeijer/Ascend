@@ -4,11 +4,11 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.5 · GDD-00 v0.5 · GDD-01 v0.1 · GDD-02 v0.1 · GDD-03 v0.1. FD v0.4. No playable build yet.
+**Status** · Game concept v0.5 · GDD-00 v0.6 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · FD v0.5 · TD v0.2. No playable build yet.
 
 ## First experiment
 
-Can a player find a pair of islands, raise a causeway between them and cut a channel through it again without losing their bearings? This is the first test of the camera, terrain tools and coastline feedback.
+Can a player find a pair of islands, raise a causeway between them and cut a channel through it again without losing their bearings? This is the first test of the camera, terrain tools and water flowing through the breach.
 
 ## Documentation
 
@@ -18,11 +18,12 @@ Can a player find a pair of islands, raise a causeway between them and cut a cha
 | [GDD-00 · Game design overview](docs/design/game-design-overview.md) | Shared gameplay rules, player control, system interactions and progression |
 | [GDD-01 · World generation](docs/design/world-generation.md) | Planet sizes, environmental difficulty and playable starting locations |
 | [GDD-02 · World navigation](docs/design/world-navigation.md) | Globe navigation, camera controls, targeting and first-person possession |
-| [GDD-03 · Terrain manipulation](docs/design/terrain-manipulation.md) | Sculpting tools, live coastlines, paid miracles and later water experiments |
+| [GDD-03 · Terrain manipulation](docs/design/terrain-manipulation.md) | Sculpting tools, live coastlines, water displacement and paid miracles |
 | [Level 1 · The First Believer](docs/design/first-believer.md) | One rain cloud, one farmer and the first conversion |
 | [The Narrow Crossing](docs/design/first-settlement.md) | How terrain, faith, conversion and conflict could work together |
 | [Terrain PoC](docs/functional/terrain-poc.md) | Functional design, controls and performance targets |
 | [Acceptance plan](docs/functional/acceptance-tests.md) | Test fixtures, crossing exercise and completion criteria |
+| [TD-06 · Hydrology](docs/technical/hydrology.md) | Finite water, flooding, barriers and browser performance |
 | [Technical design](docs/technical/world-model.md) | Babylon.js, terrain seams, simulation boundaries and extensible data |
 | [Roadmap](docs/roadmap.md) | Build order and decisions to revisit after playtesting |
 

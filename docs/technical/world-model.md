@@ -1,6 +1,8 @@
 # World model and rendering
 
-[Home](../../README.md) · Technical design v0.1 · Proposed implementation
+[Home](../../README.md) · Technical design v0.2 · Proposed implementation
+
+**[TD-06 · Hydrology and water rendering](hydrology.md)** defines how terrain edits displace finite water, how dry basins flood and how to verify the result in a browser.
 
 ## Smallest useful build
 
@@ -14,10 +16,10 @@ Project six subdivided cube faces onto a sphere. Use 32 × 32 cells per chunk. A
 
 1. Give each vertex a canonical key derived from its integer coordinates on the subdivided cube before normalisation. Adjacent faces must agree on axis orientation.
 2. Sample seeded 3D noise using the normalised direction. Store the resulting base elevation once per unique vertex. Render at direction multiplied by radius plus elevation, with the sum inside the multiplication.
-3. Pick the visible surface under the pointer. Compute brush falloff by angular distance from its direction so a circle spans seams. Deduplicate vertex keys per brush sample.
+3. Pick the visible surface for navigation and the underlying near-side terrain for sculpting. Compute brush falloff by angular distance from its direction so a circle spans seams. Apply the strongest influence per vertex across the entire stroke using its starting elevations.
 4. Flatten towards the initial hit elevation. Smooth from a snapshot of neighbouring heights to avoid iteration-order bias.
 5. Refresh every chunk containing a changed vertex and the neighbour ring needed for normals. Combine normals across shared edges. Update bounds after edits.
-6. Draw a sphere at sea level for the first coastline test. Revisit hydrology independently.
+6. Pass incident cell changes to [TD-06](hydrology.md#initialisation-and-sculpting). Advance water in fixed steps, then refresh affected water meshes and camera clearance.
 
 Start with uniform resolution. Add horizon culling, chunk-level detail and vegetation instancing as measurements justify them. Keep one topology implementation until tests expose a reason to compare flat terrain.
 
@@ -31,29 +33,41 @@ The following example defines input to generation. Values are provisional and th
   "id": "cradle",
   "generator": {
     "version": 1,
+    "profileId": "temperate-islands",
+    "profileRevision": 1,
     "seed": 184729,
     "cellsPerFace": 256
   },
   "surface": {
     "radius": 1200,
-    "seaLevel": 0,
+    "initialSeaLevel": 0,
     "paletteId": "temperate"
-  }
+  },
+  "physics": { "gravity": 9.81 },
+  "hydrology": {
+    "solverVersion": 1,
+    "tickSeconds": 0.05,
+    "mobility": 1,
+    "referenceDepth": 10,
+    "wetDepth": 0.01,
+    "fill": "largest-connected-area"
+  },
+  "overrides": []
 }
 ```
 
-Radius and elevation use world units. Sea level is an offset from the base radius. Require a positive radius, a supported generator version and a face resolution divisible by the chunk size. Reject unknown palette IDs with a useful message. Record resolution with the seed because changing the sampling grid can move a coastline.
+Radius and elevation use world units. Initial sea level is an offset from the base radius. Require positive ground radii, supported generator, profile and solver revisions, and 128 or 256 cells per face side. Validate finite elevations, positive finite gravity, tick duration, mobility, reference depth and wet threshold, and the specified fill rule. Mobility is dimensionless. Depths use world units. Gravity uses world units per second squared. Reject unknown palette IDs with a useful message. Record resolution with the seed because changing the sampling grid can move a coastline.
 
 ## Expansion without placeholder systems
 
 | Boundary | Needed now | Add when exercised by gameplay |
 | --- | --- | --- |
 | Campaign and world | Stable world ID | Campaign references to multiple worlds, persistent player powers and local faith |
-| Environment | Radius, sea level, palette | Gravity with units, day length, seasons, weather profiles and magical conditions |
+| Environment | Radius, initial sea level, gravity, water volumes, palette | Variable gravity profiles, day length, seasons, weather profiles and magical conditions |
 | Terrain and ecology | Shared heights and surface colours | Per-cell moisture, fertility, resources, biome and evolving species |
 | Life and society | No inhabitants in the PoC | Separate species, individual, culture, civilisation, faction, religion and deity IDs |
 | Progression | Free terrain tools | Ability definitions, research prerequisites, mastery, costs and character unlocks |
-| Persistence | Reproducible base world | Versioned saves containing generator inputs, changed heights and local simulation state |
+| Persistence | Reproducible base world | Versioned saves containing generator inputs, changed heights, water volumes, tick and local simulation state |
 
 Keep biological capabilities separate from loyalties. A person can convert without changing faction, change faction without changing culture and move to another world without changing species. Treat animal and intelligent species as sharing biological properties where useful. Introduce a new environmental field alongside its first consumer and a default for older definitions.
 
@@ -67,4 +81,4 @@ Store persistent terrain edits against a specific generator version and resoluti
 - Use Playwright for startup, renderer fallback, controls, reset and gesture cancellation. Confirm GPU performance and touch interactions on physical devices.
 - Add a GitHub Actions build and test workflow with the first code. Decide hosting and access separately before publishing a demo from a private repository.
 
-[Acceptance checks](../functional/terrain-poc.md)
+[Acceptance checks](../functional/acceptance-tests.md#checks) · [Water fixtures](../functional/acceptance-tests.md#water-fixtures)

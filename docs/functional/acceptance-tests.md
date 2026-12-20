@@ -1,6 +1,6 @@
 # ATP-01 · Terrain playground acceptance plan
 
-[FD-00](terrain-poc.md) · [Measurement protocol](non-functional.md#measurement-protocol) · v0.4
+[FD-00](terrain-poc.md) · [Measurement protocol](non-functional.md#measurement-protocol) · v0.5
 
 **Status — Not run.** Each row inherits the highest priority of its linked requirements. Run optional feature checks when implemented. Record any deferral separately.
 
@@ -10,6 +10,15 @@
 - Keep a second fixture spanning a three-face corner and adjacent edge. Include flat patches, a ridge, a submerged slope and known sample elevations. Version all authored overrides. Reset before each independent trial.
 - Compare base elevation arrays and wet/dry masks at matching resolutions. Log camera pose, selected hit and elevation deltas for replay. For unobstructed Return, trial tolerances are 1° for heading and tilt, 1% for distance and 1% of viewport width for projected focus error. Record safe-clearance adjustments separately.
 - Exercise navigation and sculpting with mouse and touch. Repeat core edits on each supported backend. Use controlled failures for recovery tests and record the fault introduced.
+
+## Water fixtures
+
+Use [TD-06](../technical/hydrology.md#reference-solver) with the recorded parameters. For small tests block exterior edges. Use unit areas and edge lengths unless specified. Test both supported planetary resolutions for the crossing, dam and seam cases. Record volume totals at every tick and compare wet masks with rendering.
+
+- **Terrace.** Three cells in a row start with floors 0 and depths 10. Raise the middle floor to 6. Repeat with middle area 2. At 1,000 ticks compare surface levels within 0.001 units.
+- **Basin.** Start a shore at surface 0 beside an empty hollow with floor −5, separated by a continuous band of cells at +2. Lower a strip to −2. Use enough ocean volume to keep the surface above −2. Repeat on a rotated face seam near a three-face corner.
+- **Dam.** Use three unit cells in a row. Separate a wet reservoir with floor −4 and surface +1 from a dry downstream bed at −3 by a crest at +2. Hold 200 ticks, then breach to −1. Reset and raise the upstream surface to +3 to test overtopping.
+- **Audit.** In a closed run allow absolute drift of at most 1e−8 × max(1, initial volume) cubic units when volumes are expressed numerically in world units cubed. Count all water below the visual cutoff. These trial tolerances require validation.
 
 ## Checks
 
@@ -44,14 +53,14 @@
 | E05 | Simulate successful and failed device restoration | Report retained or lost work accurately. Never silently reset a modified world. | [FR-ERR-005](recovery.md) |
 | E06 | Complete an abandoned request after a newer success | Active world stays unchanged. No pending gesture resumes. | [FR-ERR-006](recovery.md) |
 | E07 | Stall progress for 15 seconds, cancel and retry | Responsive UI offers both actions and retry starts a fresh request. | [FR-ERR-007](recovery.md) |
-| H01 | Undo and redo an interrupted stroke, preview and no-op | Only the effective stroke creates an entry. Shoreline and heights round-trip. | [FR-TER-009](terrain-tools.md) |
+| H01 | Undo and redo an interrupted stroke, preview and no-op | Only the effective stroke creates an entry. Heights, water volumes and tick round-trip before simulation resumes. | [FR-TER-009](terrain-tools.md) |
 | H02 | Exceed history capacity, undo, branch and regenerate | Limit is visible and enforced. Branch clears redo and replacement clears history. | [FR-TER-009](terrain-tools.md) |
 | P01 | Run the laptop protocol | Publish three runs, raw evidence, worst result and target comparison. | [NFR-001](non-functional.md) |
 | P02 | Repeat on the phone with touch | Publish equivalent evidence including any missed or unverified targets. | [NFR-001](non-functional.md) |
 | P03 | Run the stress suite on both devices | Record stalls and memory trends. No crash, lost world, accidental edit or persistent input lock. | [NFR-002](non-functional.md) |
 | P04 | Change quality on edited terrain | Resolution, geography and edits remain unchanged. | [NFR-007](non-functional.md) |
-| T01 | Raise seabed between two islands | A continuous dry crossing appears as elevation passes sea level | [FR-TER-001](terrain-tools.md), [FR-TER-007](terrain-tools.md) |
-| T02 | Lower a strip through that crossing | Ocean becomes visible through the gap during the stroke | [FR-TER-002](terrain-tools.md), [FR-TER-007](terrain-tools.md) |
+| T01 | Raise seabed between two islands | Water drains away and the raised strip becomes continuously dry | [FR-TER-001](terrain-tools.md), [FR-TER-007](terrain-tools.md) |
+| T02 | Lower a strip through that crossing | Water enters through the cut and reconnects both sides | [FR-TER-002](terrain-tools.md), [FR-TER-007](terrain-tools.md) |
 | T03 | Flatten a slope | The stroke keeps the elevation sampled at its start | [FR-TER-003](terrain-tools.md) |
 | T04 | Smooth a ridge | Local height differences decrease and distant terrain stays unchanged | [FR-TER-004](terrain-tools.md) |
 | T05 | Repeat all tools across a face edge and a three-face corner | No cracks, doubled brush strength or unedited stripes appear | [FR-TER-005](terrain-tools.md), [FR-TER-008](terrain-tools.md) |
@@ -62,12 +71,12 @@
 | T10 | Trace the same straight path slowly and quickly from identical terrain | Same ridge within one percent of full brush strength in elevation, with no gaps. | [FR-TER-005](terrain-tools.md) |
 | T11 | Stop mid-drag, retrace the same path, then repeat as a separate Raise stroke | No additional height during the pause or retrace. A fresh stroke raises the ridge further. | [FR-TER-005](terrain-tools.md) |
 | T12 | Set each radius and strength at a fixed location, then zoom | The outline follows the 1:2:4 radius ratio. Stronger passes move more ground on an unclamped patch. Zoom preserves physical radius. | [FR-TER-006](terrain-tools.md) |
-| T13 | Flatten from a submerged point towards a beach | Preview indicates the sampled depth. Dry land moves towards that depth and water appears as it crosses sea level. | [FR-TER-003](terrain-tools.md), [FR-TER-007](terrain-tools.md) |
+| T13 | Flatten from a submerged point towards a beach | Preview indicates the sampled depth. Dry land moves towards that elevation and floods where water reaches it. | [FR-TER-003](terrain-tools.md), [FR-TER-007](terrain-tools.md) |
 | T14 | Raise and lower near both limits and on a flat patch | Limits hold and are indicated. Normal strength changes the centre by 5 units and the three-quarter radius by 2.5. | [FR-TER-001](terrain-tools.md), [FR-TER-002](terrain-tools.md) |
 | T15 | Flatten from −2 across +10 with each strength | Full-influence results are 7, 4 and −2 respectively. | [FR-TER-003](terrain-tools.md) |
 | T16 | Smooth a point at 10 with neighbour mean 0 in reversed traversal orders | Normal strength yields 6 in both runs, including at a seam. | [FR-TER-004](terrain-tools.md) |
 | T17 | Sweep edge then centre over a point and change settings mid-drag | Only the strongest effect applies using initial settings. Outside elevations stay unchanged. | [FR-TER-005](terrain-tools.md), [FR-TER-006](terrain-tools.md) |
-| T18 | Lower an enclosed basin to sea level, then raise it slightly | Water appears at equality and disappears above it. | [FR-TER-007](terrain-tools.md) |
+| T18 | Lower an empty enclosed basin below initial sea level, then cut a channel | It stays dry until connected. Water enters first at the breach. | [FR-TER-007](terrain-tools.md) |
 | T19 | Use Small across the coarsest corner and between samples | Each stroke reaches terrain and the minimum usable radius is shown. | [FR-TER-008](terrain-tools.md) |
 | U01 | Inspect orbit, focus locally and select each tool | World, relevant view command, selected label and shape, and Navigate remain identifiable. | [FR-UI-001](interface.md) |
 | U02 | Aim on land, seabed and sky using mouse and touch | Rings, centre, values and target remain readable. Invalid hits explain the restriction. | [FR-UI-002](interface.md) |
@@ -76,7 +85,7 @@
 | U05 | Open discard and recovery dialogs. Try to edit behind them and dismiss | World stays locked. Keyboard focus returns to a usable control. | [FR-UI-005](interface.md), [NFR-004](non-functional.md) |
 | U06 | Cross both poles while watching the compass | Heading stays continuous and undefined north is hidden. | [FR-UI-006](interface.md) |
 | U07 | In point mode tap, cancel, then tap and apply | Only Apply commits a single footprint. | [FR-UI-007](interface.md) |
-| W01 | Load the same complete generation record twice | Base elevations and starting coastline match | [FR-WLD-001](world-generation.md), [FR-WLD-013](world-generation.md) |
+| W01 | Load the same complete generation record twice | Base elevations, initial water volumes and starting coastline match | [FR-WLD-001](world-generation.md), [FR-WLD-013](world-generation.md) |
 | W02 | Generate a different seed, then restore the first | Geography changes and the original base terrain can be reproduced | [FR-WLD-002](world-generation.md), [FR-WLD-007](world-generation.md) |
 | W03 | Inspect the reference world at two zoom levels | Ocean, beaches, grassland, forest cover and mountains are distinguishable under atmospheric lighting | [FR-WLD-014](world-generation.md) |
 | W04 | Type and paste 0, 4294967295 and padded 007. Randomise twice | Valid entries normalise. Randomise changes the draft away from the active seed without replacing terrain. | [FR-WLD-002](world-generation.md), [FR-WLD-003](world-generation.md), [FR-WLD-004](world-generation.md) |
@@ -85,7 +94,14 @@
 | W07 | Edit a random world, Regenerate, then Restore reference | First recover the random base, then the marked strait. Both reset tools, view and history. | [FR-WLD-007](world-generation.md), [FR-WLD-008](world-generation.md) |
 | W08 | Cancel each replacement after editing and moving | View, terrain, active settings and any history survive. | [FR-WLD-011](world-generation.md) |
 | W09 | Raise and reopen the reference crossing at both resolutions | Both layouts start separated and permit a dry connection and a wet channel. | [FR-WLD-014](world-generation.md) |
-| W10 | Save edits, reload, try a broken or incompatible save and simulate storage failure | Valid save restores edits after confirmation. Failure preserves the current session and last valid save. | [FR-WLD-015](world-generation.md) |
+| W10 | Save edits, reload, try a broken or incompatible save and simulate storage failure | Valid save restores terrain, volumes and tick after confirmation. Failure preserves the current session and last valid save. | [FR-WLD-015](world-generation.md) |
+| Y01 | Run both terrace cases and reverse edge order | Middle cell loses water. Final common levels are 12 and 13 respectively in either order. | [FR-TER-010](terrain-tools.md) |
+| Y02 | Open the basin and then reseal it during inflow | Flooding advances from the cut. Trapped water remains after sealing. | [FR-TER-010](terrain-tools.md) |
+| Y03 | Run 10,000 ticks with repeated terrain edits and a dry start control | Audit tolerance holds throughout. No negative or invalid volumes. Dry control stays dry. | [FR-TER-010](terrain-tools.md) |
+| Y04 | Run dam hold, breach and overtopping trials | No leak during hold. Downstream volume increases after opening or overtopping. | [FR-TER-011](terrain-tools.md) |
+| Y05 | Repeat basin across a face seam and isolate two cells touching only at a corner | Flow crosses shared edges without cracks or double transfers. No diagonal shortcut. | [FR-TER-011](terrain-tools.md) |
+| Y06 | Leave a level lake above uneven ground for 1,000 ticks | Surface changes by less than 0.001 units in initially wet cells. No spurious flooding. | [FR-TER-012](terrain-tools.md) |
+| Y07 | Lose graphics during flooding, restore and inject a stale update after replacement | Retained water and terrain match the paused tick. Old messages cannot change the new world. | [FR-TER-012](terrain-tools.md) |
 
 ## Crossing exercise
 
@@ -105,7 +121,7 @@ Give a new player the goal of connecting the islands and reopening the channel w
 ## Definition of done
 
 - [ ] Both reference resolutions and the corner fixture are published with reproducible inputs.
-- [ ] All Must checks pass, including four tools across seams, gesture interruption, fallback and recovery. No unintended edits remain in the acceptance runs.
+- [ ] All Must checks pass, including Y01–Y07, four tools across seams, gesture interruption, fallback and recovery. No unintended edits remain in the acceptance runs.
 - [ ] The uncoached crossing and orientation exercises are complete. Record and address usability blockers.
 - [ ] Laptop and phone evidence is attached. Identify missed targets or missing measurements and document a decision before settlement work. A proxy cannot verify visible latency.
 - [ ] Record Should deferrals, remaining limitations and the sign-off decision in the [roadmap](../roadmap.md).

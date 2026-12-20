@@ -1,6 +1,6 @@
 # FD-03 · Terrain manipulation
 
-[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.4
+[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.5
 
 See [GDD-03](../design/terrain-manipulation.md). Preconditions are a ready world, a selected tool and a valid terrain hit. The [input rules](navigation.md#gesture-ownership) decide when a stroke starts and ends.
 
@@ -11,10 +11,15 @@ See [GDD-03](../design/terrain-manipulation.md). Preconditions are a ready world
 | FR-TER-003 | Must | Flatten samples the ground at initial press, including submerged ground. Hold that target until release. Move each affected elevation towards it without overshoot. | T03, T13, T15 |
 | FR-TER-004 | Must | Smooth towards the mean of directly connected neighbouring vertices on the original surface. Read the same starting surface regardless of update order. | T04, T16 |
 | FR-TER-005 | Must | Apply the strongest influence per point once per stroke. Interpolate between samples. Share boundary points across faces. | T05, T10, T11, T17 |
-| FR-TER-006 | Must | Lock tool, radius and strength from press to release. Limit changes to the swept footprint. | T12, T17 |
-| FR-TER-007 | Must | Update the visible coastline during edits. Ground at or below sea level is wet, including enclosed basins. Ground above it is dry. | T01, T02, T13, T18 |
+| FR-TER-006 | Must | Lock tool, radius and strength from press to release. Limit ground changes to the swept footprint. Water can travel farther. | T12, T17 |
+| FR-TER-007 | Must | Update the visible coastline during edits. Show water where local depth exceeds the display threshold. Lowering a dry enclosed basin leaves it dry until water reaches it. | T01, T02, T13, T18 |
 | FR-TER-008 | Must | Support the smallest brush even at a corner. Indicate the minimum usable size when detail limits precision. | T05, T19 |
 | FR-TER-009 | Should | Offer stroke-level undo and redo with a visible history limit. Never record previews or no-op presses. | H01, H02 |
+| FR-TER-010 | Must | Raising submerged land displaces finite water. Lowering connected land admits flow. Preserve total volume and prevent negative depths. | Y01, Y02, Y03 |
+| FR-TER-011 | Must | Dams retain water until overtopped or breached. Flooding follows connected cells across face boundaries. | Y04, Y05 |
+| FR-TER-012 | Must | Keep still water level, restore water with terrain after graphics recovery and reject stale simulation updates. | Y06, Y07 |
+
+See [TD-06](../technical/hydrology.md) for the initial fill, display threshold and fixed-step rules.
 
 ## Provisional calibration
 
@@ -37,6 +42,6 @@ For Flatten and Smooth, multiply the selected fraction by the influence and appl
 
 ## History and experiments
 
-If enabled, group an entire stroke into one entry, including an interrupted stroke that changed terrain. Undo restores the previous elevations and shoreline. Redo restores the result. A new effective stroke after Undo discards the redo branch. Successful regeneration clears both stacks. Target 20 entries and show any smaller tested limit.
+If enabled, group an entire stroke into one entry, including an interrupted stroke that changed terrain. Undo restores elevations, water volumes and the tick before the stroke. Redo restores the paired state captured at Undo. A new effective stroke after Undo discards the redo branch. Successful regeneration clears both stacks. Target 20 entries and show any smaller tested limit.
 
 For a later comparison, test timed elevation changes while holding the pointer on a separate experimental build. Compare overshoot and time to reconnect the islands. Keep the stroke model as the acceptance baseline.

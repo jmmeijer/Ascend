@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Design overview](game-design-overview.md) · [Navigation](world-navigation.md) · [PoC checks](../functional/terrain-poc.md#acceptance-checks)
 
-**Version 0.1 · Proposed interaction model · 20 December 2026**
+**Version 0.2 · Proposed interaction model · 20 December 2026**
 
 At the narrowest point in the strait, the seabed is visible through the water. Drag from the beach towards the far shore. A ridge emerges behind the brush. The last gap closes, but a steep lip still blocks the landing. One more pass makes the route usable in both directions.
 
@@ -20,7 +20,7 @@ The operating surface is continuous. A hidden terrain grid determines the smalle
 
 ## The brush
 
-Show a circular outline following the ground, an inner ring for full strength and a centre mark for the sampled point. On a slope the outline wraps over the hill. Over water, show a ghost outline of the seabed and the elevation relative to sea level. Moving the camera changes the apparent size of the ring while its ground radius stays fixed.
+Show a circular outline following the ground, an inner ring for full strength and a centre mark for the sampled point. On a slope the outline wraps over the hill. Over water, show a ghost outline of the seabed and the elevation relative to initial sea level alongside local depth. Moving the camera changes the apparent size of the ring while its ground radius stays fixed.
 
 | Tool | Effect of a pass | Typical use |
 | --- | --- | --- |
@@ -33,11 +33,11 @@ Show a circular outline following the ground, an inner ring for full strength an
 
 **One pass, one predictable effect.** For the first trial, use the strongest influence that reached each ground point during a single stroke. Revisiting a point at the same strength within that stroke adds nothing. Release and begin another stroke to build higher or dig deeper. Fill gaps between input samples so a fast swipe leaves a continuous ridge. A stationary pointer never accumulates height. Lock settings until release.
 
-**On a globe**, a level terrace follows a constant elevation above the planet’s reference sphere. Dragging across a face boundary must feel identical to dragging across the middle of a face. Flattening from underwater uses the seabed elevation, so preview the drowned area before the drag begins.
+**On a globe**, a level terrace follows a constant elevation above the planet’s reference sphere. Dragging across a face boundary must feel identical to dragging across the middle of a face. Flattening from underwater uses the seabed elevation, so preview the affected ground before the drag begins.
 
 ## Reading the result
 
-- **Coastline.** In the PoC, ground above sea level is dry. Ground at or below it counts as wet. Enclosed depressions can fill even without an ocean connection. Show shallow water, exposed wet soil and the waterline as the edit progresses.
+- **Coastline.** Raising seabed displaces water. An enclosed dry basin stays dry until water reaches it. Lower a coastal ridge and water advances through the breach. Close it and the trapped water remains. Show shallow water, exposed wet soil and the waterline as the edit progresses.
 - **Travel.** In settlement play, test the entire route for width, slope and water depth for the selected traveller. Highlight the first blocked section with a reason such as “Too steep”. A visible strip of dry ground alone does not establish a safe delivery route.
 - **Building.** When construction arrives, check the whole footprint for dry ground, slope and usable access. Show the failing edge. A walkable ridge may still be too narrow for a hut.
 - **Safety.** Keep the camera above altered ground. In the free playground, switching to camera control ends a stroke. During a paid preview, navigation cancels the draft without spending mana. Follow [GDD-02](world-navigation.md#controls-for-the-terrain-poc) for interrupted gestures.
@@ -60,13 +60,13 @@ Test this after the manual crossing works. If selecting two points always gives 
 
 ## Environmental experiments
 
-| Later experiment | New decision | Evidence that the system earns its place |
+| Experiment | New decision | Evidence that the system earns its place |
 | --- | --- | --- |
 | Connected water | Cut a channel to the sea or preserve a dry basin | Players can point to the breach that caused flooding. |
 | Rain and drainage | Store water uphill or irrigate fields below | A dam changes which settlement has water in a drought. |
 | Erosion and stability | Build a steep defence quickly or spend more land on a gentle slope | Warning signs let players act before a slope fails. |
 
-None of these simulations is required for the fixed-sea-level PoC. The [world model](../technical/world-model.md) covers mesh updates and shared terrain data.
+The PoC tests [connected water and displacement](../technical/hydrology.md). Rain, drainage networks and erosion come later. The [world model](../technical/world-model.md) covers mesh updates and shared terrain data.
 
 ## Reference points
 

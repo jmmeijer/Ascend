@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Version 0.5 · Design draft · 20 December 2026**
+**Version 0.6 · Design draft · 20 December 2026**
 
 Ascend is a single-player browser strategy game. You begin as a mortal shaman whose own devotion powers a gift from a patron deity. Your people can solve problems for themselves. You decide when to lead them, when to spend mana changing their world and when to let them live with the consequences.
 
@@ -14,7 +14,7 @@ The [concept](../concept/game-concept.md#five-design-pillars) explains the inten
 
 | Stage | Player question | Scope |
 | --- | --- | --- |
-| Terrain PoC | Can I find a strait, reshape it and recognise it again from orbit? | One uninhabited globe, free sculpting, fixed sea level. No victory condition. |
+| Terrain PoC | Can I find a strait, reshape it and recognise it again from orbit? | One uninhabited globe, free sculpting, finite water that moves through breaches. No victory condition. |
 | [Campaign opening](first-believer.md) | Can I help a farmer with one small cloud? | One shaman, one gift, a guaranteed witness and no danger. |
 | The Narrow Crossing | Can I help or overpower my neighbours and explain the consequences? | Two tribes, a controllable shaman, local miracles, household reactions, deliveries and conflict. |
 | Campaign direction | What survives when my people outgrow their dependence on me? | Later experiments with generations, new ages and travel between worlds. |

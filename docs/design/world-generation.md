@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Design overview](game-design-overview.md) · [World model](../technical/world-model.md)
 
-**Version 0.1 · Design draft · 20 December 2026**
+**Version 0.2 · Design draft · 20 December 2026**
 
 A first-time player should see the shaman, a farmer and a dry field in one glance. Much later, the same player might have to choose which of three distant valleys to protect before a storm arrives. The world grows along with the player’s ability to act across it.
 
@@ -65,7 +65,7 @@ Compare the same trial at different resolutions before changing world size. For 
 
 ## Boundaries for future worlds
 
-The first build needs only an editable sphere, fixed sea level, legible surface types and navigation landmarks. Forests may be visual cover. Water entering a depression does not yet demonstrate river flow. The opening scenario can water a single field without simulating a global climate.
+The first build needs only an editable sphere, [finite water seeded from an initial sea level](../technical/hydrology.md), legible surface types and navigation landmarks. Forests may be visual cover. Water entering a depression does not yet demonstrate river flow. The opening scenario can water a single field without simulating a global climate.
 
 Later profiles can vary gravity, day length, seasons, weather, palettes, fauna, species and access to magic independently. Introduce a property alongside its first gameplay consequence. For example, on a flooded world, validate separate routes for walking and amphibious travellers. Keep biological movement abilities independent from political or religious allegiance.
 

@@ -1,6 +1,6 @@
 # NFR-01 · Compatibility, accessibility and performance
 
-[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.4
+[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.5
 
 See [camera design](../design/world-navigation.md), [terrain design](../design/terrain-manipulation.md) and [verification approach](../technical/world-model.md#performance-and-verification).
 
@@ -33,6 +33,8 @@ Measurement and reporting are mandatory. Targets are provisional. A miss require
 5. Record draw calls, visible triangles, active chunks and memory before and after each stress case. Label the memory source and its limits. If unavailable, record that explicitly. Retain the logs with the build identifier.
 
 Continuous pointer movement is excluded from [PerformanceEventTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming). Do not use click timings to claim sculpting responsiveness.
+
+Include the [water workload](../technical/hydrology.md#browser-performance-and-scaling) in P01–P03. Measure time to visible terrain change separately from time to first inflow. Record the simulation backlog during the crossing.
 
 ## Stress suite
 

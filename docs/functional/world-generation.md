@@ -1,6 +1,6 @@
 # FD-01 · World generation and configuration
 
-[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.4
+[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.5
 
 See [GDD-01](../design/world-generation.md). Use the [world definition](../technical/world-model.md#proposed-world-definition) as a starting example. Its sample seed is unverified.
 
@@ -28,7 +28,7 @@ Trial input limits are unsigned decimal seeds from 0 through 4294967295 and 128 
 
 ## Replacement rules
 
-The generation record identifies the world, schema and generator versions, seed, resolution, radius, sea level, palette, profile revision and any authored overrides or their immutable revision. Include an explicit empty override list where applicable. A seed alone cannot reproduce changed generation rules. Copying the record excludes player edits.
+The generation record identifies the world, schema and generator versions, seed, resolution, radius, initial sea level, gravity, [water settings and solver version](../technical/world-model.md#proposed-world-definition), palette, profile revision and any authored overrides or their immutable revision. Include an explicit empty override list where applicable. A seed alone cannot reproduce changed generation rules. Copying the record excludes player edits and subsequent water movement. A local save must preserve both.
 
 Use a draft until generation succeeds. A successful replacement clears history, selections, previews and return points, resets tools to defaults and opens orbit. A random world without a reference strait uses its starting focus point for Return and explains why the reference pin is unavailable. Resolution changes may move the coastline. Only the reference layout guarantees the crossing at both resolutions.
 

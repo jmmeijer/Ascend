@@ -1,6 +1,6 @@
 # FD-00 · Terrain playground
 
-[Home](../../README.md) · [Roadmap](../roadmap.md) · [Technical design](../technical/world-model.md) · Functional design v0.4 · 20 December 2026
+[Home](../../README.md) · [Roadmap](../roadmap.md) · [Technical design](../technical/world-model.md) · Functional design v0.5 · 20 December 2026
 
 **Can a new player find a strait, raise a crossing and cut it open again without losing their bearings?** Test whether navigating and reshaping the planet feels enjoyable on both laptop and phone. Deliver a static browser playground with one editable sphere. No account, installation or server-side game state is required.
 
@@ -18,10 +18,10 @@
 
 [Game design overview](../design/game-design-overview.md) governs gameplay. This specification covers the free terrain experiment. Each requirement row and its module rules share the priority shown. The last column points to stable checks in ATP-01. Use the same IDs in issues, automated tests and results.
 
-- **Must** blocks PoC completion. Includes the four free tools, reproducibility, navigation, diagnostics, fallback and safe recovery.
+- **Must** blocks PoC completion. Includes the four free tools, [finite water](../technical/hydrology.md), reproducibility, navigation, diagnostics, fallback and safe recovery.
 - **Should** follows the working core. Plan undo/redo, local saves, quality settings and reduced motion. Report any deferral.
 - **Could** includes bookmarks, wireframe and heightmap export. No implementation commitment.
-- **Won’t in this milestone** includes inhabitants, possession, paid miracles, campaign travel, hydrology and multiplayer. Reference pins are navigation aids, not live events.
+- **Won’t in this milestone** includes inhabitants, possession, paid miracles, campaign travel, rain, evaporation, erosion and multiplayer. Reference pins are navigation aids, not live events.
 
 ## Application lifecycle
 

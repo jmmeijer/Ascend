@@ -1,6 +1,6 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.5 · Planned work
+[Home](../README.md) · v0.6 · Planned work
 
 ## 1. Terrain proof of concept
 
@@ -8,8 +8,10 @@ Build in small increments. Keep a working browser demo at the end of each step.
 
 - [ ] **Boot** — Set up Vite, TypeScript, Babylon.js, tests and a static build. Show a lit sphere and the selected graphics backend.
 - [ ] **Navigate** — Test [GDD-02 navigation](design/world-navigation.md) on mouse and touch. Grab, zoom, turn, tilt, focus a location and return from orbit.
-- [ ] **Generate** — Replace the sphere with seeded cube-sphere terrain. Add ocean, readable biomes, lighting, seed and resolution controls. Mark the reference strait with a toggleable pin.
+- [ ] **Generate** — Replace the sphere with seeded cube-sphere terrain. Initialise finite ocean volumes and add readable biomes, lighting, seed and resolution controls. Mark the reference strait with a toggleable pin.
 - [ ] **Sculpt** — Test the [four terrain tools](design/terrain-manipulation.md#the-brush) with adjustable size and strength. Verify stroke consistency, shared edges, corners and live coastlines.
+- [ ] **Simulate water** — Implement [TD-06](technical/hydrology.md). Raise an island, flood a dry basin, seal and breach a dam and verify conservation across seams at both resolutions.
+- [ ] **Visualise water** — Update wet cells and shorelines during sculpting. Check submerged targeting and camera clearance.
 - [ ] **Measure** — Add counters and run the [crossing playtest](functional/acceptance-tests.md#crossing-exercise) on a laptop and a phone. Record the results here against the [completion criteria](functional/acceptance-tests.md#definition-of-done).
 
 **Decision point** — Can a new player confidently build and remove a crossing? If the globe causes disorientation, try better landmarks and camera behaviour before comparing a flat map. If frame stalls dominate, profile the failing action before changing engines.
@@ -35,6 +37,6 @@ Use [The Narrow Crossing](design/first-settlement.md) to test whether changes to
 
 ## 4. Expand only after the core loop works
 
-Test one new dependency at a time. A dam scenario can justify flowing water. A second planet can test persistence, species variation and whether learned abilities stay useful under different conditions. A later age can test whether technology changes the value of miracles.
+Test one new dependency at a time. A settlement behind a dam can test flood consequences. A second planet can test persistence, species variation and whether learned abilities stay useful under different conditions. A later age can test whether technology changes the value of miracles.
 
 Longer-term directions include biological evolution, magical and industrial societies, returning to earlier planets and creating new worlds. See the [game concept](concept/game-concept.md). No release dates or commitments are attached to these ideas.
