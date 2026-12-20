@@ -1,12 +1,33 @@
 import "./style.css";
 import { diagnostics, type Session } from "./diagnostics";
 import { candidates, webGPUFailure } from "./startup";
-import { render } from "../render/session";
+import { render, PhysicsError } from "../render/session";
 
 const host = document.querySelector<HTMLElement>("#planet")!;
 const status = document.querySelector<HTMLElement>("[role=status]")!;
 const retry = document.querySelector<HTMLButtonElement>("#retry")!;
 const forceGL = new URL(location.href).searchParams.get("backend") === "webgl2";
+const physics = new URL(location.href).searchParams.get("lab") === "physics";
+const drop = document.querySelector<HTMLButtonElement>("#drop")!;
+const link = document.querySelector<HTMLAnchorElement>("#lab")!;
+const message = document.querySelector("p")!;
+const show = (text: string) => {
+  message.textContent = text;
+};
+if (physics) {
+  document.body.classList.add("physics");
+  document.title = "Ascend · Physics lab";
+  document.querySelector("h2")!.textContent = "Physics lab";
+  link.textContent = "Back to Aethea";
+  drop.onclick = () => session?.lab?.drop();
+}
+link.href = physics
+  ? forceGL
+    ? "?backend=webgl2"
+    : "./"
+  : forceGL
+    ? "?lab=physics&backend=webgl2"
+    : "?lab=physics";
 let session: Session | undefined;
 const report = diagnostics(() => session);
 let revision = 0;
@@ -14,6 +35,8 @@ async function start() {
   const id = ++revision;
   const began = id === 1 ? 0 : performance.now();
   retry.hidden = true;
+  drop.hidden = true;
+  if (physics) show("Starting Havok…");
   status.dataset.state = "loading";
   status.textContent = "Starting graphics…";
   session?.dispose();
@@ -27,18 +50,28 @@ async function start() {
   );
   for (const backend of candidates(forceGL, "gpu" in navigator)) {
     const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-label", "Aethea, a sunlit ocean planet");
+    canvas.setAttribute(
+      "aria-label",
+      physics
+        ? "A golden sphere above a stone platform"
+        : "Aethea, a sunlit ocean planet",
+    );
     host.replaceChildren(canvas);
     let ready = false;
     let interrupted = false;
     try {
-      const result = await render(canvas, backend, () => {
-        interrupted = true;
-        if (ready && revision === id)
-          queueMicrotask(() => {
-            if (revision === id) void start();
-          });
-      });
+      const result = await render(
+        canvas,
+        backend,
+        () => {
+          interrupted = true;
+          if (ready && revision === id)
+            queueMicrotask(() => {
+              if (revision === id) void start();
+            });
+        },
+        physics ? show : undefined,
+      );
       if (id !== revision || interrupted) {
         result.dispose();
         if (id !== revision) return;
@@ -48,6 +81,7 @@ async function start() {
       session = { ...result, firstDrawMs: performance.now() - began };
       if (backend === "WebGPU") report("Active");
       ready = true;
+      drop.hidden = !physics;
       status.textContent = result.backend;
       status.dataset.state = "ready";
       performance.mark("ascend-ready");
@@ -55,19 +89,30 @@ async function start() {
     } catch (error) {
       console.warn(backend, error);
       if (id !== revision) return;
+      if (error instanceof PhysicsError) {
+        host.replaceChildren();
+        show("Havok could not start.");
+        status.dataset.state = "error";
+        status.textContent = "Physics unavailable";
+        if (backend === "WebGPU") report("Initialized before physics failure");
+        retry.hidden = false;
+        return;
+      }
       if (backend === "WebGPU") report(webGPUFailure(error));
     }
   }
   host.replaceChildren();
   status.dataset.state = "error";
+  if (physics) show("Unable to display the lab.");
   status.textContent =
     "Graphics unavailable. Check hardware acceleration or try another browser.";
   retry.hidden = false;
 }
 retry.addEventListener("click", () => void start());
 void start();
+const mode = document.querySelector<HTMLAnchorElement>("#mode")!;
+if (physics) mode.href = "?lab=physics&backend=webgl2";
 if (forceGL) {
-  const link = document.querySelector<HTMLAnchorElement>("#mode")!;
-  link.href = "./";
-  link.textContent = "Automatic graphics";
+  mode.href = physics ? "?lab=physics" : "./";
+  mode.textContent = "Automatic graphics";
 }
