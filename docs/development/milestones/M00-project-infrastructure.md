@@ -2,7 +2,7 @@
 
 [Roadmap](../../roadmap.md) · [TD-01](../../technical/engineering-foundation.md) · [Foundation checks](../../technical/engineering-foundation.md#foundation-checks)
 
-**[In progress · #1](https://github.com/jmmeijer/Ascend/issues/1)** · Small · First milestone. No prior implementation required.
+**[Verification record · #1](https://github.com/jmmeijer/Ascend/issues/1)** · Small · First milestone. No prior implementation required.
 
 ## Demonstration
 
@@ -13,11 +13,13 @@ Serve a production build from a clean checkout and a nested URL. Use an HTML rea
 - [x] **M00.1** Pin Node and the package manager, commit the lockfile and document clean install, development, checks, build and preview commands.
 - [x] **M00.2** Create a strict TypeScript and Vite application using the TD-01 directory boundaries. Configure a base path and a smoke page with a local asset.
 - [x] **M00.3** Add lint, formatting, Vitest and Playwright. Prove a deliberate failure is reported on a temporary branch, then remove it.
-- [ ] **M00.4** Wire GitHub Actions, retain traces, record initial bundle size and verify main protection or the manual procedure after the first green run.
+- [x] **M00.4** Wire GitHub Actions, retain traces, record initial bundle size and verify main protection or the manual procedure after the first green run.
 
 ## Acceptance and evidence
 
 F05. Build from a clean checkout, serve under /Ascend/ and verify the readiness marker and asset without root-relative requests. Attach CI run, working commands, dependency scan and baseline sizes.
+
+[F05 passed on the initial PR build](https://github.com/jmmeijer/Ascend/actions/runs/50642856435). Track final integration checks in [#1](https://github.com/jmmeijer/Ascend/issues/1).
 
 Local baseline after a locked install on Node 24.24.0 and npm 11.21.3
 
