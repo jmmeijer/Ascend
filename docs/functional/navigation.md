@@ -1,0 +1,48 @@
+# FD-02 · Navigation and input
+
+[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.4
+
+See [GDD-02](../design/world-navigation.md). All controls below apply in Ready. Begin in Navigate.
+
+## Bindings
+
+| Action | Mouse and keyboard | Touch |
+| --- | --- | --- |
+| Move across globe | Drag in Navigate mode or middle-drag in any mode | One-finger drag in Navigate mode |
+| Zoom | Wheel towards pointer | Pinch around midpoint |
+| Change heading | Q / E | Two-finger twist |
+| Tilt | Shift + left-drag | Two-finger vertical drag |
+| Sculpt | Select tool and left-drag | Select tool and drag with one finger |
+| Focus on land or water | Click in Navigate, then Focus | Tap in Navigate, then Focus |
+| Show full globe | Home or Overview | Overview |
+| Restore local view | Return button in orbit | Return button in orbit |
+| Stop sculpting | Escape or Navigate | Navigate |
+| Adjust view with buttons | Zoom ±, rotate left/right, tilt up/down | Same controls in the camera panel |
+| Brush radius and strength | Use on-screen size and strength controls | Same controls above the toolbar |
+| Toggle reference pin | Landmarks button | Landmarks button |
+| Select tool | N Navigate, R Raise, L Lower, F Flatten, S Smooth | Tap labelled tool |
+| Step radius | [ or ] | Size buttons |
+| Optional history | Undo and Redo buttons | Same buttons |
+
+| ID | Priority | Required behaviour | Checks |
+| --- | --- | --- | --- |
+| FR-CAM-001 | Must | Grab the visible surface, carry heading across poles and seams and ignore presses starting on sky. | C01, C10 |
+| FR-CAM-002 | Must | Zoom around the pointer or pinch midpoint. Keep the camera above land and water even during a live raise. | C02, C06, C10 |
+| FR-CAM-003 | Must | Overview frames the entire globe. Entering orbit remembers the last local view and returns to Navigate. Return restores that view or focuses the starting landmark. | C03, C04, C09, C11 |
+| FR-CAM-004 | Must | Mark a visible point or reference pin and offer Focus. Manual navigation immediately cancels an active flight. | C05, C08, C10 |
+| FR-CAM-005 | Must | Provide the bindings above including on-screen alternatives for zoom, heading and tilt. | C07, C12 |
+| FR-CAM-006 | Must | Apply the gesture ownership rules below through release or cancellation. | T06, T07, T08, T09, C13 |
+| FR-CAM-007 | Must | Respect browser shortcuts, focus and UI ownership. Never trap Tab or intercept typing in fields. | C13, C14 |
+| FR-CAM-008 | Should | With reduced motion enabled, cut to the same destination without a camera flight. | C15 |
+
+## Gesture ownership
+
+1. A press on an interface control belongs to that control until release. A press on sky cannot acquire land mid-drag. Keyboard commands only apply to the focused game surface without browser modifiers.
+2. Below 6 CSS pixels of straight-line displacement from the press, release marks a location in Navigate or dismisses a preview in Sculpt. At 6 or more, begin dragging from the original point. Once crossed, returning to the start cannot turn a drag into a tap.
+3. Middle-drag and Shift + left-drag override the brush. Starting camera input during a stroke keeps completed work and ends the stroke. With two surface contacts, use separation for zoom, angle for heading and shared vertical travel for tilt. Isolated gestures must not activate unrelated axes.
+4. A second touch cancels any pending single-touch edit even if the new touch lands on UI. A mixed UI and surface gesture never starts a world action. After multitouch, wait for **all** contacts to lift before accepting another single-pointer action.
+5. On Escape, Overview, focus loss, pointer cancellation, crossing the rim or screen rotation, clear pending targeting and stop drawing. Require a fresh press. Escape and Overview select Navigate. Keep brush settings. No camera movement should continue after focus loss.
+
+## Camera limits
+
+Zoom over sky uses the last visible focus or the centre of the disc. Additional zoom-out at maximum distance leaves the full planet in frame. Focus moves from orbit to regional range, then closer. On manual return to orbit by zoom, keep the same return behaviour as Overview. If terrain blocks the old viewpoint, restore the saved direction with the minimum extra clearance needed.

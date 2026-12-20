@@ -1,6 +1,6 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.4 · Planned work
+[Home](../README.md) · v0.5 · Planned work
 
 ## 1. Terrain proof of concept
 
@@ -10,7 +10,7 @@ Build in small increments. Keep a working browser demo at the end of each step.
 - [ ] **Navigate** — Test [GDD-02 navigation](design/world-navigation.md) on mouse and touch. Grab, zoom, turn, tilt, focus a location and return from orbit.
 - [ ] **Generate** — Replace the sphere with seeded cube-sphere terrain. Add ocean, readable biomes, lighting, seed and resolution controls. Mark the reference strait with a toggleable pin.
 - [ ] **Sculpt** — Test the [four terrain tools](design/terrain-manipulation.md#the-brush) with adjustable size and strength. Verify stroke consistency, shared edges, corners and live coastlines.
-- [ ] **Measure** — Add counters and run the [crossing playtest](functional/terrain-poc.md) on a laptop and a phone. Record the results here.
+- [ ] **Measure** — Add counters and run the [crossing playtest](functional/acceptance-tests.md#crossing-exercise) on a laptop and a phone. Record the results here against the [completion criteria](functional/acceptance-tests.md#definition-of-done).
 
 **Decision point** — Can a new player confidently build and remove a crossing? If the globe causes disorientation, try better landmarks and camera behaviour before comparing a flat map. If frame stalls dominate, profile the failing action before changing engines.
 
