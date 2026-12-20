@@ -1,6 +1,6 @@
 # Ascend · Game concept
 
-[Home](../../README.md) · Version 0.5 · Working title · 20 December 2026
+[Home](../../README.md) · Version 0.6 · Working title · 20 December 2026
 
 **Single-player 3D god game and real-time strategy · Browser · Mouse and keyboard or touch**
 
@@ -33,6 +33,12 @@ The proposed campaign gives these experiments a purpose. A free-form sandbox is 
 From above, rotate the globe and follow a dry riverbed down to a village. Select a farmer to learn why the fields are empty. Take direct control of your shaman to reach the village, direct the construction of a storehouse or spend mana on rain. While you decide, villagers keep working and rival tribes pursue their own interests.
 
 The recurring decision is **where to intervene and what to leave to your people**. Inspect the result, see who benefited and use the new situation to choose your next move. Active worshippers generate mana to spend on miracles. Knowledge and practice open new abilities. A frightened settlement might obey your orders while offering very little worship.
+
+### What would you sacrifice?
+
+Later, a village can bring [offerings to the shrine](../design/sacrifices.md) for a burst of mana. The grain a farmer offers might feed a hungry neighbour. A herder’s last surplus animal could produce food for years. If a storm is coming, do you accept the gift or wait for prayer to replenish your power?
+
+On the evil path, you can order a villager sacrificed for a greater surge of power. The rain you call might save the harvest. When the survivors gather it, one worker is missing, and their family may never pray to you again.
 
 ### The First Believer
 

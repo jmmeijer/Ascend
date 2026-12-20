@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Version 0.6 · Design draft · 20 December 2026**
+**Version 0.7 · Design draft · 20 December 2026**
 
 Ascend is a single-player browser strategy game. You begin as a mortal shaman whose own devotion powers a gift from a patron deity. Your people can solve problems for themselves. You decide when to lead them, when to spend mana changing their world and when to let them live with the consequences.
 
@@ -95,6 +95,7 @@ A dry strip is a potential route. Its width and slope must also suit the travell
 | Worship | A commitment to a deity that contributes to mana income under the scenario rules. |
 | Faith | The devotion believers place in a divine power. It can generate mana through worship. |
 | Mana | The spendable reserve available for miracles. Show its balance separately from its income. |
+| Sacrifice | A one-time mana gain when an offering is consumed at a shrine. Show the cost, who paid it and any change to future worship separately. |
 | Trust | How previous help and harm affect willingness to accept patronage. |
 | Fear | A reaction to danger or coercion. In The Narrow Crossing it can explain flight without changing worship. |
 | Patronage | A settlement voluntarily accepts the player as its deity while keeping local leadership. |
@@ -103,6 +104,10 @@ A dry strip is a potential route. Its width and slope must also suit the travell
 The settlement panel should answer three separate questions. **Who governs here? Who worships me? What happened to change their minds?** In The Narrow Crossing, a household can worship before the village accepts patronage. A hostile occupation can succeed without generating any additional mana.
 
 Start with visible event history and the scenario’s aid and incursion rules. A universal morality score remains an open question. Preserve the memory of both a raid and a later rescue.
+
+### Offerings and sacrifices
+
+In enabled scenarios, households can offer harvested crops or livestock. The player can accept, decline or wait for worship. The evil path allows a deliberate order to sacrifice a named adult follower. A family can withdraw worship while remaining loyal to its village. Fear grants no automatic devotion. See [GDD-04](sacrifices.md) for the shrine, consequences and balance trial.
 
 ### Progression
 
@@ -166,5 +171,6 @@ Run the first two tests in the terrain PoC. Save the rest for the [scenario play
 | [GDD-01 · World generation and planetary systems](world-generation.md) | What scale, landmarks and shore geometry make a generated world worth exploring and editing? |
 | [GDD-02 · Camera, navigation and player interaction](world-navigation.md) | How does a player move between globe and beach without losing a target or editing accidentally? |
 | [GDD-03 · Terrain manipulation and environmental systems](terrain-manipulation.md) | How do brush size, slope and coastline feedback make the result of a stroke predictable? |
+| [GDD-04 · Offerings and sacrifices](sacrifices.md) | When is immediate mana worth giving up food, future production or a follower’s life? |
 
 Keep rendering and storage decisions in the [technical design](../technical/world-model.md). Record control bindings and measurable acceptance checks in the [functional design](../functional/terrain-poc.md). Add a new gameplay rule here only when more than one system needs to agree on it.

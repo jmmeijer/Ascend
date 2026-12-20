@@ -1,6 +1,6 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.8 · 20 December 2026 · Planning complete for Phase I. Implementation has not started.
+[Home](../README.md) · v0.9 · 20 December 2026 · Planning complete for Phase I. Implementation has not started.
 
 **Start with [M00](development/milestones/M00-project-infrastructure.md).** The first integrated demonstration is a falling sphere on a static platform, served from a production build on two graphics backends. The first full player acceptance test is the [terrain crossing](functional/acceptance-tests.md#crossing-exercise) in M16.
 
@@ -69,17 +69,17 @@ Preserve choices and their consequences from the first interaction. M32 evaluate
 
 | ID | Milestone | Prerequisites | Size | What to demonstrate |
 | --- | --- | --- | --- | --- |
-| M23 | Economy | M19 M22 | Large | Move food and wood between stores without loss or duplication when delivery is interrupted. |
+| M23 | Economy | M19 M22 | Large | Move food and wood without loss or duplication. Reserve grain and track livestock and their production individually. |
 | M24 | Construction | M18 M23 | Large | Validate slope, flooding and access before construction. Consume materials once and show blocked placement reasons. |
-| M25 | Settlement simulation | M24 | Large | Autonomous households gather, eat and use shelter. Recover from a shortage without stalled orders. |
-| M26 | Religion | M21 M25 | Large | Track worship separately from control. Show who converted and how devotion affects income. |
+| M25 | Settlement simulation | M24 | Large | Autonomous households gather, eat and use shelter. Track household ties and recover from a shortage without stalled orders. |
+| M26 | Religion | M21 M25 | Large | Track worship separately from control. Show conversion and income. Test voluntary [harvest and livestock offerings](design/sacrifices.md) and one-time shrine payouts. |
 | M27 | Character control | M20 M25 | Large | Possess and release a shaman or follower in first person. Preserve inventory and avoid duplicate orders across viewpoint changes. |
 | M28 | Divine progression | M26 | Medium | Unlock a stronger rain miracle. Keep the first cloud useful and show cost, reach and consequences. |
 | M29 | Civilisation progression | M24 M25 | Large | Research a prerequisite and unlock a building with a measurable effect on settlement choices. |
 | M30 | Factions and diplomacy | M26 | Large | Model two tribes, remembered aid or harm, patronage and independent political allegiance. |
 | M31 | Combat | M27 M30 | Large | Test defence, retreat, severed supply routes and surrender without automatic conversion. |
-| M32 | Moral consequences | M28 M29 M31 | Large | Trace how early choices affect trust and retaliation. Compare the consequences of relief, coercion and destruction. |
-| M33 | The Narrow Crossing | M32 | Large | Play both victory routes from the same start. Exercise defeat and recovery and compare food, time, worship and retaliation. |
+| M32 | Moral consequences | M28 M29 M31 | Large | Trace how early choices affect trust and retaliation. Compare relief, coercion and destruction. Test [villager sacrifice](design/sacrifices.md#the-evil-path), permanent losses and withdrawal of worship. |
+| M33 | The Narrow Crossing | M32 | Large | Play both victory routes from the same start. Exercise defeat and recovery. Compare food, time, worship and retaliation against a separate [sacrifice variant](design/sacrifices.md#balance-trial). |
 
 ## Phase VI · A universe of worlds
 

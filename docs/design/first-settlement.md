@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Scenario design v0.3 · Two-tribe strategy trial · Proposed rules for playtesting**
+**Scenario design v0.4 · Two-tribe strategy trial · Proposed rules for playtesting**
 
 > Eldara has food but little room to grow. Across the strait, Varak has fertile land and a crop dying of thirst. You have enough mana to save the crop or raise a crossing. What will your neighbours remember you for?
 
@@ -95,6 +95,8 @@ These examples use the proposed values, whole four-second income ticks and an im
 | Miss the field | Waste 40 mana at the start. The crop fails at 120 s. At 160 s, income has restored 40 mana. A crossing completed at 168 s allows a raid at 180 s before the earliest new delivery from the storehouse at 188 s. Defend at home, then deliver two parcels. |
 
 ## Playtest plan
+
+Keep shrine sacrifices disabled for the opening balance, walkthroughs and baseline tests below. Run the [offerings and sacrifices variant](sacrifices.md#balance-trial) separately using the same map. Record whether the cost of a ritual changes the choice between aid and conquest.
 
 First give a new player only the opening objective. Observe their first intervention and ask what they expected to happen. Save route-specific instructions for a second run. Record elapsed simulation time, actions, first point of confusion and the player’s explanation of the outcome.
 
