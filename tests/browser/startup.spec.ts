@@ -77,6 +77,8 @@ test("denied adapter retries on a fresh WebGL canvas", async ({ page }) => {
   await page.goto("./");
   await expect(status(page)).toHaveText("WebGL 2");
   await expect(page.locator("#planet")).toHaveAttribute("data-calls", "2");
+  await page.getByRole("button", { name: "Diagnostics" }).click();
+  await expect(page.getByText("No adapter returned")).toBeVisible();
 });
 test("both unavailable, ten retries, then one recovered session", async ({
   page,
@@ -137,6 +139,8 @@ test("WebGPU device creation failure falls back to WebGL 2", async ({
   await page.goto("./");
   await expect(status(page)).toHaveText("WebGL 2");
   await expect(page.locator("body")).toHaveAttribute("data-device", "denied");
+  await page.getByRole("button", { name: "Diagnostics" }).click();
+  await expect(page.getByText("Device initialisation failed")).toBeVisible();
 });
 
 test("replaces an interrupted WebGPU session", async ({ page }) => {
@@ -172,4 +176,57 @@ test("replaces an interrupted WebGPU session", async ({ page }) => {
     .toBe(2);
   await expect(page.locator("canvas")).toHaveCount(1);
   await expect(status(page)).toHaveAttribute("data-state", "ready");
+});
+
+test("mobile diagnostics sample the current renderer and copy a local report", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) =>
+          sessionStorage.setItem("report", text),
+      },
+    });
+  });
+  await page.goto("./?backend=webgl2");
+  await expect(status(page)).toHaveText("WebGL 2");
+  const panel = page.getByRole("dialog");
+  await expect(panel).not.toBeVisible();
+  await page.getByRole("button", { name: "Diagnostics" }).click();
+  await expect(panel.getByText("Skipped · forced WebGL 2")).toBeVisible();
+  await expect(panel.locator('dt:text-is("FPS") + dd')).toHaveText(
+    /^[0-9]+\.[0-9]$/,
+  );
+  await expect(panel.locator('dt:text-is("Draw calls") + dd')).toHaveText("1");
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await page.screenshot({ path: info.outputPath("diagnostics.png") });
+  await page.getByRole("button", { name: "Copy diagnostics" }).click();
+  await expect(panel.getByText("Copied")).toBeVisible();
+  const report = await page.evaluate(() => sessionStorage.getItem("report"));
+  expect(report).toContain("Renderer: WebGL 2");
+  expect(report).toContain("Viewport (CSS px): 360 × 780");
+  expect(report).toMatch(/Triangles: [1-9]/);
+  expect(report).toContain(
+    "M01.1 · " + (process.env.GITHUB_SHA?.slice(0, 12) || "local"),
+  );
+  await page.keyboard.press("Escape");
+  await expect(panel).not.toBeVisible();
+});
+test("clipboard denial still allows manual copy", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await page.goto("./");
+  await expect(status(page)).toHaveAttribute("data-state", "ready", {
+    timeout: 20000,
+  });
+  await page.getByRole("button", { name: "Diagnostics" }).click();
+  await page.getByRole("button", { name: "Copy diagnostics" }).click();
+  await expect(page.getByRole("textbox")).toHaveValue(/First draw: \d+ ms/);
+  await page.getByRole("button", { name: "Close diagnostics" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 });

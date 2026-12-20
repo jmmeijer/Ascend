@@ -145,3 +145,89 @@ button:hover {
 [data-state="error"]::before {
   background: #ff8268;
 }
+#inspect::before {
+  content: "▥";
+  color: #75e5c4;
+  margin-right: 0.55em;
+}
+button {
+  min-height: 44px;
+}
+dialog {
+  background: #091e2bf7;
+  color: #f8eaca;
+  width: min(25rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto clamp(0.75rem, 3vw, 3rem) auto auto;
+  padding: 1rem 1.2rem;
+  border: 1px solid #47737c;
+  border-radius: 14px;
+  box-shadow: 0 12px 60px #010811aa;
+  font: 0.86rem/1.45 system-ui;
+}
+dialog::backdrop {
+  background: #010a1826;
+}
+.panel-top,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+h3 {
+  margin: 0;
+  font:
+    1.55rem Georgia,
+    serif;
+}
+#close {
+  padding: 0;
+  width: 44px;
+  font-size: 1.4rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 0.38rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+dt {
+  color: #b1d1cf;
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+dt:nth-of-type(6),
+dt:nth-of-type(6) + dd,
+dt:nth-of-type(12),
+dt:nth-of-type(12) + dd {
+  border-top: 1px solid #38616c;
+  padding-top: 0.6rem;
+  margin-top: 0.25rem;
+}
+dt:nth-of-type(6) + dd,
+#feedback {
+  color: #75e5c4;
+}
+small {
+  display: block;
+  color: #a6c4ca;
+  font-size: 0.78rem;
+}
+.actions {
+  margin-top: 0.85rem;
+}
+#copy {
+  color: #092435;
+  background: #9be6d6;
+  font-weight: 650;
+  border: 0;
+}
+textarea {
+  width: 100%;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+}

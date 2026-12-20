@@ -18,7 +18,7 @@
             alt=""
           />Ascend
         </h1>
-        <span>Rendering lab · M01</span>
+        <button id="inspect" aria-haspopup="dialog">Diagnostics</button>
       </header>
       <section>
         <div id="planet"></div>
@@ -27,10 +27,31 @@
       </section>
       <footer>
         <span role="status" data-state="loading">Starting graphics…</span
-        ><button hidden>Retry</button
+        ><button id="retry" hidden>Retry</button
         ><a id="mode" href="?backend=webgl2">Force WebGL 2</a>
       </footer>
     </main>
+    <dialog id="diagnostics" aria-labelledby="panel-title">
+      <div class="panel-top">
+        <h3 id="panel-title">Diagnostics</h3>
+        <button id="close" aria-label="Close diagnostics" autofocus>×</button>
+      </div>
+      <dl></dl>
+      <small
+        >FPS uses one-second samples. Hidden tabs are excluded. Data stays on
+        this device.</small
+      >
+      <div class="actions">
+        <button id="copy">Copy diagnostics</button
+        ><span id="feedback" aria-live="polite"></span>
+      </div>
+      <textarea
+        hidden
+        readonly
+        aria-label="Diagnostics report"
+        rows="6"
+      ></textarea>
+    </dialog>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

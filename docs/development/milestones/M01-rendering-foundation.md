@@ -27,3 +27,7 @@ The browser suite blocks external assets and tests adapter and device denial, fo
 Keep the fixture independent of Havok. Do not mark F01 complete until the sphere lands on the platform.
 
 Use the [tracking issue workflow](../workflow.md) and [completion checklist](../definition-of-done.md). Next comes [M02](M02-physics-foundation.md).
+
+## Diagnostics follow-up (M01.1)
+
+[Issue #7](https://github.com/jmmeijer/Ascend/issues/7) brings forward display and reporting from M04. Capture [paired reports](../../../README.md#compare-renderers) with the same build and orientation. Report the observed failure stage without guessing why a browser denied an adapter. Confirm that recovery resets the sample window, GPU details can be omitted and copy failure leaves a selectable report. M04 retains simulation counters and the isolated compute probe.

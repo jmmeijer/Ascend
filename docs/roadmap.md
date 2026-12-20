@@ -19,7 +19,7 @@ Build one deployable laboratory. The sphere, platform, clock and diagnostics mus
 | ID | Milestone | Prerequisites | Size | What to demonstrate |
 | --- | --- | --- | --- | --- |
 | M00 | [Project infrastructure](development/milestones/M00-project-infrastructure.md) | — | Small | A clean checkout produces a tested static build under a nested URL. CI retains failure evidence. |
-| M01 | [Rendering foundation](development/milestones/M01-rendering-foundation.md) | M00 | Medium | Render a lit sphere on WebGPU and forced WebGL 2. Recover from initialisation failure without duplicate input. |
+| M01 | [Rendering foundation](development/milestones/M01-rendering-foundation.md) | M00 | Medium | Render a lit sphere on WebGPU and forced WebGL 2. Recover from initialisation failure without duplicate input. Compare [M01.1 diagnostics](../README.md#compare-renderers) before adding physics. |
 | M02 | [Physics foundation](development/milestones/M02-physics-foundation.md) | M01 | Medium | Load local Havok WASM and stop a falling sphere on a platform. Distinguish broken physics assets from renderer failure. |
 | M03 | [Simulation architecture](development/milestones/M03-simulation-architecture.md) | M02 | Large | Drive physics and a counting water callback from one clock. Verify cadence, pause and recovery. |
 | M04 | [Diagnostics and compute](development/milestones/M04-diagnostics-and-compute.md) | M03 | Medium | Show subsystem counters and check the isolated GPU result against the CPU. Complete F01–F05. |
