@@ -199,6 +199,10 @@
 .geometry aside small[hidden] {
   display: none;
 }
+#motion {
+  width: 100%;
+  margin-top: 0.45rem;
+}
 #saveTrial {
   display: none;
 }

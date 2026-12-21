@@ -126,9 +126,6 @@ export function geometry(m: Mapping, n: number) {
       tint(heatmap);
       target.updateVerticesData("color", colors);
     },
-    at(f: number, x: number, y: number): Point {
-      const i = 3 * (f * side * side + y * side + x);
-      return [positions[i]!, positions[i + 1]!, positions[i + 2]!];
-    },
+    positions,
   };
 }
