@@ -1,0 +1,81 @@
+<div id="stage">
+  <div id="planet"></div>
+  <canvas id="ink" aria-hidden="true"></canvas>
+  <div id="inset">
+    <canvas
+      id="map"
+      width="192"
+      height="192"
+      aria-label="Select a location on the inset"
+    ></canvas>
+    <button id="mapSize" aria-label="Expand minimap">⤢</button>
+  </div>
+  <div id="turns">
+    <button id="left" aria-label="Turn left">←</button
+    ><button id="right" aria-label="Turn right">→</button>
+  </div>
+  <div id="zoom">
+    <button id="plus" aria-label="Zoom in">+</button
+    ><button id="minus" aria-label="Zoom out">−</button>
+  </div>
+</div>
+<aside>
+  <small>PLANETARY GEOMETRY · M05</small>
+  <h2>Aethea</h2>
+  <div class="fields">
+    <label
+      >Projection<select id="projection">
+        <option>QSC</option>
+        <option>Sigmoid</option>
+        <option>Equiangular</option>
+        <option>Normalised</option>
+      </select></label
+    >
+    <label
+      >Cells per face<select id="size">
+        <option value="128">128 × 128</option>
+        <option value="256">256 × 256</option>
+      </select></label
+    >
+  </div>
+  <div class="switches">
+    <label><input id="grid" type="checkbox" checked /> Grid</label
+    ><label><input id="edges" type="checkbox" checked /> Faces</label
+    ><label><input id="heat" type="checkbox" /> Area error</label>
+  </div>
+  <small id="scale" hidden
+    >Blue · smaller &nbsp; / &nbsp; Slate · mean &nbsp; / &nbsp; Amber ·
+    larger</small
+  >
+  <div class="numbers">
+    <div>Area ratio<b id="ratio"></b></div>
+    <div>RMS error<b id="rms"></b></div>
+    <div>CPU build<b id="cost"></b></div>
+  </div>
+  <div class="fields">
+    <label
+      >Minimap<select id="view">
+        <option>Globe</option>
+        <option>Local</option>
+        <option>Off</option>
+      </select></label
+    >
+    <label
+      >Brush radius<select id="radius">
+        <option value="5">5°</option>
+        <option value="15" selected>15°</option>
+        <option value="30">30°</option>
+      </select></label
+    >
+  </div>
+  <div class="switches" id="presets">
+    <button>Centre</button><button>Edge</button><button>Corner</button
+    ><button>Pole</button>
+  </div>
+  <div id="readout"></div>
+  <div class="fields">
+    <button id="focus">Focus pin</button><button id="measure">Benchmark</button>
+  </div>
+  <small id="benchText">Drag to turn · Pinch to zoom · Tap to mark</small>
+  <button id="saveTrial">Save benchmark JSON</button>
+</aside>

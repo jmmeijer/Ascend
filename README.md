@@ -4,17 +4,25 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.8 · GDD-01 v0.2 · GDD-02 v0.2 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.6 · TD v0.4. M04 diagnostics and compute. Gameplay is still in design.
+**Status** · Game concept v0.6 · GDD-00 v0.8 · GDD-01 v0.2 · GDD-02 v0.2 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.6 · TD v0.4. M05 planetary geometry lab. Gameplay is still in design.
 
 [Foundation review](docs/development/foundation-review.md) · [M05 geometry lab plan](docs/development/milestones/M05-spherical-topology.md) · [Adaptive minimap design](docs/design/world-navigation.md#the-adaptive-minimap)
 
-The deployed lab tests physics and compute. Planetary projection selection and the minimap remain planned.
+The geometry lab compares four mappings on synthetic terrain. Production navigation and the final world projection remain open.
 
 ## Test in your browser
 
 [Open Ascend](https://jmmeijer.github.io/Ascend/) · [Force WebGL 2](https://jmmeijer.github.io/Ascend/?backend=webgl2) · [Deployment history](https://github.com/jmmeijer/Ascend/actions/workflows/ci.yml)
 
 The public test build updates after successful main checks. Look for the renderer name below the planet. When reporting an issue, include your device, browser, renderer and what happened. Pull requests run tests without publishing.
+
+## Geometry lab
+
+[Open Aethea](https://jmmeijer.github.io/Ascend/?lab=geometry) · [Force WebGL 2](https://jmmeijer.github.io/Ascend/?lab=geometry&backend=webgl2) · [Report a comparison](https://github.com/jmmeijer/Ascend/issues/18)
+
+Drag to turn, pinch or scroll to zoom, then tap the globe or the inset to mark a direction. **Focus pin** centres it. Try **Corner**, switch projections and toggle **Area error**. The grid traces every eighth cell boundary. Gold lines separate cube faces. The pale circle previews a spherical brush. The local map displays a 45° radius around the view centre. The globe inset can rotate independently.
+
+Use **Benchmark** and keep the view unchanged until it finishes. **Save benchmark JSON** exports the current trial. Save before changing settings. Compare QSC and Sigmoid at the same resolution and zoom, then repeat with the inset off. Include the device, browser, renderer and any experimental flags with the report. See the [test protocol](docs/development/milestones/M05-spherical-topology.md#browser-trial).
 
 ## Physics lab
 
@@ -28,7 +36,7 @@ Open the [physics lab](https://jmmeijer.github.io/Ascend/?lab=physics), select *
 
 The shader adds bed height to water depth using synthetic inputs. Dispatch measures CPU command encoding and submission. Wait and readback include queued GPU work and copying the results. Total includes setup and verification. These wall-clock samples cannot isolate GPU kernel time or establish a speed advantage. Mean Havok step measures CPU time spent inside the current plugin's step calls. Active counts refer to awake dynamic bodies. Resource counts describe scene objects.
 
-For [AR-01](https://github.com/jmmeijer/Ascend/issues/13), keep the lab running while switching apps for a few seconds. Check that simulation time excludes the background interval. Save both diagnostics reports and the CSV from the same build.
+For a suspension retest, leave the physics lab running, switch away for 30 seconds and return. In Diagnostics, check that **Session** is unchanged and **Last return** shows equal step counts either side of the interruption. A new session indicates a reload.
 
 ## Compare renderers
 

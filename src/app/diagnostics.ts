@@ -43,7 +43,7 @@ export function diagnostics(getSession: () => Session | undefined) {
     run.disabled = !session?.compute.available;
     csv.hidden = !check?.csv;
     const rows: Record<string, string> = {
-      Build: "M04 · " + import.meta.env.VITE_ASCEND_BUILD,
+      Build: "M05 · " + import.meta.env.VITE_ASCEND_BUILD,
       Renderer: session?.backend ?? "Inactive",
       WebGPU: webGPU,
       GPU: session?.gpu || "Unavailable",
@@ -61,6 +61,8 @@ export function diagnostics(getSession: () => Session | undefined) {
       "Render (px)": frame ? resolution(frame.width, frame.height) : "—",
       "Pixel ratio": String(devicePixelRatio),
       "Meshes / materials / textures": frame?.resources ?? "Unavailable",
+      ...session?.suspension(),
+      ...session?.atlas?.report(),
       ...session?.lab?.report(),
       ...check?.timings,
     };

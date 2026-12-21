@@ -2,7 +2,7 @@
 
 [Roadmap](../../roadmap.md) · [TD-02](../../technical/planetary-map.md) · [Prior evidence](../foundation-review.md#projection-trial) · [Player checks](../../functional/acceptance-tests.md#checks)
 
-**Planned** · Large · Requires M00 and AR-01 Proceed. Use the existing M01–M04 browser harness for visual trials.
+**Laboratory available · device trials and selection pending** · [#18](https://github.com/jmmeijer/Ascend/issues/18) · Large · Requires M00 and AR-01 Proceed. Use the existing M01–M04 browser harness for visual trials.
 
 ## Demonstration
 
@@ -20,6 +20,29 @@ Use fixed synthetic relief, wet masks and pins. Exclude live terrain editing, pr
 6. **M05.6** Repeat identical angular brushes at centres, edges, corners and poles. Compare area-weighted coverage with spherical cap area 2πR²(1 − cos θ). Verify unique hits and convergence as resolution increases. Measure map-to-world-to-map pixel error separately from grid snapping. Reject back-face picks and invalid rim touches. Use MAP01–MAP03 where supported.
 7. **M05.7** Benchmark on a physical phone and laptop using both available backends. Separate cold generation, cached reuse, random and coherent inverse queries, full picking, marker transforms, footprint clipping and dirty-tile refresh. Compare map off, visible and expanded. Capture median and p95 timings, bytes, draw calls, frame impact and failures using the [measurement protocol](../../functional/non-functional.md#measurement-protocol). Mark unavailable paths and defer actual edit latency to M09–M16.
 8. **M05.8** Record an architecture decision with reproducible inputs, raw results, rejected alternatives and retest triggers. Include the impact on water, picking, mapping and world compatibility.
+
+## Browser trial
+
+Open [the geometry lab](https://jmmeijer.github.io/Ascend/?lab=geometry) in automatic mode and [forced WebGL 2](https://jmmeijer.github.io/Ascend/?lab=geometry&backend=webgl2). Check the actual renderer. QSC is the initial test case. Selecting another mapping resamples the same analytic geography at fixed directions. All points stay on the unit sphere. Colour represents relief and the wet mask. No terrain or water state changes.
+
+- Compare the two grid sizes with the same preset, zoom, brush and display layers. Area ratio compares largest to smallest. RMS measures deviation from mean cell area. Heat colours interpolate vertex samples and saturate at 25% deviation. Use the numerical summaries for quantitative work. Coverage counts cells whose centres fall inside the cap. A pin remains unsnapped. Diagnostics separate the direction round trip and the angular displacement to a cell centre.
+- CPU build includes geometry, triangle metrics, cell centres, palette and indices. It excludes GPU upload, first draw and the final colour fill. CPU array bytes cover the lab's retained numeric arrays only. The earlier Node comparison isolated projection arithmetic. Never compare the two as the same workload.
+- Save the JSON for each measured view before switching. Each trial warms the overlay for three frames, measures 15 cached redraws and then 15 loaded redraws. Loaded work includes 4,096 queries per category, marker transforms and, when enabled, a full synthetic inset raster plus a 32 × 32 CPU patch. The footprint sample includes canvas path submission. Frame intervals are browser wall time. These short batches screen for problems and supplement the longer device protocol. A zero duration can indicate timer resolution. Repeat in identical conditions. Diagnostics also show live FPS and draw calls.
+- Fixtures test unit and seam agreement within 1e-10, area within 5e-10 steradians of 4π, four off-grid PROJ 9.8.1 samples within 1e-12 radians, and centre-sampled 15° cap error below 2.5% at both resolutions. Run `npm test` and `npm run build && npm run test:browser`. Browser tests exercise selection, map modes, projection changes and export.
+- Physical phone and laptop traces, sustained motion trials, production terrain picking and final mapping approval remain outstanding. This inset uses synthetic geography and a reference sphere. M06–M07 cover production surfaces, detailed interaction and accessibility. M09–M13 verify live updates.
+
+### Reference brush samples
+
+Signed coverage error in percent for a 15° cap, computed from the numeric model. Each pair is 128 then 256 cells per side. The pole fixture is symmetric to the centre.
+
+| Mapping | Centre | Edge | Corner |
+| --- | ---: | ---: | ---: |
+| QSC | −0.178 / −0.051 | +0.073 / −0.108 | +0.130 / +0.175 |
+| Sigmoid | +0.532 / +0.026 | −0.511 / −0.056 | −0.092 / −0.135 |
+| Equiangular | −0.145 / −0.077 | −0.172 / +0.010 | −0.130 / +0.069 |
+| Normalised | +0.419 / −0.194 | −0.314 / +0.023 | +0.065 / −0.063 |
+
+Centre inclusion makes boundary error non-monotonic at individual sites. QSC's area uniformity alone does not predict the best brush coverage. Compare additional centres and radii on the devices.
 
 ## Selection rule
 

@@ -1,0 +1,224 @@
+.geometry main {
+  padding: clamp(0.65rem, 2vw, 2rem);
+  gap: 1rem;
+}
+.geometry section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(38vw, 25rem);
+  gap: 2vw;
+  align-items: center;
+}
+.geometry #stage {
+  width: min(100%, 75svh, 54rem);
+  aspect-ratio: 1;
+  margin: auto;
+  position: relative;
+}
+.geometry #planet,
+.geometry #ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.geometry #planet:before {
+  inset: 2%;
+}
+.geometry #planet:after {
+  inset: 5%;
+}
+.geometry #ink {
+  pointer-events: none;
+}
+#inset {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 29%;
+  aspect-ratio: 1;
+}
+#inset.large {
+  width: 63%;
+  z-index: 2;
+}
+#map {
+  border-radius: 100%;
+  border: 1px solid #efcd87;
+  background: #051729;
+  box-shadow: 0 6px 21px #001122aa;
+  touch-action: none;
+}
+#mapSize,
+#zoom button {
+  padding: 0;
+  width: 44px;
+  border-radius: 50%;
+  font: 1.35rem system-ui;
+}
+#mapSize {
+  position: absolute;
+  bottom: 0;
+  right: -1rem;
+}
+#zoom {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.geometry aside {
+  padding: clamp(0.8rem, 2vw, 1.5rem);
+  border: 1px solid #39606a;
+  background: #061924e8;
+  border-radius: 16px;
+  text-align: left;
+  font: 0.88rem/1.5 system-ui;
+  color: #b5d3d5;
+}
+.geometry aside small {
+  display: block;
+  color: #9dd3d1;
+}
+.geometry aside small:first-child {
+  letter-spacing: 0.13em;
+  font-weight: 600;
+}
+.geometry h2 {
+  padding: 0;
+  font: 2.4rem Georgia;
+  color: #ffedc5;
+  letter-spacing: 0.1em;
+  margin: 0.2rem 0 0.7rem;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 0.55rem;
+}
+.fields select {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0 0.45rem;
+  min-height: 44px;
+  width: 100%;
+  background: #102e40;
+  border: 1px solid #41717b;
+  color: #fff4db;
+  font: inherit;
+  border-radius: 6px;
+}
+.switches,
+.numbers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.switches label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.2rem;
+  cursor: pointer;
+}
+.switches input {
+  accent-color: #7be6d6;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.numbers {
+  border-block: 1px solid #27505c;
+  padding: 0.6rem 0;
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+}
+.numbers b {
+  display: block;
+  font: normal 1.28rem Georgia;
+  color: #fff0c7;
+  margin-top: 0.2rem;
+}
+.geometry aside button {
+  padding: 0.35rem 0.5rem;
+}
+#presets {
+  margin-top: 0.7rem;
+}
+#presets button {
+  flex: 1;
+}
+#readout {
+  font-variant-numeric: tabular-nums;
+  margin: 0.6rem 0;
+  color: #e3e5ce;
+  min-height: 2.8rem;
+}
+#focus {
+  color: #052333;
+  background: #88e1cf;
+  font-weight: 650;
+}
+#benchText {
+  margin-top: 0.65rem;
+}
+.geometry #planet canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.geometry #planet canvas:active {
+  cursor: grabbing;
+}
+@media (max-width: 760px) {
+  .geometry section {
+    display: block;
+  }
+  .geometry #stage {
+    width: min(94vw, 48svh);
+    margin-bottom: 1rem;
+  }
+  .geometry aside {
+    max-width: 29rem;
+    margin: auto;
+    font-size: 0.8rem;
+  }
+  .geometry h2 {
+    font-size: 1.6rem;
+  }
+  .geometry main {
+    gap: 0.5rem;
+  }
+  .geometry footer {
+    font-size: 0.64rem;
+    letter-spacing: 0;
+  }
+}
+.geometry aside small[hidden] {
+  display: none;
+}
+#saveTrial {
+  display: none;
+}
+#saveTrial.ready {
+  display: block;
+  width: 100%;
+  margin-top: 0.45rem;
+}
+#stage #turns {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 0.3rem;
+}
+#turns button {
+  border-radius: 50%;
+  width: 44px;
+  padding: 0;
+}
+.geometry #benchText {
+  overflow-wrap: anywhere;
+}

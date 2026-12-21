@@ -1,9 +1,20 @@
-import type { DropSnapshot } from "../physics/drop";
-import "./style.css";
 import { diagnostics, type Session } from "./diagnostics";
 import { candidates, webGPUFailure } from "./startup";
 import { render, PhysicsError } from "../render/session";
 
+import type { DropSnapshot } from "../physics/drop";
+import "./style.css";
+import "./geometry.css";
+import markup from "./geometry.html?raw";
+const geometry = new URL(location.href).searchParams.get("lab") === "geometry";
+if (geometry) {
+  document.body.classList.add("geometry");
+  document.title = "Ascend · Geometry lab";
+  document.querySelector("section")!.innerHTML = markup;
+  document
+    .querySelector("footer")!
+    .insertAdjacentHTML("beforeend", '<a id="lab" href="./">Aethea</a>');
+}
 const host = document.querySelector<HTMLElement>("#planet")!;
 const status = document.querySelector<HTMLElement>("[role=status]")!;
 const retry = document.querySelector<HTMLButtonElement>("#retry")!;
@@ -16,11 +27,12 @@ function updateControls() {
   pause.textContent = paused ? "Resume" : "Pause";
   drop.disabled = !!paused;
 }
-pause.onclick = () => {
-  const clock = session?.lab?.clock;
-  if (clock) clock.pause(!clock.snapshot.paused);
-  updateControls();
-};
+if (!geometry)
+  pause.onclick = () => {
+    const clock = session?.lab?.clock;
+    if (clock) clock.pause(!clock.snapshot.paused);
+    updateControls();
+  };
 const drop = document.querySelector<HTMLButtonElement>("#drop")!;
 const link = document.querySelector<HTMLAnchorElement>("#lab")!;
 const message = document.querySelector("p")!;
@@ -51,7 +63,7 @@ async function start() {
   const id = ++revision;
   const began = id === 1 ? 0 : performance.now();
   retry.hidden = true;
-  drop.hidden = pause.hidden = true;
+  if (!geometry) drop.hidden = pause.hidden = true;
   if (session?.lab) {
     checkpoint = session.lab.clock.snapshot;
     if (session.lab.clock.queued)
@@ -94,6 +106,7 @@ async function start() {
         },
         physics ? show : undefined,
         checkpoint,
+        geometry,
       );
       if (id !== revision || interrupted) {
         result.dispose();
@@ -104,8 +117,10 @@ async function start() {
       session = { ...result, firstDrawMs: performance.now() - began };
       if (backend === "WebGPU") report("Active");
       ready = true;
-      drop.hidden = pause.hidden = !physics;
-      updateControls();
+      if (!geometry) {
+        drop.hidden = pause.hidden = !physics;
+        updateControls();
+      }
       status.textContent = result.backend;
       status.dataset.state = "ready";
       performance.mark("ascend-ready");
@@ -140,3 +155,10 @@ if (forceGL) {
   mode.href = physics ? "?lab=physics" : "./";
   mode.textContent = "Automatic graphics";
 }
+
+if (geometry) {
+  link.href = forceGL ? "?backend=webgl2" : "./";
+  mode.href = forceGL ? "?lab=geometry" : "?lab=geometry&backend=webgl2";
+} else if (forceGL)
+  document.querySelector<HTMLAnchorElement>("#geometry")!.href =
+    "?lab=geometry&backend=webgl2";
