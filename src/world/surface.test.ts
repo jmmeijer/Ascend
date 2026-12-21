@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { buildSurface } from "./surface";
+import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
+import { direction, unit } from "./sphere";
 
 it("joins every edge twice in opposite directions, including cube corners", () => {
   const { indices, positions } = buildSurface(32, true);
@@ -45,3 +47,66 @@ it("keeps the same colours on the smooth reference", () => {
   expect(a.peak).toBe(1);
   expect(a.colors.every((v, i) => v === b.colors[i])).toBe(true);
 });
+
+it.each([32, 128, 256])(
+  "patches seam caches and normals and restores the original grid at %i",
+  (n) => {
+    const s = buildSurface(n, true);
+    expect(s.chunks.length).toBe(6 * (n / 32) ** 2);
+    const positions = s.positions.slice(),
+      colors = s.colors.slice(),
+      normals = s.normals.slice();
+    const cache = s.chunks.map((c) => c.pixels.slice());
+    for (const [focus, numFaces] of [
+      [unit(1, 0, -1), 2],
+      [unit(1, 1, -1), 3],
+      [direction("QSC", 0, 0.125, 0.25), 1],
+    ] as const) {
+      const { owners, tiles } = s.togglePatch(focus);
+      expect(new Set([...tiles].map((t) => t.face)).size).toBe(numFaces);
+      expect(owners.size).toBeLessThan(s.chunks.length);
+      const reference = new Float32Array(normals.length);
+      VertexData.ComputeNormals(s.positions, s.indices, reference);
+      expect(reference.every((v, i) => v === s.normals[i])).toBe(true);
+      expect(s.positions.some((v, i) => v !== positions[i])).toBe(true);
+      for (const [i, c] of s.chunks.entries()) {
+        if (!owners.has(c)) {
+          if (
+            !s.positions
+              .subarray(3 * c.start, 3 * c.end)
+              .every(
+                (v, k) =>
+                  v === positions[3 * c.start + k] &&
+                  s.normals[3 * c.start + k] === normals[3 * c.start + k],
+              )
+          )
+            throw new Error("Missing range");
+        }
+        if (!tiles.has(c) && c.pixels.some((v, k) => v !== cache[i]![k]))
+          throw new Error("Unrelated tile changed");
+        for (let j = 0; j < 32; j++)
+          for (let x = 0; x < 32; x++) {
+            const a = 6 * ((c.face * n + c.y + j) * n + c.x + x);
+            const u = s.indices[a]! * 4,
+              v = s.indices[a + 1]! * 4;
+            for (let k = 0; k < 3; k++)
+              if (
+                Math.abs(
+                  c.pixels[(32 * j + x) * 4 + k]! -
+                    (s.colors[u + k]! + s.colors[v + k]!) * 127.5,
+                ) > 0.501
+              )
+                throw new Error("Stale geography");
+          }
+      }
+      s.togglePatch(unit(0, 0, 1));
+      expect(s.positions.every((v, i) => v === positions[i])).toBe(true);
+      expect(s.normals.every((v, i) => v === normals[i])).toBe(true);
+      expect(s.colors.every((v, i) => v === colors[i])).toBe(true);
+      expect(
+        s.chunks.every((c, i) => c.pixels.every((v, k) => v === cache[i]![k])),
+      ).toBe(true);
+    }
+  },
+  15000,
+);

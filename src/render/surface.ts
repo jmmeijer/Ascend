@@ -11,6 +11,7 @@ import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 import { pairChange, approach, clearPitch } from "./orbit";
 import { groundRadius } from "../world/ground";
 import { placeHamlet, villageView, site } from "./hamlet";
+import { submitChunks, tilePreview } from "./chunks";
 import { buildSurface } from "../world/surface";
 import type { GeometryView } from "./geometry";
 
@@ -158,21 +159,80 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     light.groundColor = new Color3(0.1, 0.17, 0.33);
     light.intensity = day ? 1.15 : 1.35;
   }
-  let peak = 1;
+  let preview: ReturnType<typeof tilePreview>;
+  let metrics: Record<string, string> = {};
+  let patchSite: Vector3 | undefined;
+  const button = el("patch") as HTMLButtonElement;
+  function patch() {
+    const restoring = surface.edited;
+    const point =
+      patchSite ??
+      new Vector3(0, 0, -1).rotateByQuaternionToRef(
+        view.conjugate(),
+        new Vector3(),
+      );
+    const start = performance.now();
+    const update = surface.togglePatch([point.x, point.y, point.z]);
+    const generated = performance.now();
+    const bytes = submitChunks(target, surface, update.owners);
+    const submitted = performance.now();
+    preview(update.tiles, true);
+    patchSite = restoring ? undefined : point;
+    if (point.dot(site) > 0.99) placeHamlet(village, surface);
+    show(view);
+    const count = update.tiles.size + " / " + surface.chunks.length;
+    button.textContent = restoring ? "Raise land" : "Undo raise";
+    el("chunkNote").textContent =
+      count + " tiles refreshed · " + (bytes / 1024).toFixed(1) + " KiB sent";
+    metrics = {
+      ...metrics,
+      "Patch action": restoring ? "Undo" : "Raise",
+      "Tiles refreshed": count,
+      "Vertex ranges": String(update.owners.size),
+      "Patch vertices sampled": String(update.vertices),
+      "Patch CPU": (generated - start).toFixed(2) + " ms",
+      "Patch submission": (submitted - generated).toFixed(2) + " ms",
+      "Patch vertex bytes": String(bytes),
+    };
+  }
+  on("patch", "click", patch);
   function rebuild() {
     const start = performance.now();
     const data = (surface = buildSurface(
       Number(input("detail").value),
       input("raised").checked,
     ));
-    peak = data.peak;
+    const generated = performance.now();
     const vertices = new VertexData();
     vertices.positions = data.positions;
     vertices.normals = data.normals;
     vertices.colors = data.colors;
     vertices.indices = data.indices;
-    vertices.applyToMesh(target);
+    vertices.applyToMesh(target, true);
     target.refreshBoundingInfo();
+    const submitted = performance.now();
+    preview = tilePreview(el("tileFaces"), Number(input("detail").value));
+    preview(data.chunks);
+    const vertexBytes =
+      data.positions.byteLength +
+      data.normals.byteLength +
+      data.colors.byteLength;
+    metrics = {
+      "Terrain chunks": String(data.chunks.length),
+      "Geography RGBA bytes": String(
+        data.chunks.reduce((sum, c) => sum + c.pixels.byteLength, 0),
+      ),
+      "Grid CPU": (generated - start).toFixed(2) + " ms",
+      "Grid submission": (submitted - generated).toFixed(2) + " ms",
+      "Full vertex bytes": String(vertexBytes),
+      "Index bytes": String(data.indices.byteLength),
+    };
+    button.disabled = !input("raised").checked;
+    button.textContent = "Raise land";
+    el("chunkNote").textContent = button.disabled
+      ? "Enable raised terrain to try a patch."
+      : data.chunks.length + " tiles · Raise at the centre of your view.";
+    patchSite = undefined;
     placeHamlet(village, data);
     show(view);
     el("buildTime").textContent =
@@ -319,7 +379,8 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
       report: () => ({
         Projection: "QSC",
         "Cells per face": input("detail").value + "²",
-        "Peak radius": peak.toFixed(4),
+        "Peak radius": surface.peak.toFixed(4),
+        ...metrics,
         "Surface build": el("buildTime").textContent!,
         Sunlight: input("sun").value,
         Wireframe: material.wireframe ? "On" : "Off",

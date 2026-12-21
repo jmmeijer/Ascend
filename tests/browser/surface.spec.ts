@@ -133,3 +133,40 @@ test("two fingers orbit the village and zoom about the same focus", async ({
     if (!page.isClosed()) await page.close();
   }
 });
+
+for (const forced of [true, false])
+  test(
+    "partial surface uploads and undo on " + (forced ? "WebGL 2" : "automatic"),
+    async ({ page }) => {
+      test.setTimeout(90000);
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.setViewportSize({ width: 411, height: 781 });
+      await page.goto("./?lab=surface" + (forced ? "&backend=webgl2" : ""));
+      await expect(page.getByRole("status")).toHaveAttribute(
+        "data-state",
+        "ready",
+        { timeout: 30000 },
+      );
+      await page.locator("#corner").click();
+      const canvas = page.locator("#planet canvas");
+      const button = page.locator("#patch");
+      const before = await canvas.screenshot();
+      await button.click();
+      await expect(page.locator("#chunkNote")).toContainText("3 / 96");
+      await expect
+        .poll(async () => before.equals(await canvas.screenshot()), {
+          timeout: 15000,
+        })
+        .toBe(false);
+      await button.click();
+      await expect
+        .poll(async () => before.equals(await canvas.screenshot()), {
+          timeout: 15000,
+        })
+        .toBe(true);
+      await page.locator("#raised").uncheck();
+      await expect(button).toBeDisabled();
+      expect(errors).toEqual([]);
+    },
+  );
