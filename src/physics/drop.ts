@@ -2,12 +2,13 @@ import type { PhysicsEngine } from "@babylonjs/core/Physics/v2/physicsEngine";
 import Havok from "@babylonjs/havok";
 import url from "@babylonjs/havok/lib/esm/HavokPhysics.wasm?url";
 import "@babylonjs/core/Physics/physicsEngineComponent";
-import { HavokPlugin } from "@babylonjs/core/Physics/v2/Plugins/havokPlugin";
+import { MeasuredHavok, fixedStep } from "./fixed";
+import { Clock, hz, type Stamp, type Snapshot } from "../simulation/clock";
 import { PhysicsAggregate } from "@babylonjs/core/Physics/v2/physicsAggregate";
 import { PhysicsShapeType } from "@babylonjs/core/Physics/v2/IPhysicsEnginePlugin";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
 import { Scene } from "@babylonjs/core/scene";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector";
+import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
 import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
@@ -15,6 +16,17 @@ import { DirectionalLight } from "@babylonjs/core/Lights/directionalLight";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+
+export type DropSnapshot = Snapshot<{
+  position: number[];
+  rotation: number[];
+  linear: number[];
+  angular: number[];
+  contact: boolean;
+  stable: number;
+  steps: number;
+  run: number;
+}>;
 
 async function load() {
   const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
@@ -32,13 +44,15 @@ let cached: ReturnType<typeof load> | undefined;
 export async function dropScene(
   engine: AbstractEngine,
   show: (message: string) => void,
+  restore?: DropSnapshot,
 ) {
   const { module, bytes } = await (cached ??= load().catch((error) => {
     cached = undefined;
     throw error;
   }));
   const scene = new Scene(engine);
-  if (!scene.enablePhysics(Vector3.Zero(), new HavokPlugin(true, module)))
+  const plugin = new MeasuredHavok(true, module);
+  if (!scene.enablePhysics(Vector3.Zero(), plugin))
     throw new Error("Physics disabled");
   scene.clearColor = new Color4(0, 0, 0, 0);
   const camera = new FreeCamera("view", new Vector3(0, 4, -8), scene);
@@ -90,9 +104,12 @@ export async function dropScene(
     stable = 0,
     steps = 0,
     run = 0;
-  function drop() {
+  function drop(saved?: DropSnapshot["state"]) {
     moving?.dispose();
-    ball.position.copyFrom(initial);
+    ball.position.copyFrom(saved ? Vector3.FromArray(saved.position) : initial);
+    ball.rotationQuaternion = saved
+      ? Quaternion.FromArray(saved.rotation)
+      : Quaternion.Identity();
     ball.computeWorldMatrix(true);
     moving = new PhysicsAggregate(
       ball,
@@ -107,9 +124,14 @@ export async function dropScene(
     contact = false;
     stable = steps = 0;
     run++;
-    show("Dropping…");
+    if (saved) {
+      moving.body.setLinearVelocity(Vector3.FromArray(saved.linear));
+      moving.body.setAngularVelocity(Vector3.FromArray(saved.angular));
+      ({ contact, stable, steps, run } = saved);
+    }
+    show(stable === 10 ? "Contact confirmed · At rest" : "Dropping…");
   }
-  drop();
+  drop(restore?.state);
   scene.onBeforePhysicsObservable.add(() => {
     moving!.body.applyForce(force, ball.getAbsolutePosition());
   });
@@ -127,13 +149,48 @@ export async function dropScene(
     if (stable === 10) show("Contact confirmed · At rest");
     else if (steps === 600) show("Rest unconfirmed · Try again");
   });
+  const advance = fixedStep(scene, plugin);
+  const capture = () => ({
+    position: ball.position.asArray(),
+    rotation: ball.rotationQuaternion!.asArray(),
+    linear: moving!.body.getLinearVelocity().asArray(),
+    angular: moving!.body.getAngularVelocity().asArray(),
+    contact,
+    stable,
+    steps,
+    run,
+  });
+  let lastWater: Stamp | undefined;
+  const clock = new Clock<DropSnapshot["state"]>(
+    capture(),
+    () => {
+      advance();
+      return capture();
+    },
+    (tag) => {
+      lastWater = tag;
+    },
+    restore,
+  );
   const lab = {
-    drop,
+    clock,
+    drop: () => clock.enqueue(() => drop()),
+
     dispose() {
       moving?.dispose();
       ground.dispose();
     },
     report: () => ({
+      Clock: clock.snapshot.paused ? "Paused" : "Running",
+      "Simulation time": (clock.snapshot.step / hz).toFixed(2) + " s",
+      "Base steps": String(clock.snapshot.step),
+      "Havok calls": String((restore?.step ?? 0) + plugin.calls),
+      "Water ticks": String(clock.snapshot.waterTicks),
+      "World / terrain": clock.snapshot.world + " / " + clock.snapshot.terrain,
+      "Last water (world / terrain / step)": lastWater
+        ? [lastWater.world, lastWater.terrain, lastWater.step].join(" / ")
+        : "—",
+      "Backlog / peak": clock.backlog + " / " + clock.peakBacklog + " steps",
       "Havok WASM": bytes + " bytes",
       "Drop / steps": run + " / " + steps,
       Bodies: String(

@@ -4,7 +4,7 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M02 physics lab. Gameplay is still in design.
+**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M03 simulation clock. Gameplay is still in design.
 
 ## Test in your browser
 
@@ -16,7 +16,7 @@ The public test build updates after successful main checks. Look for the rendere
 
 [Automatic graphics](https://jmmeijer.github.io/Ascend/?lab=physics) · [Forced WebGL 2](https://jmmeijer.github.io/Ascend/?lab=physics&backend=webgl2)
 
-Watch the gold sphere fall and bounce. Wait for **Contact confirmed · At rest**, then choose **Drop again**. Open **Diagnostics** to check the renderer, WASM size, two bodies, contact and final height near 0.500 m. Copy reports from both modes to [#9](https://github.com/jmmeijer/Ascend/issues/9) with your browser and device. An open lab can repeat the test offline. A fresh visit still needs a connection.
+Watch the gold sphere fall and bounce. Wait for **Contact confirmed · At rest**, then choose **Drop again**. Open **Diagnostics** to check the renderer, WASM size, two bodies, contact and final height near 0.500 m. Choose **Pause**, then open **Diagnostics**. Base steps and Havok calls should match. Water ticks should equal the base steps divided by three, rounded down. These count scheduled callbacks only. Resume and switch tabs briefly. Time spent in the background should add no steps. Report discrepancies in [#11](https://github.com/jmmeijer/Ascend/issues/11). An open lab can repeat the test offline. A fresh visit still needs a connection.
 
 ## Compare renderers
 

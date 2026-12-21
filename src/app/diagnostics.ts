@@ -19,7 +19,7 @@ export function diagnostics(getSession: () => Session | undefined) {
     const frame = session?.stats();
     const sample = frame?.sample;
     const rows: Record<string, string> = {
-      Build: "M02 · " + import.meta.env.VITE_ASCEND_BUILD,
+      Build: "M03 · " + import.meta.env.VITE_ASCEND_BUILD,
       Renderer: session?.backend ?? "Inactive",
       WebGPU: webGPU,
       GPU: session?.gpu || "Unavailable",

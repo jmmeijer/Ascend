@@ -253,3 +253,17 @@ nav {
   color: #092435;
   border-color: transparent;
 }
+nav {
+  flex-wrap: wrap;
+}
+#drop:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.physics nav {
+  font-size: 0.77rem;
+  gap: 0.45rem;
+}
+.physics nav > * {
+  padding: 0.68rem;
+}

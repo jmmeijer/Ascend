@@ -1,3 +1,4 @@
+import type { DropSnapshot } from "../physics/drop";
 import "./style.css";
 import { diagnostics, type Session } from "./diagnostics";
 import { candidates, webGPUFailure } from "./startup";
@@ -8,6 +9,18 @@ const status = document.querySelector<HTMLElement>("[role=status]")!;
 const retry = document.querySelector<HTMLButtonElement>("#retry")!;
 const forceGL = new URL(location.href).searchParams.get("backend") === "webgl2";
 const physics = new URL(location.href).searchParams.get("lab") === "physics";
+let checkpoint: DropSnapshot | undefined;
+const pause = document.querySelector<HTMLButtonElement>("#pause")!;
+function updateControls() {
+  const paused = session?.lab?.clock.snapshot.paused;
+  pause.textContent = paused ? "Resume" : "Pause";
+  drop.disabled = !!paused;
+}
+pause.onclick = () => {
+  const clock = session?.lab?.clock;
+  if (clock) clock.pause(!clock.snapshot.paused);
+  updateControls();
+};
 const drop = document.querySelector<HTMLButtonElement>("#drop")!;
 const link = document.querySelector<HTMLAnchorElement>("#lab")!;
 const message = document.querySelector("p")!;
@@ -19,7 +32,10 @@ if (physics) {
   document.title = "Ascend · Physics lab";
   document.querySelector("h2")!.textContent = "Physics lab";
   link.textContent = "Back to Aethea";
-  drop.onclick = () => session?.lab?.drop();
+  drop.onclick = () => {
+    document.querySelector<HTMLElement>("#notice")!.textContent = "";
+    session?.lab?.drop();
+  };
 }
 link.href = physics
   ? forceGL
@@ -35,7 +51,13 @@ async function start() {
   const id = ++revision;
   const began = id === 1 ? 0 : performance.now();
   retry.hidden = true;
-  drop.hidden = true;
+  drop.hidden = pause.hidden = true;
+  if (session?.lab) {
+    checkpoint = session.lab.clock.snapshot;
+    if (session.lab.clock.queued)
+      document.querySelector<HTMLElement>("#notice")!.textContent =
+        "Graphics interrupted a pending drop. Please repeat it.";
+  }
   if (physics) show("Starting Havok…");
   status.dataset.state = "loading";
   status.textContent = "Starting graphics…";
@@ -71,6 +93,7 @@ async function start() {
             });
         },
         physics ? show : undefined,
+        checkpoint,
       );
       if (id !== revision || interrupted) {
         result.dispose();
@@ -81,7 +104,8 @@ async function start() {
       session = { ...result, firstDrawMs: performance.now() - began };
       if (backend === "WebGPU") report("Active");
       ready = true;
-      drop.hidden = !physics;
+      drop.hidden = pause.hidden = !physics;
+      updateControls();
       status.textContent = result.backend;
       status.dataset.state = "ready";
       performance.mark("ascend-ready");
