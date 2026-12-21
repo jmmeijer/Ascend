@@ -39,7 +39,13 @@ Tag work with world and terrain revisions, relevant water tick, observation revi
 
 ## Local minimap experiment
 
-The [M05 mobile comparison](../development/m05-mobile-results.md) identifies terrain rasterisation as the largest measured part of the Local overlay. The lab currently evaluates synthetic relief on the CPU for every visible inset pixel each time the Local camera moves. Pixel directions are cached. Their world-space samples change as the camera turns.
+The [M05 mobile comparison](../development/m05-mobile-results.md) identifies terrain rasterisation as the largest measured part of the Local overlay. The Direct reference evaluates synthetic relief on the CPU for every visible inset pixel each time the Local camera moves. Pixel directions are cached. Their world-space samples change as the camera turns.
+
+**Cached geography trial.** A worker samples the fixed synthetic relief into six 257 × 257 Float32 faces with shared edge directions. The transferred array costs 1,585,176 bytes. A direction lookup uses the dominant axis and normalised cube coordinates, independent of the selected simulation projection. Bilinear interpolation estimates the height before applying the palette. Recalculate directly within 0.05 of sea level or 0.012 of an adjacent colour threshold. The polar mask still uses the original direction.
+
+The numerical test compares 65,536 distributed directions and 18,504 seam samples with Direct. Interpolation remains approximate. The cache never determines wet cells, targeting, brush coverage or save data. Reuse it for different camera angles, map sizes and projection comparisons. Release it when switching to Direct or Off. Rebuild on renderer replacement. Mutable terrain will need revision checks and tile invalidation before this technique can be used there.
+
+See the [comparison presets](../development/milestones/M05-spherical-topology.md#direct-and-cached-terrain). GPU sampling and cadence changes remain separate follow-up experiments.
 
 Trial the following changes independently. Keep the existing CPU implementation available for comparison and recovery.
 

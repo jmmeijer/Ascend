@@ -21,7 +21,9 @@ import {
   direction,
 } from "../world/sphere";
 import { disc, pixel, ring } from "../world/disc";
-import { geometry, land } from "./terrain";
+import { geometry } from "./terrain";
+import { land } from "../world/relief";
+import { geographySampler } from "../world/geography";
 
 const deg = Math.PI / 180;
 function rotation(q: Quaternion) {
@@ -221,6 +223,7 @@ export function geometryScene(
           if (point) rays.set(point, 3 * (j * w + i));
         }
     }
+    const sampleTerrain = cached;
     const p: Point = [0, 0, 0];
     const begin = tile ? w / 2 - 16 : 0,
       end = tile ? begin + 32 : w;
@@ -232,7 +235,10 @@ export function geometryScene(
         p[0] = rays[offset]!;
         p[1] = rays[offset + 1]!;
         p[2] = rays[offset + 2]!;
-        const rgb = land(mapBack(p)),
+        const world = mapBack(p);
+        const rgb = sampleTerrain
+            ? sampleTerrain(world[0], world[1], world[2])
+            : land(world),
           k = 4 * (j * w + i);
         image.data[k] = rgb >> 16;
         image.data[k + 1] = (rgb >> 8) & 255;
@@ -482,7 +488,9 @@ export function geometryScene(
     el("scale").hidden = !heat;
   });
   on(el("radius"), "change", select);
+  on(el("sampler"), "change", configureCache);
   on(el("view"), "change", () => {
+    configureCache();
     el("inset").hidden = !mapEnabled();
     inset = view.clone();
     update();
@@ -523,7 +531,15 @@ export function geometryScene(
     link.href = URL.createObjectURL(
       new Blob([saved], { type: "application/json" }),
     );
-    link.download = "Ascend-M05-" + grid.m + "-" + grid.n + ".json";
+    link.download =
+      [
+        "Ascend-M05",
+        grid.m,
+        grid.n,
+        input("view").value,
+        sampler(),
+        engine.isWebGPU ? "WebGPU" : "WebGL2",
+      ].join("-") + ".json";
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
@@ -542,6 +558,7 @@ export function geometryScene(
       view.toString(),
       inset.toString(),
       pin.join(),
+      sampler(),
     ].join("/");
   function save(
     kind: string,
@@ -661,6 +678,72 @@ export function geometryScene(
       progress: "",
     };
   });
+  let worker: Worker | undefined, timeout: number | undefined;
+  let cached: ReturnType<typeof geographySampler> | undefined;
+  let cacheBytes = 0,
+    cacheMs = 0;
+  const sampler = () =>
+    !mapEnabled() ? "Off" : cached ? "Cached" : worker ? "Building" : "Direct";
+  function stopWorker() {
+    window.clearTimeout(timeout);
+    worker?.terminate();
+    worker = undefined;
+  }
+  function configureCache() {
+    resetResults();
+    invalidate();
+    const note = el("cacheNote");
+    el("sampling").hidden = !mapEnabled();
+    if (
+      mapEnabled() &&
+      input("sampler").value === "Cached" &&
+      (cached || worker)
+    )
+      return;
+    stopWorker();
+    measure.disabled = motionButton.disabled = false;
+    cached = undefined;
+    cacheBytes = cacheMs = 0;
+    note.textContent = "Calculates terrain per pixel";
+    if (!mapEnabled() || input("sampler").value !== "Cached") return;
+    note.textContent = "Building terrain cache…";
+    measure.disabled = motionButton.disabled = true;
+    const began = performance.now();
+    function fallback() {
+      if (ctrl.signal.aborted) return;
+      input("sampler").value = "Direct";
+      configureCache();
+      note.textContent = "Cache unavailable · using Direct";
+    }
+    try {
+      const job = new Worker(
+        new URL("../world/geography.worker.ts", import.meta.url),
+        { type: "module" },
+      );
+      worker = job;
+      timeout = window.setTimeout(fallback, 15000);
+      job.onerror = job.onmessageerror = () => {
+        if (job === worker) fallback();
+      };
+      job.onmessage = (event: MessageEvent<Float32Array>) => {
+        if (job !== worker) return;
+        try {
+          cached = geographySampler(event.data);
+          cacheBytes = event.data.byteLength;
+          cacheMs = performance.now() - began;
+          stopWorker();
+          invalidate();
+          note.textContent =
+            "Ready · " + (cacheBytes / 1048576).toFixed(2) + " MiB";
+          measure.disabled = motionButton.disabled = false;
+        } catch {
+          fallback();
+        }
+      };
+    } catch {
+      fallback();
+    }
+  }
   function invalidate() {
     base = undefined;
     dirty = true;
@@ -679,6 +762,7 @@ export function geometryScene(
   );
   on(measure, "click", async () => {
     resetResults();
+    input("sampler").disabled = input("view").disabled = true;
     motionButton.disabled = true;
     measure.disabled = true;
     const start = settings(),
@@ -750,15 +834,19 @@ export function geometryScene(
         percentile(data.samples.Scattered!, 0.5).toFixed(2) +
         " ms median. Details in Diagnostics.";
     } finally {
-      if (!ctrl.signal.aborted)
+      if (!ctrl.signal.aborted) {
+        input("sampler").disabled = input("view").disabled = false;
         motionButton.disabled = measure.disabled = false;
+      }
     }
   });
+  input("sampler").disabled = input("view").disabled = false;
   motionButton.disabled = measure.disabled = false;
   motionButton.textContent = "Test rotation · 60 s";
   el("inset").hidden = !mapEnabled();
   rebuild();
   update();
+  configureCache();
   const report = () => {
     const { stats: s } = grid;
     return {
@@ -783,6 +871,9 @@ export function geometryScene(
       "Cell snap": snap.toFixed(5) + "°",
       "Round trip": lookupError.toExponential(3) + "°",
       Inset: input("view").value,
+      "Map terrain": sampler(),
+      "Cache bytes": String(cacheBytes),
+      "Cache ready": cached ? cacheMs.toFixed(2) + " ms" : "—",
       "Last raster": mapEnabled() ? refreshMs.toFixed(2) + " ms" : "Off",
       "Last overlay": overlayMs.toFixed(2) + " ms",
       ...timings,
@@ -796,6 +887,7 @@ export function geometryScene(
       report,
       snapshot: () => ({ pin, zoom, view: motion?.original ?? view, inset }),
       dispose() {
+        stopWorker();
         motion?.unlock();
         ctrl.abort();
         observer.disconnect();
