@@ -22,12 +22,16 @@ Compare **Patch vertex bytes** with **Full vertex bytes** in Diagnostics. CPU ge
 
 ## Grass comparison
 
-Open [Village with Painterly grass](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=painterly). Switch the top selector without moving the camera or changing the sun. The `grass` query accepts four values.
+Open [Village with Painterly grass](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=painterly). Switch the top selector without moving the camera or changing the sun. The `grass` query accepts six values.
 
 - `current` keeps the original vertex colours and is the default.
 - `natural` blends in [Meshy Spring Grass](https://www.meshy.ai/nl/textures/grass/spring-grass) (CC0, base colour only, resized to 512 × 512 WebP as `public/grass/spring.webp`).
 - `stylised` reuses Spring Grass, samples a softer mip level and maps its brightness into bands tinted by the terrain palette.
 - `painterly` uses an original AI-generated meadow with clover and broad brushstrokes (`public/grass/painted.webp`, 512 × 512 WebP, mirrored repeat). At full coverage the painted texture contributes 56% and the terrain palette contributes 44%. A gentle distortion in planet coordinates breaks up the mirrored pattern as you pan.
+- [Fine](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=fine) doubles the painted repeat frequency from 38 to 76, halving the size of individual strokes.
+- [Relief](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=relief) adds bump lighting to Fine. It treats brightness as an approximate height and uses screen derivatives of height and world position to perturb the lighting normal. The effect fades in from 16× to 36×. It samples the same texture nine times per fragment instead of three while bump lighting is active. Check frame times on mobile. Painted highlights can suggest false ridges.
+
+Compare Painterly → Fine at 36× and 96× to judge scale. Switch between Fine and Relief under the same sun to isolate depth. Turn the sun, then orbit slowly at a low angle to check for flicker. The silhouette, mesh, cached geography and collision stay unchanged.
 
 The trial samples three projections in planet coordinates and blends them by radial direction. Green vertex colours control coverage. This approximation can miss dry grass and colour other green surfaces. Detail fades in from 6× to 23×. At or below 6× and in wireframe the original material is active. Textures load on demand. The trial changes shading only, leaving terrain heights and collision unchanged.
 
