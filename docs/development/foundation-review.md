@@ -4,7 +4,9 @@
 
 ## AR-01 evidence
 
-**Pending.** The renderer and compute checks support the existing architecture. Finish the device suspension check and evidence review in [#13](https://github.com/jmmeijer/Ascend/issues/13) before recording Proceed. Phase II starts once the roadmap records Proceed.
+**Proceed.** [M04 review](https://github.com/jmmeijer/Ascend/issues/13) accepted for Phase II. Keep both renderers, CPU simulation and optional compute. This decision covers the foundation fixture. Planetary performance remains unverified.
+
+On build 66dd1a5fe074 the running S24 WebGPU lab reported 7.05 s after approximately 30 s away, 423 steps, 423 Havok calls, 141 water callbacks and zero current backlog (peak six). This is consistent with automatic suspension. The report lacks a pre-switch snapshot and a session identifier, so it cannot exclude a reload. Accept alongside the automated suspension and recovery checks. Repeat with paired same-session measurements in M05.
 
 Build [53c066c59915](https://github.com/jmmeijer/Ascend/commit/53c066c599157ad37102b90e5bf4529b9072b57e), Galaxy S24, Chrome, 354 × 354 render pixels. WebGPU used the experimental browser override. WebGL 2 was forced. Both runs drew 5,008 triangles in nine calls, loaded 2,094,563 bytes of Havok WASM and confirmed contact at a resting centre height of 0.500 m.
 
@@ -21,11 +23,11 @@ Build [53c066c59915](https://github.com/jmmeijer/Ascend/commit/53c066c599157ad37
 | Compute | 257 of 257 matched | Skipped as designed |
 
 - **F01–F02.** Both real paths drew the fixture. The samples have different durations and unverified cache state. They cannot establish cold-start superiority. Automated coverage handles asset failure, retry and graphics replacement.
-- **F03.** M03 synthetic ten-second runs at 30, 60 and 120 Hz gave 600 steps and 200 callbacks each. The M04 counts agree with the 3:1 schedule. Water is still a counter. Manual pause survived an app switch on M03. On the phone, switch away while running and compare counters before and after returning. Exclude background time without a catch-up burst.
+- **F03.** M03 synthetic ten-second runs at 30, 60 and 120 Hz gave 600 steps and 200 callbacks each. The M04 counts agree with the 3:1 schedule. Water is still a counter. Manual pause survived an app switch on M03. The separate running trial is recorded above.
 - **F04.** The supplied CSV matched each expected input and Float32 sum, including index 256. Maximum absolute difference was zero. One run measured 1.30 ms setup, 0.20 ms CPU dispatch, 28.30 ms wait plus readback and 30.30 ms total including verification. The asynchronous wait can include queued work. Kernel duration and CPU speedup remain unknown.
 - **F05.** [PR checks](https://github.com/jmmeijer/Ascend/actions/runs/50701436947) and [publication](https://github.com/jmmeijer/Ascend/actions/runs/50701689334) passed. Local verification covered 13 unit and 14 browser tests under software rendering. Keep raw device reports and CSV with the review evidence. This summary excludes device identifiers and does not replace the physical laptop and phone workload trials.
 
-The simulation maintainer owns suspension verification before AR-01 and retesting sleep on support edits in M08–M09. The rendering maintainer owns default WebGPU availability checks after browser upgrades and end-to-end comparisons before enabling compute acceleration.
+The simulation maintainer owns the M05 suspension retest and retesting sleep on support edits in M08–M09. The rendering maintainer owns default WebGPU availability checks after browser upgrades and end-to-end comparisons before enabling compute acceleration.
 
 ## Projection trial
 
