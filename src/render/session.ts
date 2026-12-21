@@ -14,14 +14,16 @@ export async function render(
   lost: (reason: string) => void,
   show?: (message: string) => void,
   restore?: DropSnapshot,
-  geometry = false,
+  geometry: boolean | "surface" = false,
   view?: import("./geometry").GeometryView,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   let compute: ReturnType<typeof probe> | undefined;
   const meter = new FrameMeter();
   let atlas:
-    ReturnType<typeof import("./geometry").geometryScene>["atlas"] | undefined;
+    | ReturnType<typeof import("./geometry").geometryScene>["atlas"]
+    | ReturnType<typeof import("./surface").surfaceScene>["atlas"]
+    | undefined;
   const sessionId = crypto.getRandomValues(new Uint32Array(1))[0]!.toString(16);
   let hiddenAt = 0,
     before = 0,
@@ -94,9 +96,12 @@ export async function render(
     if (active.isWebGPU)
       void (active as WebGPUEngine)._device.lost.then(onLost);
     else canvas.addEventListener("webglcontextlost", onLost, { once: true });
-    const world = geometry
-      ? (await import("./geometry")).geometryScene(active, view)
-      : undefined;
+    const world =
+      geometry === "surface"
+        ? (await import("./surface")).surfaceScene(active, view)
+        : geometry
+          ? (await import("./geometry")).geometryScene(active, view)
+          : undefined;
     atlas = world?.atlas;
     const fixture =
       world ??

@@ -4,11 +4,15 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.8 · GDD-01 v0.2 · GDD-02 v0.2 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.6 · TD v0.4. M05 planetary geometry lab. Gameplay is still in design.
+**Status** · Game concept v0.6 · GDD-00 v0.8 · GDD-01 v0.2 · GDD-02 v0.2 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.6 · TD v0.4. M05 geometry lab and M06 surface preview. Gameplay is still in design.
 
 [Foundation review](docs/development/foundation-review.md) · [M05 geometry lab plan](docs/development/milestones/M05-spherical-topology.md) · [Adaptive minimap design](docs/design/world-navigation.md#the-adaptive-minimap)
 
 The geometry lab compares four mappings on synthetic terrain. Production navigation and the final world projection remain open.
+
+## Surface preview
+
+[Open the Surface lab](https://jmmeijer.github.io/Ascend/?lab=surface) to turn Aethea under different lighting and compare raised terrain with a smooth reference. Use the [M06 checks](docs/development/milestones/M06-surface.md) to inspect seams. This static preview uses provisional QSC while M05 hardware comparisons remain open.
 
 ## Test in your browser
 

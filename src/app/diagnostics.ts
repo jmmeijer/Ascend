@@ -46,7 +46,9 @@ export function diagnostics(
     run.disabled = !session?.compute.available;
     csv.hidden = !check?.csv;
     const rows: Record<string, string> = {
-      Build: "M05 · " + import.meta.env.VITE_ASCEND_BUILD,
+      Build:
+        (document.getElementById("surfaceHint") ? "M06 · " : "M05 · ") +
+        import.meta.env.VITE_ASCEND_BUILD,
       Renderer: session?.backend ?? "Inactive",
       WebGPU: webGPU,
       "Last graphics interruption": interruption(),

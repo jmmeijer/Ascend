@@ -1,0 +1,45 @@
+<div id="stage">
+  <div id="planet"></div>
+  <div id="turns">
+    <button id="left" aria-label="Turn left">←</button>
+    <button id="right" aria-label="Turn right">→</button>
+  </div>
+  <div id="zoom">
+    <button id="plus" aria-label="Zoom in">+</button>
+    <button id="minus" aria-label="Zoom out">−</button>
+  </div>
+</div>
+<aside>
+  <small>PLANETARY SURFACE · M06</small>
+  <h2>Aethea</h2>
+  <div class="fields">
+    <label
+      >Detail<select id="detail">
+        <option value="32">Globe · 32²</option>
+        <option value="128" selected>Standard · 128²</option>
+        <option value="256">Fine · 256²</option>
+      </select></label
+    >
+    <label
+      >Sunlight<select id="sun">
+        <option>Day</option>
+        <option>Dawn</option>
+        <option>Dusk</option>
+      </select></label
+    >
+  </div>
+  <div class="switches">
+    <label><input id="raised" type="checkbox" checked /> Raised terrain</label>
+    <label><input id="wire" type="checkbox" /> Wireframe</label>
+  </div>
+  <div class="numbers">
+    <div>Vertices<b id="vertices"></b></div>
+    <div>Triangles<b id="triangles"></b></div>
+    <div>Build<b id="buildTime"></b></div>
+  </div>
+  <div class="switches">
+    <button id="edge">Edge</button><button id="corner">Corner</button
+    ><button id="reset">Reset view</button>
+  </div>
+  <small id="surfaceHint">Drag to turn · Pinch to zoom</small>
+</aside>

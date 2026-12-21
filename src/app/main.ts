@@ -6,14 +6,23 @@ import type { DropSnapshot } from "../physics/drop";
 import "./style.css";
 import "./geometry.css";
 import markup from "./geometry.html?raw";
+import surfaceMarkup from "./surface.html?raw";
 const params = new URL(location.href).searchParams;
-const geometry = params.get("lab") === "geometry";
+const surface = params.get("lab") === "surface";
+const geometry = surface || params.get("lab") === "geometry";
 const trial = params.get("trial");
-const mapTrial = trial === "cached" || trial === "direct";
+const mapTrial = !surface && (trial === "cached" || trial === "direct");
 if (geometry) {
   document.body.classList.add("geometry");
-  document.title = "Ascend · Geometry lab";
-  document.querySelector("section")!.innerHTML = markup;
+  document.title = surface ? "Ascend · Surface lab" : "Ascend · Geometry lab";
+  document.querySelector("section")!.innerHTML = surface
+    ? surfaceMarkup
+    : markup;
+  if (surface) {
+    const detail = params.get("detail");
+    if (detail && ["32", "128", "256"].includes(detail))
+      document.querySelector<HTMLSelectElement>("#detail")!.value = detail;
+  }
   if (mapTrial) {
     for (const id of ["resolution", "rate", "behaviour"]) {
       const select = document.querySelector<HTMLSelectElement>("#" + id)!;
@@ -138,7 +147,7 @@ async function start() {
         },
         physics ? show : undefined,
         checkpoint,
-        geometry,
+        surface ? "surface" : geometry,
         view,
       );
       if (id !== revision || interrupted) {
@@ -203,6 +212,17 @@ if (geometry) {
     (forceGL ? "?lab=geometry" : "?lab=geometry&backend=webgl2") +
     (mapTrial ? "&trial=" + trial : "");
   function syncPreset() {
+    if (surface) {
+      const url = new URL(location.href);
+      if (forceGL) url.searchParams.delete("backend");
+      else url.searchParams.set("backend", "webgl2");
+      url.searchParams.set(
+        "detail",
+        document.querySelector<HTMLSelectElement>("#detail")!.value,
+      );
+      mode.href = url.href;
+      return;
+    }
     if (!mapTrial) return;
     const url = new URL(mode.href);
     url.searchParams.set(
@@ -220,6 +240,9 @@ if (geometry) {
   }
   syncPreset();
   document.querySelector("section")!.addEventListener("change", syncPreset);
-} else if (forceGL)
+} else if (forceGL) {
+  document.querySelector<HTMLAnchorElement>("#surface")!.href =
+    "?lab=surface&backend=webgl2";
   document.querySelector<HTMLAnchorElement>("#geometry")!.href =
     "?lab=geometry&backend=webgl2";
+}
