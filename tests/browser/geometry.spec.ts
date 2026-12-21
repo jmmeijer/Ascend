@@ -191,6 +191,8 @@ test("rotation discards interruptions, restores the view and exports measured fr
   });
   await page.locator("#view").selectOption("Local");
   await page.locator("#sampler").selectOption("Cached");
+  await page.locator("#resolution").selectOption("128");
+  await page.locator("#rate").selectOption("10");
   const motion = page.locator("#motion"),
     note = page.locator("#benchText");
   await motion.click();
@@ -209,6 +211,14 @@ test("rotation discards interruptions, restores the view and exports measured fr
     await readFile(await (await pending).path(), "utf8"),
   );
   expect(result.kind).toBe("rotation");
+  expect(result.summary["Terrain width"]).toBe("128 px");
+  expect(result.summary["Refresh target"]).toBe("10 Hz");
+  expect(result.samplesMs["Motion map"]).toHaveLength(
+    result.samplesMs["Motion frame"].length,
+  );
+  expect(result.samplesMs["Raster updates"]).toHaveLength(
+    Number(result.summary["Raster count"]),
+  );
   expect(result.summary["Map terrain"]).toBe("Cached");
   expect(result.activeTriangles).toBe(6 * 128 * 128 * 2);
   await expect(page.locator("#wakeHint")).toBeHidden();
@@ -305,4 +315,66 @@ test("unavailable worker restores direct sampling and leaves tests usable", asyn
   await expect(page.locator("#sampler")).toHaveValue("Direct");
   await expect(page.locator("#measure")).toBeEnabled();
   await expect(page.locator("#motion")).toBeEnabled();
+});
+
+test("regional presets preserve sharp markers and pick the displayed terrain", async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  await page.setViewportSize({ width: 411, height: 781 });
+  await page.goto(
+    "./?lab=geometry&trial=cached&backend=webgl2&resolution=128&rate=15&behaviour=Window",
+  );
+  await expect(page.getByRole("status")).toHaveText("WebGL 2", {
+    timeout: 20000,
+  });
+  await expect(page.locator("#cacheNote")).toContainText("Ready", {
+    timeout: 15000,
+  });
+  await expect(page.locator("#rate")).toHaveValue("15");
+  await expect(page.locator("#behaviour")).toHaveValue("Window");
+  const map = page.locator("#map");
+  await expect(map).toHaveAttribute("width", "192");
+  await page.locator("#mapSize").click();
+  await expect(map).toHaveAttribute("width", "320");
+  const pin = async () => {
+    await page.locator("#inspect").click();
+    const read = (k: string) =>
+      page.locator('dt:text-is("' + k + '") + dd').innerText();
+    expect(await read("Terrain width")).toBe("128 px");
+    const result = (await read("Pin direction")).split(", ").map(Number);
+    await page.locator("#close").click();
+    return result;
+  };
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          setTimeout(
+            () =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => resolve()),
+              ),
+            140,
+          ),
+        ),
+    );
+  await page.locator("#right").click();
+  await settle();
+  await map.click();
+  const moved = await pin();
+  expect(Math.abs(moved[0]!)).toBeCloseTo(Math.sin(0.3), 1);
+  await page.locator("#behaviour").selectOption("Fixed");
+  await settle();
+  await page.locator("#right").click();
+  await settle();
+  await map.click();
+  const fixed = await pin();
+  expect(fixed[0]).toBeCloseTo(moved[0]!, 1);
+  await page.locator("#behaviour").selectOption("Centered");
+  await settle();
+  await map.click();
+  expect(Math.abs((await pin())[0]!)).toBeCloseTo(Math.sin(0.6), 1);
+  await page.locator("#view").selectOption("Off");
+  await expect(page.locator("#mapOptions")).toBeHidden();
 });

@@ -20,9 +20,11 @@ The public test build updates after successful main checks. Look for the rendere
 
 [Open Aethea](https://jmmeijer.github.io/Ascend/?lab=geometry) · [Force WebGL 2](https://jmmeijer.github.io/Ascend/?lab=geometry&backend=webgl2) · [Report a comparison](https://github.com/jmmeijer/Ascend/issues/18)
 
-Drag to turn, pinch or scroll to zoom, then tap the globe or the inset to mark a direction. **Focus pin** centres it. Try **Corner**, switch projections and toggle **Area error**. The grid traces every eighth cell boundary. Gold lines separate cube faces. The pale circle previews a spherical brush. The local map displays a 45° radius around the view centre. The globe inset can rotate independently.
+Drag to turn, pinch or scroll to zoom, then tap the globe or the inset to mark a direction. **Focus pin** centres it. Try **Corner**, switch projections and toggle **Area error**. The grid traces every eighth cell boundary. Gold lines separate cube faces. The pale circle previews a spherical brush. The default local map displays a 45° radius around the view centre. The globe inset can rotate independently.
 
 Compare the Local minimap with [Cached terrain](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached) and [Direct terrain](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=direct). Both links set QSC 256² and the same camera. Wait for **Ready** in Cached mode. Save each run before switching **Map terrain**. See the [comparison protocol](docs/development/milestones/M05-spherical-topology.md#direct-and-cached-terrain).
+
+Try a lower-resolution Local map at 128 px and 15 Hz. Choose [Camera-centered](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=15&behaviour=Centered), [Fixed regional](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=15&behaviour=Fixed) or [Moving window](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=15&behaviour=Window). The white cross tracks the camera. Terrain resolution leaves marker detail and the underlying world grid unchanged. See [regional tests and measurement guidance](docs/development/milestones/M05-spherical-topology.md#regional-map-trials).
 
 For sustained navigation, select **Test rotation · 60 s**. The lab requests a screen wake lock. If the screen dims, tap the planet or the hint. **Stop rotation** cancels the run. Save the JSON before switching settings. See [Galaxy S24 results and remaining checks](docs/development/m05-mobile-results.md).
 

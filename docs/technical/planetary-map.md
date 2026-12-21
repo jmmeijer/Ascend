@@ -45,7 +45,7 @@ The [M05 mobile comparison](../development/m05-mobile-results.md) identifies ter
 
 The numerical test compares 65,536 distributed directions and 18,504 seam samples with Direct. Interpolation remains approximate. The cache never determines wet cells, targeting, brush coverage or save data. Reuse it for different camera angles, map sizes and projection comparisons. Release it when switching to Direct or Off. Rebuild on renderer replacement. Mutable terrain will need revision checks and tile invalidation before this technique can be used there.
 
-See the [comparison presets](../development/milestones/M05-spherical-topology.md#direct-and-cached-terrain). GPU sampling and cadence changes remain separate follow-up experiments.
+See the [comparison presets](../development/milestones/M05-spherical-topology.md#direct-and-cached-terrain). GPU sampling remains a follow-up experiment. The [regional trials](../development/milestones/M05-spherical-topology.md#regional-map-trials) isolate terrain resolution, cadence and map movement.
 
 Trial the following changes independently. Keep the existing CPU implementation available for comparison and recovery.
 
@@ -58,6 +58,20 @@ Trial the following changes independently. Keep the existing CPU implementation 
 Compare identical sweeps with the inset off, visible at 192 px and expanded to 320 px on both devices. Separate static Globe reuse from Local rotation. Record median and p95 overlay CPU, p95 and p99 frame intervals, uploads, memory and pick error. Label unavailable counters. Compare the same unit directions at the centre, rim, seams and poles. Verify recovery after a graphics interruption.
 
 Promote a candidate only if repeated runs reduce overlay CPU time without worsening frame pacing, breaking picking or exposing concealed terrain. Retain the CPU fallback on either backend. Validate edit latency and dirty-tile updates once live terrain exists. This experiment changes presentation only. The authoritative grid, water volumes and save identity stay unchanged.
+
+## Regional map rendering
+
+Keep the spherical world and flatten only the inset. A separate terrain canvas lets the marker canvas retain its normal resolution. The map uses an azimuthal equidistant projection around an anchor, with one display radius equal to 45° at that anchor. Only the default view continuously centres the projection on the camera.
+
+| Local mode | Anchor and crop |
+| --- | --- |
+| Camera-centered | Rebuild at each due camera update. Hold the displayed basis until the next refresh. |
+| Fixed regional | Keep the image stationary. Recenter beyond 0.65 display radii (29.25°) from the anchor. |
+| Moving window | Render a disc 1.5 times the visible diameter and translate a full-size crop. Recenter beyond 0.45 radii (20.25°), leaving 0.05 radii for filtering. A 128 px crop uses a 192 px backing image. |
+
+Each visible frame projects the current camera and overlays into the displayed basis. Subtract the crop offset when projecting markers. For picking, reject taps outside the visible disc first, add the same offset, then invert through the anchor basis. The terrain source rectangle flips the vertical offset for canvas coordinates. Distances away from the anchor remain distorted. Recentering bounds that distortion and may change orientation visibly.
+
+The refresh clock skips missed ticks and schedules a final pending view after motion stops. Rebuild invalidated terrain immediately. Report the estimated RGBA surface separately from typed arrays and cache bytes. Timings cover CPU submission and exclude GPU completion. Recheck picking before adopting another projection or cadence.
 
 ## Knowledge and control
 

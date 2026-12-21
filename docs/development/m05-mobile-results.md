@@ -42,6 +42,17 @@ Follow the [rotation procedure](milestones/M05-spherical-topology.md#continuous-
 
 Keep the [earlier Globe trial](milestones/M05-spherical-topology.md#first-sustained-phone-run) separate. Its renderer build, camera and user interaction differed. The difference between those runs cannot measure the incremental cost of Local.
 
+## Direct and Cached on the same build
+
+On build `8f2d10c2daea`, the S24 ran one WebGPU sweep per mode with QSC 256², Local 192, identical orientation, pin and 375 px globe. The viewport was 411 × 781 for Direct and 411 × 852 for Cached. Treat this as a preliminary pair.
+
+| Mode | Mean FPS | Frame p95 / p99 | Raster median / p95 | Overlay median / p95 | Intervals over 20 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 60.1 | 18.6 / 21.8 ms | 7.2 / 8.7 ms | 9.5 / 11.3 ms | 90 of 3,604 |
+| Cached | 60.0 | 17.9 / 20.7 ms | 5.7 / 7.1 ms | 8.8 / 10.5 ms | 43 of 3,601 |
+
+Cached reduced median raster time by 1.5 ms (20.8%) in this pair. It took 211.6 ms to prepare and retained 1,585,176 additional bytes. The sample cannot establish a causal change in stalls. The [regional trials](milestones/M05-spherical-topology.md#regional-map-trials) test lower terrain resolution and reuse. Repeat the reference on the new build because the compositing path has changed.
+
 ## Remaining checks
 
 1. Repeat the matched configuration on a physical integrated-graphics laptop. Record the actual backend and any unavailable path. Complete the phone 128² WebGL 2 case and repeat both resolutions on each device.

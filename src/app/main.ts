@@ -15,6 +15,12 @@ if (geometry) {
   document.title = "Ascend · Geometry lab";
   document.querySelector("section")!.innerHTML = markup;
   if (mapTrial) {
+    for (const id of ["resolution", "rate", "behaviour"]) {
+      const select = document.querySelector<HTMLSelectElement>("#" + id)!;
+      const value = params.get(id);
+      if (value && Array.from(select.options).some((o) => o.value === value))
+        select.value = value;
+    }
     document.querySelector<HTMLSelectElement>("#size")!.value = "256";
     document.querySelector<HTMLSelectElement>("#view")!.value = "Local";
     document.querySelector<HTMLSelectElement>("#sampler")!.value =
@@ -196,6 +202,24 @@ if (geometry) {
   mode.href =
     (forceGL ? "?lab=geometry" : "?lab=geometry&backend=webgl2") +
     (mapTrial ? "&trial=" + trial : "");
+  function syncPreset() {
+    if (!mapTrial) return;
+    const url = new URL(mode.href);
+    url.searchParams.set(
+      "trial",
+      document
+        .querySelector<HTMLSelectElement>("#sampler")!
+        .value.toLowerCase(),
+    );
+    for (const id of ["resolution", "rate", "behaviour"])
+      url.searchParams.set(
+        id,
+        document.querySelector<HTMLSelectElement>("#" + id)!.value,
+      );
+    mode.href = url.href;
+  }
+  syncPreset();
+  document.querySelector("section")!.addEventListener("change", syncPreset);
 } else if (forceGL)
   document.querySelector<HTMLAnchorElement>("#geometry")!.href =
     "?lab=geometry&backend=webgl2";
