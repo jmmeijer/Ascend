@@ -8,11 +8,12 @@
 
 [Open the village](https://jmmeijer.github.io/Ascend/?lab=surface&view=village) or choose **Village** on the globe. This centres a static camp at 36× and clears wireframe. Use **Expand** for the whole viewport. Exit or press Escape to return to the panel.
 
-- Pinch, scroll or use + and − between 1× and 96×. The camera gradually tilts from overhead at 6× to 45° at 24×. Toggle **Tilt** to compare overhead at the same focus.
+- Pinch, scroll or use + and − between 1× and 96×. Tilt gradually increases from overhead at 6× to your chosen angle at 24×. The default is 62° from overhead. Move the slider to try 0–78° or [open a low view](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&tilt=74). The readout shows the applied angle. Toggle **Tilt** to switch between overhead and your last nonzero setting.
+- Twist two fingers to turn around the centre at any zoom. Combine a twist with a pinch. On desktop, right-drag or Shift-drag horizontally to orbit and vertically to set close-up tilt.
 - Drag to pan. At 8× and above the arrows turn around the focus. Below that they turn the globe. Use **Village** to find the camp again.
 - Compare how easily you can distinguish a villager from a doorway at 36× and 70×. Rotate around the fire and check whether roofs obscure the figures. Check portrait and landscape layouts.
 
-The camera remains orthographic. Its pivot and the camp use the active grid's triangle heights. The figures, huts and paths illustrate possible scale only. There are no orders, simulated inhabitants or construction yet. The terrain counts below exclude the camp mesh. Renderer diagnostics include it when drawn.
+The camera opens into perspective as you approach the ground. Orbit and the overhead toggle retain orthographic projection. Sky and distance haze follow the sunlight preset. Terrain samples along the sight line can reduce the effective angle over steep terrain. Buildings and trees can still block the view. Turn or raise the camera to see past them. Its pivot and the camp use the active grid's triangle heights. The figures, huts and paths illustrate possible scale only. There are no orders, simulated inhabitants or construction yet. The terrain counts below exclude the camp mesh. Renderer diagnostics include it when drawn.
 
 ## What to try
 
