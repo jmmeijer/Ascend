@@ -1,6 +1,6 @@
 # TD-01 · Engineering foundation
 
-[Technical design](world-model.md) · [Decision records](decisions.md) · [Roadmap](../roadmap.md) · v0.3 · Planned
+[Technical design](world-model.md) · [Decision records](decisions.md) · [Roadmap](../roadmap.md) · v0.4 · Implemented through M04
 
 **First demonstration.** Serve a production build under a repository subpath. Drop a sphere onto a static platform using Havok. Run it twice, once on WebGPU and once on forced WebGL 2. Show the actual renderer, physics steps and simulation time on screen. This exercises the real deployment path before planetary geometry complicates debugging.
 
@@ -42,6 +42,10 @@ Use an integer step index. Water tick = floor(step / 3). The initial profile acc
 ## Compute experiment
 
 On WebGPU with compute support, dispatch a small WGSL kernel over 257 pairs of bed and depth values. Calculate surface elevation, guard excess invocations and compare every result to a Float32 CPU reference using exactly representable inputs. Record setup, dispatch, readback and total elapsed time separately where available. Dispose buffers even on failure. Skip with a reason on WebGL 2. A failed probe must leave CPU water usable. Keep all probe output separate from the live world.
+
+### Measured scope
+
+The [M04 review](../development/foundation-review.md) covers a two-body fixture and one isolated compute check. Keep graphics selection separate from compute eligibility. Use CPU-owned gameplay state on both paths. Future GPU trials should compare a warmed CPU reference with equivalent GPU work at 1,024 to 1,048,576 cells in fourfold increments. Separate upload, dispatch, queue wait, readback and verification where measurable. Include a GPU-resident variant and measure frame impact. Avoid a blocking readback per frame. Reject stale asynchronous results after world replacement.
 
 ## Foundation checks
 

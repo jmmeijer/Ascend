@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Design overview](game-design-overview.md) · [World generation](world-generation.md) · [Terrain controls and checks](../functional/terrain-poc.md)
 
-**Version 0.1 · Design draft · 20 December 2026**
+**Version 0.2 · Design draft · 21 December 2026**
 
 **The navigation test.** Stand above Eldara’s creek. Pull back until the entire planet fits on screen. Spin to the far side, find the forked ridge again and descend to the original beach. Can you do it without losing your bearings, moving a villager or raising a mountain by accident?
 
@@ -54,6 +54,23 @@ The [functional design](../functional/terrain-poc.md#proposed-controls) owns the
 A second finger immediately hands the gesture to the camera. Two fingers can pinch, twist or slide vertically to tilt. Lifting one finger cannot restart a brush, move a character or select a target. Wait until both are lifted. On small screens, provide visible zoom, rotate and tilt controls for people who prefer one finger.
 
 When entering orbit, return to **Navigate**. Keep the last brush settings available, but require deliberate tool selection to resume sculpting. Keep camera gestures available over the world while a tool is selected. If the player drags beyond the planet’s rim, stop sampling at the edge and require a fresh stroke.
+
+## The adaptive minimap
+
+While raising a causeway near Eldara, the player should be able to check where the opposite shore lies, find the starting beach and return without touching the terrain. Use one map in the compass position. It can expand for inspection or collapse to the heading cue.
+
+| View | Map and purpose |
+| --- | --- |
+| Celestial or planetary | Hide the inset. The full globe already supports Overview, Return and destination selection. |
+| Regional | Show a rotatable miniature globe with the camera footprint, heading and known landmarks. A rim arrow turns the inset towards a tracked far-side target. |
+| Settlement distance | Show a circular local map centred on the camera focus. Preserve heading and selection across the transition. Show the shoreline, relief and pins in the playground. |
+| Possession, later | Centre a local heading cue on the host. Suppress strategic travel, remote commands and access to information outside the player's knowledge. |
+
+The playground uses camera distance to exercise both inset forms before settlements exist. Keep the player's collapse preference. Show the same selected point when changing scale, or a bearing when it leaves the inset. Keep north optional at the poles. Turning the inset alone leaves the main view and its saved Return point intact.
+
+Click or tap to mark, then choose **Focus** to travel. Drag the globe to inspect it. Wheel, pinch or labelled buttons change map scale. Hover or hold for a location readout. A hold never confirms travel. See [FD-02](../functional/navigation.md#minimap-input) for gesture ownership.
+
+**Later layers.** Let players filter known territories, settlements, resources, units, miracles and warnings. Cluster crowded markers and offer a labelled list. Provide a shaman shortcut using the same Focus rules. Follow [shared observation rules](game-design-overview.md#what-the-player-can-know) even when a marker is hidden behind the planet. Test a raid disappearing from view, a vision miracle ending and a possession handoff without revealing new information.
 
 ## Strategic navigation after the PoC
 

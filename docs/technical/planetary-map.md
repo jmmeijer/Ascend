@@ -1,0 +1,48 @@
+# TD-02 · Planetary geometry and minimap
+
+[World model](world-model.md) · [Player experience](../design/world-navigation.md#the-adaptive-minimap) · [M05](../development/milestones/M05-spherical-topology.md) · Proposed
+
+## One location across views
+
+A location consists of a world identity, a unit direction from its centre and, when needed, height above the reference sphere. Reconstruct surface positions using committed elevation and water. Keep entities and markers in world coordinates. A map pixel, face UV or screen position is derived and can change with the view.
+
+| Conversion | Contract |
+| --- | --- |
+| Face and coordinates → direction | Use one table of six oriented face bases. Share integer vertex IDs at boundaries before projection. |
+| Direction → face and coordinates | Choose the largest absolute component. Resolve exact ties by a fixed face order shared across renderers. Return local coordinates and clamp the positive boundary to the last valid cell for lookup. |
+| Direction → inset | Use the inset's own orthonormal basis. Return pixel and visibility separately. Clip before drawing or hit-testing. |
+| Inset → direction | Account for CSS size, render scale, map rotation and zoom. Reject locations outside the active disc. Resolve the world surface only after selecting the direction. |
+
+Precompute canonical directions, neighbour links, cell centres, solid angles and edge angles by projection revision and resolution. Derive gravity directions from radial positions. Scale lengths by radius and areas by radius squared. Keep mutable elevations, volumes, occupancy and visibility separate. Budget the cache in bytes, including temporary copies. Share immutable data only when its keys match. Never change projection to compensate for a slower device.
+
+## Map views
+
+**Regional globe.** Use a simplified orthographic globe. For unit direction d and basis right, up and facing, project by dot products with right and up. Reject a negative facing component. For normalised disc coordinates x and y, recover the visible depth as the positive square root of 1 − x² − y², clamping only round-off at the rim. A known far-side bearing is a separate control. Retain the last stable bearing for an antipodal target.
+
+**Local disc.** Trial an [azimuthal equidistant view](https://pro.arcgis.com/en/pro-app/3.6/help/mapping/properties/azimuthal-equidistant.htm) centred on camera focus. Use angular separation times planet radius as distance from the centre. Project the tangent direction onto the carried camera basis. Invert with the same bearing and angular distance. Handle zero distance explicitly. Limit the disc well short of the antipode. Distances between arbitrary off-centre markers can distort.
+
+Carry the tangent basis across poles. Hide undefined north. Use separate enter and exit distances to prevent repeated view swaps. Preserve the selected world direction and collapse preference. Sample the main camera's boundary rays against the visible surface, split segments at sky or visibility changes and clip the footprint to the disc. Recompute on camera or relevant surface changes. Inset inspection cannot mutate main camera state until Focus.
+
+## Incremental rendering
+
+Use a lightweight globe mesh or local disc with cached geography and separate overlays. Reuse the active renderer. Avoid a second full-detail scene. Both backends must support CPU tile generation. Optional compute may accelerate presentation after measurement. Never wait for a map texture to advance a physics step.
+
+| Layer | Refresh rule |
+| --- | --- |
+| Relief, palette and land | Populate at generation. Patch committed dirty chunks and seam neighbours. |
+| Shore and water | Coalesce changed visible tiles after a committed edit or water tick. Use the same wet threshold as the main view. |
+| Territory and observation | Later, invalidate on ownership and visibility changes. Apply concealment immediately. |
+| Units and events | Later, trial 5–10 Hz marker positions with interpolation. Update warnings on events. |
+| Camera and selection | Update on displayed frames when the view changes. Reproject cached directions. |
+
+Tag work with world and terrain revisions, relevant water tick, observation revision and tile identity. Track the latest requested state per tile so unrelated updates cannot starve it. Reject stale results, rebuild after graphics recovery and dispose resources on replacement. Keep the last committed map through failed edits. In collapsed mode retain dirty flags and update the compass only. While refreshing, suppress stale targeting on invalid tiles.
+
+## Knowledge and control
+
+Filter geography, marker positions, labels, counts, clusters, lists, tooltips and hit targets from the same observation snapshot before rendering. Exclude unknown events even from rim cues. Retain only permitted historical detail. Keep map selection separate from orders and miracle targeting.
+
+| Later trial | Pass condition |
+| --- | --- |
+| M17–M20 · Track the shaman among moving units | Filtering, clustering and zoom keep one identity per known object. Focus issues no unit order. |
+| M27 · Possess a carrier during an alert | Only the permitted local cue remains. No distant camera jump, additional sight, repeated action or changed cargo. |
+| M30 · Lose sight of a rival and end temporary vision | No live enemy, unseen shore change, list count, hit target or directional hint leaks through a cached layer. Re-observation refreshes the area. |

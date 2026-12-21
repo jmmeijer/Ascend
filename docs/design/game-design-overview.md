@@ -2,7 +2,7 @@
 
 [Home](../../README.md) · [Game concept](../concept/game-concept.md) · [Roadmap](../roadmap.md)
 
-**Version 0.7 · Design draft · 20 December 2026**
+**Version 0.8 · Design draft · 21 December 2026**
 
 Ascend is a single-player browser strategy game. You begin as a mortal shaman whose own devotion powers a gift from a patron deity. Your people can solve problems for themselves. You decide when to lead them, when to spend mana changing their world and when to let them live with the consequences.
 
@@ -146,6 +146,12 @@ Use shape and text alongside colour. At regional scale, show that a delivery has
 | Lose the host | Return to the last known position, clear targeting and apply the scenario’s normal loss or recovery rules. |
 
 Test the same rescue from both perspectives. Count one mana deduction and one conversion per successful rescue, even if the player leaves during the rain. Check that switching out halfway through a delivery preserves the parcel. [GDD-02](world-navigation.md#interaction-and-possession) proposes a limited trial. Campaign eligibility, costs and unlocks remain open. Neither the terrain PoC nor Level 1 requires possession.
+
+### What the player can know
+
+The [minimap](world-navigation.md#the-adaptive-minimap) and the main view share one knowledge state. In the terrain playground all geography is visible. In a campaign, unexplored ground hides settlements and resources. Previously visited land shows its last observed coastline, with a stale indication. A moving enemy disappears when observation ends. Only a deliberately tracked, still-known target can produce a directional cue.
+
+Temples, watchtowers or a temporary vision miracle could extend observation. These are progression options to test. Every player starts with orientation, navigation and a route back to their shaman. Expiring vision removes live detail from the map, marker lists and alerts together.
 
 ## Outcomes and recovery
 

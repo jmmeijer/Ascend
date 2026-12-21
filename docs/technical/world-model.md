@@ -1,12 +1,13 @@
 # World model and rendering
 
-[Home](../../README.md) · Technical design v0.3 · Proposed implementation
+[Home](../../README.md) · Technical design v0.4 · Proposed implementation
 
 Start with a working graphics and physics integration. Prove that a body can rest on moving terrain anywhere on a planet before building a settlement.
 
 | Design | Responsibility |
 | --- | --- |
 | [TD-01 · Engineering foundation](engineering-foundation.md) | Browser boot, WebGPU, WebGL 2, WASM, simulation clock, CI and compute probe |
+| [TD-02 · Planetary geometry and minimap](planetary-map.md) | Projection, coordinates, visibility and incremental rendering |
 | [TD-07 · Planetary physics](planetary-physics.md) | Havok Physics V2, radial forces, collision replacement and buoyancy |
 | [TD-06 · Hydrology](hydrology.md) | Finite water, displacement, flooding and conservation |
 | [Architecture decisions](decisions.md) | Trade-offs and evidence that would justify a change |
@@ -23,8 +24,8 @@ Keep the terrain model free of Babylon.js objects. A brush command includes a su
 
 Project six subdivided cube faces onto a sphere. Use 32 × 32 cells per chunk. At 256 × 256 cells per face this gives 384 chunks and 393,216 cells. Heights live at vertices. A chunk therefore samples 33 × 33 positions, including shared boundaries.
 
-1. Give each vertex a canonical key derived from its integer coordinates on the subdivided cube before normalisation. Adjacent faces must agree on axis orientation.
-2. Sample seeded 3D noise using the normalised direction. Store the resulting base elevation once per unique vertex. Render at direction multiplied by radius plus elevation, with the sum inside the multiplication.
+1. Give each vertex a canonical key derived from its integer coordinates on the subdivided cube before applying the chosen projection. Adjacent faces must agree on axis orientation.
+2. Sample seeded 3D noise using the projected unit direction. Store the resulting base elevation once per unique vertex. Render at direction multiplied by radius plus elevation, with the sum inside the multiplication.
 3. Pick the visible surface for navigation and the underlying near-side terrain for sculpting. Compute brush falloff by angular distance from its direction so a circle spans seams. Apply the strongest influence per vertex across the entire stroke using its starting elevations.
 4. Flatten towards the initial hit elevation. Smooth from a snapshot of neighbouring heights to avoid iteration-order bias.
 5. Refresh every chunk containing a changed vertex and the neighbour ring needed for normals. Combine normals across shared edges. Update bounds after edits.
@@ -34,7 +35,7 @@ Start with uniform resolution. Add horizon culling, chunk-level detail and veget
 
 ## Proposed world definition
 
-The following example defines input to generation. Values are provisional and the seed has yet to be playtested.
+The following example defines input to generation. The QSC entry illustrates the proposed fields while [M05](../development/milestones/M05-spherical-topology.md) compares alternatives. Values are provisional and the seed has yet to be playtested.
 
 ```json
 {
@@ -45,6 +46,8 @@ The following example defines input to generation. Values are provisional and th
     "profileId": "temperate-islands",
     "profileRevision": 1,
     "seed": 184729,
+    "projectionId": "qsc",
+    "projectionRevision": 1,
     "cellsPerFace": 256
   },
   "surface": {
@@ -80,7 +83,7 @@ Radius and elevation use world units. Initial sea level is an offset from the ba
 
 Keep biological capabilities separate from loyalties. A person can convert without changing faction, change faction without changing culture and move to another world without changing species. Treat animal and intelligent species as sharing biological properties where useful. Introduce a new environmental field alongside its first consumer and a default for older definitions.
 
-Store persistent terrain edits against a specific generator version and resolution. A migration must preserve the old generator or bake the old terrain before changing it. Never silently replay edits on a different base surface.
+Store persistent terrain edits against a specific generator version, projection ID, projection revision and resolution. Resolve earlier records only through a documented version mapping. Reject unknown combinations before replacing the scene. Bind numerical parameters and face orientation to the projection revision. Changing renderer or graphics quality cannot change this identity. A migration must preserve the old generator or bake the old terrain before changing it. Never silently replay edits on a different base surface.
 
 ## Performance and verification
 

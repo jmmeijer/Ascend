@@ -18,6 +18,8 @@ Make the first integrated build diagnosable and verify WebGPU compute separately
 
 F04 and AR-01. Attach all 257 comparisons from real compute-capable hardware, forced fallback logs, diagnostic captures and the integrated F01–F05 report. Record a review decision before Phase II.
 
+See the [integrated evidence and remaining device checks](../foundation-review.md#ar-01-evidence). A hardware compute pass alone does not close this review.
+
 ### Evidence for AR-01
 
 Use the [device procedure](../../../README.md#compute-check) on the same M04 build in both graphics modes. Record device, browser, experimental flags, diagnostics and the WebGPU CSV in #13. Check the last row, index 256, which occupies a fifth workgroup by itself. Retain mismatches for diagnosis.

@@ -1,6 +1,6 @@
 # ATP-01 · Terrain playground acceptance plan
 
-[FD-00](terrain-poc.md) · [Measurement protocol](non-functional.md#measurement-protocol) · v0.5
+[FD-00](terrain-poc.md) · [Measurement protocol](non-functional.md#measurement-protocol) · v0.6
 
 **Status — Not run.** Each row inherits the highest priority of its linked requirements. Run optional feature checks when implemented. Record any deferral separately.
 
@@ -102,6 +102,12 @@ Use [TD-06](../technical/hydrology.md#reference-solver) with the recorded parame
 | Y05 | Repeat basin across a face seam and isolate two cells touching only at a corner | Flow crosses shared edges without cracks or double transfers. No diagonal shortcut. | [FR-TER-011](terrain-tools.md) |
 | Y06 | Leave a level lake above uneven ground for 1,000 ticks | Surface changes by less than 0.001 units in initially wet cells. No spurious flooding. | [FR-TER-012](terrain-tools.md) |
 | Y07 | Lose graphics during flooding, restore and inject a stale update after replacement | Retained water and terrain match the paused tick. Old messages cannot change the new world. | [FR-TER-012](terrain-tools.md) |
+| MAP01 | At both resolutions, carry a marked coast through regional, local and orbital views. Cross all 12 edges, eight corners and both poles. | One pin stays at the same location. No jump in heading. The footprint follows the main camera, clips at the horizon and leaves no line across the hidden side. The inset hides in orbit. | [FR-MAP-001](navigation.md), [FR-UI-008](interface.md) |
+| MAP02 | Mark land and sea, turn the inset to a tracked opposite point, use Focus, interrupt, then test Overview and Return. | Marking leaves the main camera still. No click through the back or outside the disc. Focus resolves the displayed location. Return restores the saved local view with safe clearance. | [FR-MAP-001](navigation.md), [FR-MAP-002](navigation.md) |
+| MAP03 | Arm Raise. Tap, drag out, hold and pinch the inset. Mix inset and world touches in both orders. Cancel mid-stroke and release. | No unintended edit, travel or duplicated selection. Only completed samples remain. New edits require a fresh press. | [FR-MAP-002](navigation.md), [FR-CAM-006](navigation.md) |
+| MAP04 | Edit a seam, reject an edit, breach a dam, replace the world unsuccessfully then successfully and deliver a delayed old tile. | Both views agree with committed terrain and wet cells after refresh. Rejected changes never appear. Failure preserves the prior map. No old tiles or markers survive success. | [FR-MAP-003](navigation.md) |
+| MAP05 | At both minimum viewports and 200% text, expand, rotate, scale, select a pin and collapse with one pointer and then keyboard. | Controls remain reachable with 44 CSS pixel minimum targets, focus returns to the opener and the compass remains usable. | [FR-UI-008](interface.md), [NFR-004](non-functional.md), [NFR-008](non-functional.md) |
+| MAP06 | Repeat the [map trials](non-functional.md#minimap-measurement) on both graphics paths. | Report per-mode costs, latency and any missed targets. Identical destinations and world state on both renderers. No pending map work delays simulation ticks. | [NFR-008](non-functional.md), [NFR-005](non-functional.md) |
 
 ## Crossing exercise
 
@@ -114,14 +120,14 @@ Start each run from the reference globe. Follow [NFR-01](non-functional.md#measu
 | 30–50 s | Raise a dry crossing and lower a channel through it. |
 | 50–60 s | Return to orbit. |
 
-Separately, hide the pin, rotate away and find the starting beach visually. Repeat using Overview and Return. Record time to reacquire the beach, wrong destinations and unintended edits.
+Compare landmark recovery with the inset open and collapsed. Separately, collapse the inset, hide the pin, rotate away and find the starting beach visually. Repeat using Overview and Return. Record time to reacquire the beach, wrong destinations and unintended edits.
 
 Give a new player the goal of connecting the islands and reopening the channel without coaching or a time limit. Observe how they find the strait, choose tools and recognise a complete crossing. Afterwards ask what felt satisfying and what they would change. Record confusion, accidental edits and any assistance. Revise and retest if they cannot finish independently.
 
 ## Definition of done
 
 - [ ] Both reference resolutions and the corner fixture are published with reproducible inputs.
-- [ ] All Must checks pass, including Y01–Y07, four tools across seams, gesture interruption, fallback and recovery. No unintended edits remain in the acceptance runs.
+- [ ] All Must checks pass, including MAP01–MAP06, Y01–Y07, four tools across seams, gesture interruption, fallback and recovery. No unintended edits remain in the acceptance runs.
 - [ ] The uncoached crossing and orientation exercises are complete. Record and address usability blockers.
 - [ ] Laptop and phone evidence is attached. Identify missed targets or missing measurements and document a decision before settlement work. A proxy cannot verify visible latency.
 - [ ] Record Should deferrals, remaining limitations and the sign-off decision in the [roadmap](../roadmap.md).
