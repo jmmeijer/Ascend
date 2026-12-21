@@ -14,6 +14,10 @@ Start with a working graphics and physics integration. Prove that a body can res
 
 Module numbers are stable identifiers. Follow the [roadmap](../roadmap.md) for build order.
 
+## M05 working assumptions
+
+Use QSC for comparison runs under [ADR-007](decisions.md#projection-selection-remains-open). Keep 128² as the phone reference and 256² as the laptop reference. The [Galaxy S24 results](../development/m05-mobile-results.md) also cover 256² as a phone stress case. These sizes describe test fixtures. An existing world's resolution stays fixed when changing devices or renderers. Profile the [Local inset](planetary-map.md#local-minimap-experiment) separately from the world mesh.
+
 ## Smallest useful build
 
 Use TypeScript, Vite, Babylon.js and Havok Physics V2 from the first build. Attempt WebGPU initialisation over HTTPS or localhost, then try WebGL 2 if adapter or device creation fails. Keep a forced WebGL 2 option for tests. Use ordinary HTML controls over the canvas. Vue can come in when the interface grows. Build static assets with a configurable base path for repository hosting.

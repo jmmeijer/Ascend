@@ -38,6 +38,8 @@ Prove that a boulder can rest, fall and roll on editable ground anywhere on the 
 
 ### Phase II delivery sequence
 
+The [M05 phone comparison](development/m05-mobile-results.md) supports continued QSC trials. Repeat on an integrated-graphics laptop and record the mapping decision before M06. Use the [minimap experiment](technical/planetary-map.md#local-minimap-experiment) to compare cached geography with the CPU reference during M06.
+
 Start with the [M05 comparison](development/milestones/M05-spherical-topology.md). Use uniform or synthetic fixtures until M10. Defer campaign features and live water to later phases.
 
 - **M06** uses M01 and the selected M05 mapping. Build shared normals and bounds, patch cached geography and compare ground and inset renderings at both resolutions. Check seams and measure uploads separately from generation.

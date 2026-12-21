@@ -2,7 +2,9 @@
 
 [Roadmap](../../roadmap.md) · [TD-02](../../technical/planetary-map.md) · [Prior evidence](../foundation-review.md#projection-trial) · [Player checks](../../functional/acceptance-tests.md#checks)
 
-**Laboratory available · device trials and selection pending** · [#18](https://github.com/jmmeijer/Ascend/issues/18) · Large · Requires M00 and AR-01 Proceed. Use the existing M01–M04 browser harness for visual trials.
+**Phone comparison recorded · repeat trials, laptop and mapping selection pending** · [#18](https://github.com/jmmeijer/Ascend/issues/18) · Large · Requires M00 and AR-01 Proceed. Use the existing M01–M04 browser harness for visual trials.
+
+[Galaxy S24 results](../m05-mobile-results.md) · [Local minimap experiment](../../technical/planetary-map.md#local-minimap-experiment)
 
 ## Demonstration
 
@@ -40,6 +42,10 @@ The lab requests a screen wake lock for the rotation test and releases it on com
 1. Reload for the default camera. Start with QSC at 256, default zoom, 15° brush, Grid and Faces on, heat off, Local at 192. Keep the viewport fixed. Stop or switch away to discard a run.
 2. Save each JSON before changing anything. Repeat with Globe and Off, then change just the projection or resolution. Repeat the same sequence on forced WebGL 2 and a laptop. Use one warm-up run followed by three recorded runs for final comparisons. Record device and power conditions alongside the files.
 3. Compare median and p95 frame intervals, p99, median instantaneous FPS, mean throughput and the fraction over 20 ms. Inspect individual stalls. Frame samples span successive scene callbacks and include scheduling delays. Overlay CPU includes raster work. Avoid adding those durations. Only Local records a per-frame rotation raster series. A rotation run isolates navigation and excludes the short benchmark's artificial query load. It cannot certify terrain editing or gameplay.
+
+### Matched Local runs
+
+On build `331c869afc38`, QSC 256² with Local averaged 60.0 FPS on both phone renderers. The Local terrain raster accounted for 76.2% of overlay CPU time on WebGPU and 73.5% on WebGL 2. See the [run tables and outstanding checks](../m05-mobile-results.md). Preserve this CPU path as the comparison baseline. Use the same build and camera for future Off, Globe and Local comparisons.
 
 ### First sustained phone run
 
