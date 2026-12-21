@@ -165,3 +165,46 @@ test("geometry waits for foreground after context loss and keeps the selected lo
     ),
   ).toBe(2);
 });
+
+test("rotation discards interruptions, restores the view and exports measured frames", async ({
+  page,
+}) => {
+  test.setTimeout(130000);
+  await page.setViewportSize({ width: 411, height: 781 });
+  await page.goto("./?lab=geometry&backend=webgl2");
+  await expect(page.getByRole("status")).toHaveText("WebGL 2", {
+    timeout: 20000,
+  });
+  await page.locator("#view").selectOption("Local");
+  const motion = page.locator("#motion"),
+    note = page.locator("#benchText");
+  await motion.click();
+  await expect(note).toContainText(/Warming|Rotating/);
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await expect(note).toContainText("interrupted");
+  await expect(page.locator("#saveTrial")).toBeHidden();
+  await motion.click();
+  await expect(page.locator("#measure")).toBeDisabled();
+  await expect(note).toContainText("Done", { timeout: 95000 });
+  const pending = page.waitForEvent("download");
+  await page.locator("#saveTrial").click();
+  const result = JSON.parse(
+    await readFile(await (await pending).path(), "utf8"),
+  );
+  expect(result.kind).toBe("rotation");
+  expect(parseFloat(result.summary["Motion duration"])).toBeGreaterThanOrEqual(
+    60,
+  );
+  const frames = result.samplesMs["Motion frame"];
+  expect(frames.length).toBeGreaterThan(0);
+  expect(result.samplesMs["Motion overlay"]).toHaveLength(frames.length);
+  expect(result.samplesMs["Motion raster"]).toHaveLength(frames.length);
+  expect(result.samplesMs["Motion raster"].some((t: number) => t > 0)).toBe(
+    true,
+  );
+  await expect(page.locator("#measure")).toBeEnabled();
+  await page.locator("#plus").click();
+  await expect(page.locator("#saveTrial")).toBeHidden();
+});

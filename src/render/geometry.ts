@@ -1,3 +1,4 @@
+import { MotionTrial } from "../world/motion";
 import { trial, percentile } from "../world/trial";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
 import { Scene } from "@babylonjs/core/scene";
@@ -121,6 +122,7 @@ export function geometryScene(
     dirty = true;
   }
   function rebuild() {
+    paths = undefined;
     grid = geometry(
       input("projection").value as Mapping,
       Number(input("size").value),
@@ -134,7 +136,7 @@ export function geometryScene(
     select();
   }
   function update(mapChanged = true) {
-    resetResults();
+    if (!motion) resetResults();
     forward = rotation(view);
     back = rotation(view.conjugate());
     target.rotationQuaternion = view;
@@ -199,17 +201,36 @@ export function geometryScene(
     c.strokeStyle = "#122133";
     c.stroke();
   }
+  // Only map orientation changes while panning. Keep one screen-space ray
+  // table and one reusable image, bounded by the current inset dimensions.
+  let rays: Float64Array | undefined;
+  let image: ImageData | undefined;
+  let rayLocal = false;
   function raster(tile = false) {
     const t = performance.now(),
       w = map.width;
-    const image = tile && base ? base : mini.createImageData(w, w);
+    const isLocal = local();
+    if (!rays || image?.width !== w || rayLocal !== isLocal) {
+      image = mini.createImageData(w, w);
+      rays = new Float64Array(w * w * 3);
+      rayLocal = isLocal;
+      for (let j = 0; j < w; j++)
+        for (let i = 0; i < w; i++) {
+          const point = disc((2 * i + 1) / w - 1, 1 - (2 * j + 1) / w, isLocal);
+          if (point) rays.set(point, 3 * (j * w + i));
+        }
+    }
+    const p: Point = [0, 0, 0];
     const begin = tile ? w / 2 - 16 : 0,
       end = tile ? begin + 32 : w;
-    const isLocal = local();
     for (let j = begin; j < end; j++)
       for (let i = begin; i < end; i++) {
-        const p = disc((2 * i + 1) / w - 1, 1 - (2 * j + 1) / w, isLocal);
-        if (!p) continue;
+        const offset = 3 * (j * w + i);
+        // Pixel centres on both supported even grids are strictly inside or outside.
+        if (!rays[offset + 2]) continue;
+        p[0] = rays[offset]!;
+        p[1] = rays[offset + 1]!;
+        p[2] = rays[offset + 2]!;
         const rgb = land(mapBack(p)),
           k = 4 * (j * w + i);
         image.data[k] = rgb >> 16;
@@ -220,6 +241,46 @@ export function geometryScene(
     if (!tile) refreshMs = performance.now() - t;
     return image;
   }
+  // Preserve separate strokes at crossings. Project from the mesh buffer
+  // without allocating point arrays for each row and column.
+  function projectGrid(lines: boolean, edges: boolean) {
+    const { n, positions } = grid,
+      side = n + 1;
+    const matrix = Matrix.Identity();
+    view.toRotationMatrix(matrix);
+    const m = matrix.m;
+    const strokes: { edge: boolean; path: Path2D }[] = [];
+    function trace(start: number, stride: number, edge: boolean) {
+      const path = new Path2D();
+      let move = true;
+      for (let j = 0; j <= n; j += 2) {
+        const k = 3 * (start + j * stride);
+        const x = positions[k]!,
+          y = positions[k + 1]!,
+          z = positions[k + 2]!;
+        if (x * m[2]! + y * m[6]! + z * m[10]! > 0) {
+          move = true;
+          continue;
+        }
+        const u = x * m[0]! + y * m[4]! + z * m[8]!,
+          v = x * m[1]! + y * m[5]! + z * m[9]!;
+        if (move) path.moveTo(u, v);
+        else path.lineTo(u, v);
+        move = false;
+      }
+      strokes.push({ edge, path });
+    }
+    for (let f = 0; f < 6; f++)
+      for (let i = 0; i <= n; i += 8) {
+        const edge = i === 0 || i === n;
+        if (edge ? !edges : !lines) continue;
+        const start = f * side * side;
+        trace(start + i, side, edge);
+        trace(start + i * side, 1, edge);
+      }
+    return { grid, view, lines, edges, strokes };
+  }
+  let paths: ReturnType<typeof projectGrid> | undefined;
   function draw() {
     const t = performance.now();
     const w = ink.clientWidth;
@@ -234,23 +295,22 @@ export function geometryScene(
     }
     const r = ink.width * 0.45 * zoom;
     ctx.setTransform(r, 0, 0, -r, ink.width / 2, ink.height / 2);
-    const n = grid.n;
-    if (input("grid").checked || input("edges").checked) {
-      for (let f = 0; f < 6; f++)
-        for (let i = 0; i <= n; i += 8) {
-          const edge = i === 0 || i === n;
-          if (!input(edge ? "edges" : "grid").checked) continue;
-          ctx.strokeStyle = edge ? "#ffd692cc" : "#caf6ef50";
-          ctx.lineWidth = ((edge ? 1.25 : 0.7) * scale) / r;
-          const a: Point[] = [],
-            b: Point[] = [];
-          for (let j = 0; j <= n; j += 2) {
-            a.push(grid.at(f, i, j));
-            b.push(grid.at(f, j, i));
-          }
-          path(ctx, a, forward);
-          path(ctx, b, forward);
-        }
+    const lines = input("grid").checked,
+      edges = input("edges").checked;
+    if (lines || edges) {
+      if (
+        !paths ||
+        paths.grid !== grid ||
+        paths.view !== view ||
+        paths.lines !== lines ||
+        paths.edges !== edges
+      )
+        paths = projectGrid(lines, edges);
+      for (const { edge, path } of paths.strokes) {
+        ctx.strokeStyle = edge ? "#ffd692cc" : "#caf6ef50";
+        ctx.lineWidth = ((edge ? 1.25 : 0.7) * scale) / r;
+        ctx.stroke(path);
+      }
     }
     mark(ctx, forward, r / scale);
     if (mapEnabled()) {
@@ -439,7 +499,8 @@ export function geometryScene(
   });
   observer.observe(canvas);
   scene.onBeforeRenderObservable.add(() => {
-    if (dirty) draw();
+    if (motion) advanceMotion();
+    else if (dirty) draw();
   });
   let saved = "";
   const measure = el("measure") as HTMLButtonElement;
@@ -475,6 +536,120 @@ export function geometryScene(
       inset.toString(),
       pin.join(),
     ].join("/");
+  function save(
+    kind: string,
+    start: string,
+    series: Record<string, number[]>,
+    checksum?: number,
+  ) {
+    for (const [name, values] of Object.entries(series)) {
+      if (values.length)
+        timings[name] = [0.5, 0.95]
+          .map((f) => percentile(values, f).toFixed(2))
+          .join(" / ");
+    }
+    saved = JSON.stringify(
+      {
+        build: import.meta.env.VITE_ASCEND_BUILD,
+        backend: engine.isWebGPU ? "WebGPU" : "WebGL 2",
+        settings: start,
+        viewport: [innerWidth, innerHeight],
+        activeTriangles: scene.getActiveIndices() / 3,
+        summary: report(),
+        samplesMs: series,
+        kind,
+        checksum,
+      },
+      null,
+      2,
+    );
+
+    el("saveTrial").classList.add("ready");
+  }
+  const motionButton = el("motion") as HTMLButtonElement;
+  let motion:
+    | {
+        trial: MotionTrial;
+        original: Quaternion;
+        start: string;
+        width: number;
+        progress: string;
+      }
+    | undefined;
+  function endMotion(message: string) {
+    if (!motion) return;
+    view = motion.original;
+    update(false);
+    motion = undefined;
+    measure.disabled = false;
+    motionButton.textContent = "Test rotation · 60 s";
+    el("benchText").textContent = message;
+  }
+  function advanceMotion() {
+    if (!motion) return;
+    const { trial, original, start, width } = motion;
+    if (width !== ink.clientWidth) {
+      endMotion("View resized. Please retry.");
+      return;
+    }
+    const step = trial.step(performance.now());
+    if (step.done) {
+      endMotion("Done");
+      timings = {
+        Benchmark: "Rotation · median / p95 in ms",
+        ...trial.summary(),
+      };
+      save("rotation", start, {
+        "Motion frame": trial.frames,
+        "Motion overlay": trial.overlays,
+        "Motion raster": trial.rasters,
+      });
+      el("benchText").textContent =
+        "Done · " +
+        timings["Motion FPS"] +
+        " FPS · " +
+        percentile(trial.frames, 0.95).toFixed(1) +
+        " ms p95";
+      return;
+    }
+    const progress = step.sampling
+      ? "Rotating · " + step.remaining + " s left"
+      : "Warming up…";
+    if (progress !== motion.progress)
+      el("benchText").textContent = motion.progress = progress;
+    view = turn(step.yaw, 0).multiply(original).normalize();
+    update(false);
+    draw();
+    if (step.sampling) {
+      trial.overlays.push(overlayMs);
+      if (local()) trial.rasters.push(refreshMs);
+    }
+  }
+  on(motionButton, "click", () => {
+    if (motion) {
+      endMotion("Rotation cancelled.");
+      return;
+    }
+    resetResults();
+    measure.disabled = true;
+    motionButton.textContent = "Stop rotation";
+    motion = {
+      trial: new MotionTrial(),
+      original: view,
+      start: settings(),
+      width: ink.clientWidth,
+      progress: "",
+    };
+  });
+  // Restore before the input handler applies a new view or selection.
+  for (const name of ["pointerdown", "wheel", "change", "click"])
+    document.querySelector("section")!.addEventListener(
+      name,
+      (e) => {
+        if (e.target !== motionButton) endMotion("Rotation cancelled.");
+      },
+      { capture: true, signal: ctrl.signal },
+    );
   function invalidate() {
     base = undefined;
     dirty = true;
@@ -485,6 +660,7 @@ export function geometryScene(
   document.addEventListener(
     "visibilitychange",
     () => {
+      endMotion("Trial interrupted. Please retry.");
       generation++;
       if (!document.hidden) invalidate();
     },
@@ -492,6 +668,7 @@ export function geometryScene(
   );
   on(measure, "click", async () => {
     resetResults();
+    motionButton.disabled = true;
     measure.disabled = true;
     const start = settings(),
       epoch = generation;
@@ -556,36 +733,18 @@ export function geometryScene(
         "Disc error":
           ((data.discError * map.width) / 2).toExponential(2) + " px",
       };
-      for (const [name, values] of Object.entries(series)) {
-        if (values.length)
-          timings[name] = [0.5, 0.95]
-            .map((f) => percentile(values, f).toFixed(2))
-            .join(" / ");
-      }
-      saved = JSON.stringify(
-        {
-          build: import.meta.env.VITE_ASCEND_BUILD,
-          backend: engine.isWebGPU ? "WebGPU" : "WebGL 2",
-          settings: start,
-          viewport: [innerWidth, innerHeight],
-          activeTriangles: scene.getActiveIndices() / 3,
-          summary: report(),
-          samplesMs: series,
-          checksum: data.checksum,
-        },
-        null,
-        2,
-      );
+      save("short", start, series, data.checksum);
       el("benchText").textContent =
         "Done · 4,096 scattered lookups in " +
         percentile(data.samples.Scattered!, 0.5).toFixed(2) +
         " ms median. Details in Diagnostics.";
-      el("saveTrial").classList.add("ready");
     } finally {
-      if (!ctrl.signal.aborted) measure.disabled = false;
+      if (!ctrl.signal.aborted)
+        motionButton.disabled = measure.disabled = false;
     }
   });
-  measure.disabled = false;
+  motionButton.disabled = measure.disabled = false;
+  motionButton.textContent = "Test rotation · 60 s";
   el("inset").hidden = !mapEnabled();
   rebuild();
   update();
@@ -595,6 +754,8 @@ export function geometryScene(
       Projection: grid.m,
       "Cells per face": grid.n + "²",
       "Grid build": grid.build.toFixed(2) + " ms",
+      "Inset buffers":
+        (rays?.byteLength ?? 0) + (image?.data.byteLength ?? 0) + " bytes",
       "CPU arrays": grid.bytes + " bytes",
       "Area range / mean": [s.min / s.mean, s.max / s.mean]
         .map((x) => x.toFixed(5))
@@ -622,7 +783,7 @@ export function geometryScene(
     lab: undefined,
     atlas: {
       report,
-      snapshot: () => ({ pin, zoom, view, inset }),
+      snapshot: () => ({ pin, zoom, view: motion?.original ?? view, inset }),
       dispose() {
         ctrl.abort();
         observer.disconnect();

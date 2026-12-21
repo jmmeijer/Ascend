@@ -29,7 +29,27 @@ Open [the geometry lab](https://jmmeijer.github.io/Ascend/?lab=geometry) in auto
 - CPU build includes geometry, triangle metrics, cell centres, palette and indices. It excludes GPU upload, first draw and the final colour fill. CPU array bytes cover the lab's retained numeric arrays only. The earlier Node comparison isolated projection arithmetic. Never compare the two as the same workload.
 - Save the JSON for each measured view before switching. Each trial warms the overlay for three frames, measures 15 cached redraws and then 15 loaded redraws. Loaded work includes 4,096 queries per category, marker transforms and, when enabled, a full synthetic inset raster plus a 32 × 32 CPU patch. The footprint sample includes canvas path submission. Frame intervals are browser wall time. These short batches screen for problems and supplement the longer device protocol. A zero duration can indicate timer resolution. Repeat in identical conditions. Diagnostics also show live FPS and draw calls.
 - Fixtures test unit and seam agreement within 1e-10, area within 5e-10 steradians of 4π, four off-grid PROJ 9.8.1 samples within 1e-12 radians, and centre-sampled 15° cap error below 2.5% at both resolutions. Run `npm test` and `npm run build && npm run test:browser`. Browser tests exercise selection, map modes, projection changes and export.
-- Physical phone and laptop traces, sustained motion trials, production terrain picking and final mapping approval remain outstanding. This inset uses synthetic geography and a reference sphere. M06–M07 cover production surfaces, detailed interaction and accessibility. M09–M13 verify live updates.
+- Further physical phone and laptop traces, sustained motion trials, production terrain picking and final mapping approval remain outstanding. This inset uses synthetic geography and a reference sphere. M06–M07 cover production surfaces, detailed interaction and accessibility. M09–M13 verify live updates.
+
+### Continuous rotation
+
+Use **Test rotation · 60 s** for a reproducible camera sweep. The first two seconds warm up the view. The camera then turns at 12° per second for 60 measured seconds and returns to the original orientation. Local follows the camera and recomputes the terrain raster each frame. Globe keeps its own orientation and reuses the terrain while updating the footprint. Off isolates the main viewport. The map reuses one pixel-direction table and image for its active size (28 bytes per pixel, about 1 MiB at 192 and 2.73 MiB at 320). Projected grid paths are reused for a fixed view. Inset buffers are reported separately from grid arrays. Browser-managed path, surface and GPU allocations are outside these counters.
+
+1. Reload for the default camera. Start with QSC at 256, default zoom, 15° brush, Grid and Faces on, heat off, Local at 192. Keep the viewport fixed. Stop or switch away to discard a run.
+2. Save each JSON before changing anything. Repeat with Globe and Off, then change just the projection or resolution. Repeat the same sequence on forced WebGL 2 and a laptop. Use one warm-up run followed by three recorded runs for final comparisons. Record device and power conditions alongside the files.
+3. Compare median and p95 frame intervals, p99, median instantaneous FPS, mean throughput and the fraction over 20 ms. Inspect individual stalls. Frame samples span successive scene callbacks and include scheduling delays. Overlay CPU includes raster work. Avoid adding those durations. Only Local records a per-frame rotation raster series. A rotation run isolates navigation and excludes the short benchmark's artificial query load. It cannot certify terrain editing or gameplay.
+
+### Preliminary device evidence
+
+Galaxy S24, Chrome, opt-in WebGPU, build `803f0671718f`. Six distinct short trials after removing a duplicate. At 256 cells per side with the 192 Globe, Grid and Faces visible, the five applicable runs gave these ranges of run medians in milliseconds. Camera poses varied. The sixth trial used QSC with the inset off.
+
+| Mapping | Runs | RMS area error | Max skew | 4,096 scattered lookups | Cached overlay | Full redraw | Loaded frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| QSC | 3 | 0.041% | 39.885° | 0.50 | 6.40–6.70 | 8.30–8.70 | 16.60–16.70 |
+| Sigmoid | 1 | 4.409% | 30° | 0.30 | 7.60 | 8.90 | 16.70 |
+| Equiangular | 1 | 8.960% | 30° | 0.40 | 6.50 | 8.90 | 16.70 |
+
+The QSC Off trial still spent 7.00 ms on the median cached overlay. This motivated caching grid paths as well as inset rays. Grid build time varied from 201.8 to 1,517.5 ms across QSC runs. Cold and warm conditions were uncontrolled. Each loaded frame series has only 14 samples, so nearest-rank p95 is its maximum. Keep QSC as the working default for uniform area. Its greater worst-case skew matters for flow across cells. Keep Sigmoid and Equiangular available for matched motion and flux comparisons. Normalised remains a distortion baseline. No physical Normalised result is inferred.
 
 ### Reference brush samples
 
