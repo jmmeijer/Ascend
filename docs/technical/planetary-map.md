@@ -37,6 +37,22 @@ Use a lightweight globe mesh or local disc with cached geography and separate ov
 
 Tag work with world and terrain revisions, relevant water tick, observation revision and tile identity. Track the latest requested state per tile so unrelated updates cannot starve it. Reject stale results, rebuild after graphics recovery and dispose resources on replacement. Keep the last committed map through failed edits. In collapsed mode retain dirty flags and update the compass only. While refreshing, suppress stale targeting on invalid tiles.
 
+## Local minimap experiment
+
+The [M05 mobile comparison](../development/m05-mobile-results.md) identifies terrain rasterisation as the largest measured part of the Local overlay. The lab currently evaluates synthetic relief on the CPU for every visible inset pixel each time the Local camera moves. Pixel directions are cached. Their world-space samples change as the camera turns.
+
+Trial the following changes independently. Keep the existing CPU implementation available for comparison and recovery.
+
+| Trial | Implementation | What to check |
+| --- | --- | --- |
+| Cached geography | Build a low-resolution texture keyed by world direction. Reuse it across camera movement. Invalidate affected tiles and seam neighbours on committed changes. | Compare build cost, retained bytes, seam continuity and shoreline accuracy against direct sampling. |
+| GPU sampling | Reproject cached geography in a fragment shader on the active WebGPU or WebGL 2 renderer. Keep direction picking on the CPU. | Measure texture uploads, draw calls, CPU submission, frame tails and recovery. Avoid per-frame GPU readback. |
+| Refresh cadence | Trial a lower geography refresh rate with current camera reprojection. Update the pin, brush and footprint every displayed frame. | Check marker drift, stale shores and targeting during fast movement. Reject stale or hidden targets immediately. |
+
+Compare identical sweeps with the inset off, visible at 192 px and expanded to 320 px on both devices. Separate static Globe reuse from Local rotation. Record median and p95 overlay CPU, p95 and p99 frame intervals, uploads, memory and pick error. Label unavailable counters. Compare the same unit directions at the centre, rim, seams and poles. Verify recovery after a graphics interruption.
+
+Promote a candidate only if repeated runs reduce overlay CPU time without worsening frame pacing, breaking picking or exposing concealed terrain. Retain the CPU fallback on either backend. Validate edit latency and dirty-tile updates once live terrain exists. This experiment changes presentation only. The authoritative grid, water volumes and save identity stay unchanged.
+
 ## Knowledge and control
 
 Filter geography, marker positions, labels, counts, clusters, lists, tooltips and hit targets from the same observation snapshot before rendering. Exclude unknown events even from rim cues. Retain only permitted historical detail. Keep map selection separate from orders and miracle targeting.

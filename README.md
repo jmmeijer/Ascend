@@ -22,6 +22,8 @@ The public test build updates after successful main checks. Look for the rendere
 
 Drag to turn, pinch or scroll to zoom, then tap the globe or the inset to mark a direction. **Focus pin** centres it. Try **Corner**, switch projections and toggle **Area error**. The grid traces every eighth cell boundary. Gold lines separate cube faces. The pale circle previews a spherical brush. The local map displays a 45° radius around the view centre. The globe inset can rotate independently.
 
+For sustained navigation, select **Test rotation · 60 s**. The lab requests a screen wake lock. If the screen dims, tap the planet or the hint. **Stop rotation** cancels the run. Save the JSON before switching settings. See [Galaxy S24 results and remaining checks](docs/development/m05-mobile-results.md).
+
 Use **Benchmark** and keep the view unchanged until it finishes. **Save benchmark JSON** exports the current trial. Save before changing settings. Compare QSC and Sigmoid at the same resolution and zoom, then repeat with the inset off. Include the device, browser, renderer and any experimental flags with the report. See the [test protocol](docs/development/milestones/M05-spherical-topology.md#browser-trial).
 
 ## Physics lab
