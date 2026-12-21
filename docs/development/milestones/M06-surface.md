@@ -27,7 +27,7 @@ Open [Village with Painterly grass](https://jmmeijer.github.io/Ascend/?lab=surfa
 - `current` keeps the original vertex colours and is the default.
 - `natural` blends in [Meshy Spring Grass](https://www.meshy.ai/nl/textures/grass/spring-grass) (CC0, base colour only, resized to 512 × 512 WebP as `public/grass/spring.webp`).
 - `stylised` reuses Spring Grass, samples a softer mip level and maps its brightness into bands tinted by the terrain palette.
-- `painterly` uses an original AI-generated meadow with clover and broad brushstrokes (`public/grass/painted.webp`, 512 × 512 WebP, mirrored repeat).
+- `painterly` uses an original AI-generated meadow with clover and broad brushstrokes (`public/grass/painted.webp`, 512 × 512 WebP, mirrored repeat). At full coverage the painted texture contributes 56% and the terrain palette contributes 44%. A gentle distortion in planet coordinates breaks up the mirrored pattern as you pan.
 
 The trial samples three projections in planet coordinates and blends them by radial direction. Green vertex colours control coverage. This approximation can miss dry grass and colour other green surfaces. Detail fades in from 6× to 23×. At or below 6× and in wireframe the original material is active. Textures load on demand. The trial changes shading only, leaving terrain heights and collision unchanged.
 

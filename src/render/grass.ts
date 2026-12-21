@@ -11,6 +11,7 @@ class GrassLayer extends MaterialPluginBase {
   image?: Texture;
   amount = 0;
   stylise = 0;
+  warp = 0;
   constructor(material: StandardMaterial) {
     super(material, "Meadow", 210, {}, true, true);
   }
@@ -24,7 +25,13 @@ class GrassLayer extends MaterialPluginBase {
     return { ubo: [{ name: "meadowParams", size: 4, type: "vec4" }] };
   }
   bindForSubMesh(buffer: UniformBuffer) {
-    buffer.updateFloat4("meadowParams", this.amount, this.stylise, 38, 0);
+    buffer.updateFloat4(
+      "meadowParams",
+      this.amount,
+      this.stylise,
+      38,
+      this.warp,
+    );
     if (this.image) buffer.setTexture("meadowMap", this.image);
   }
   getCustomCode(
@@ -58,9 +65,11 @@ class GrassLayer extends MaterialPluginBase {
           : "uniform sampler2D meadowMap;"),
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `
         ${gpu ? "let" : "vec4"} meadowSettings = ${gpu ? "uniforms." : ""}meadowParams;
-        ${declare} meadowP = normalize(${gpu ? "fragmentInputs." : ""}vMeadow) * meadowSettings.z;
-        ${declare} meadowA = pow(abs(normalize(meadowP)),${vec}(6.0));
+        ${declare} meadowPoint = normalize(${gpu ? "fragmentInputs." : ""}vMeadow) * meadowSettings.z;
+        ${declare} meadowA = pow(abs(normalize(meadowPoint)),${vec}(6.0));
         ${declare} meadowW = meadowA / (meadowA.x + meadowA.y + meadowA.z);
+        // Bend the painted repeat in planet space, keeping projection weights radial.
+        ${declare} meadowP = meadowPoint + meadowSettings.w * sin(meadowPoint.yzx * 2.3 + meadowPoint.zxy * 1.7);
         ${scalar} meadowBias = 1.15 * meadowSettings.y;
         ${declare} meadowSample = meadowW.x * ${tex("zy")} + meadowW.y * ${tex("xz")} + meadowW.z * ${tex("xy")};
         ${scalar} meadowMask = smoothstep(0.035,0.16,baseColor.g-max(baseColor.r,baseColor.b));
@@ -143,7 +152,11 @@ export function grassTrial(
     }
     layer!.image = texture;
     layer!.stylise = mode === "stylised" ? 1 : 0;
-    layer!.amount = 0.84 * Math.min(1, (zoom - 6) / 17);
+    // Keep roughly two thirds of the original brush contrast. The remaining
+    // colour comes from the same terrain palette used by Stylised.
+    const painted = mode === "painterly";
+    layer!.warp = painted ? 0.055 : 0;
+    layer!.amount = (painted ? 0.56 : 0.84) * Math.min(1, (zoom - 6) / 17);
     if (note.textContent) note.textContent = "";
     if (mesh.material !== coated) mesh.material = coated;
   }
