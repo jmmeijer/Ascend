@@ -148,7 +148,9 @@ test("replaces an interrupted WebGPU session", async ({ page }) => {
     const adapter = Reflect.get(window, "GPUAdapter");
     if (!adapter) return;
     const request = adapter.prototype.requestDevice;
-    adapter.prototype.requestDevice = async function (...args: unknown[]) {
+    adapter.prototype.requestDevice = async function (
+      ...args: Parameters<GPUAdapter["requestDevice"]>
+    ) {
       const device = await request.apply(this, args);
       window.addEventListener("simulate-loss", () => device.destroy(), {
         once: true,
@@ -211,7 +213,7 @@ test("mobile diagnostics sample the current renderer and copy a local report", a
   expect(report).toContain("Viewport (CSS px): 360 × 780");
   expect(report).toMatch(/Triangles: [1-9]/);
   expect(report).toContain(
-    "M03 · " + (process.env.GITHUB_SHA?.slice(0, 12) || "local"),
+    "M04 · " + (process.env.GITHUB_SHA?.slice(0, 12) || "local"),
   );
   await page.keyboard.press("Escape");
   await expect(panel).not.toBeVisible();

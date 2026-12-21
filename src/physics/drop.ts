@@ -172,6 +172,13 @@ export async function dropScene(
     },
     restore,
   );
+  function activeBodies() {
+    const id = moving?.body._pluginData?.hpBodyId;
+    if (!id || !module.HP_Body_GetActivationState) return "Unavailable";
+    const [status, state] = module.HP_Body_GetActivationState(id);
+    if (status !== module.Result.RESULT_OK) return "Unavailable";
+    return state === module.ActivationState.ACTIVE ? "1 / 1" : "0 / 1";
+  }
   const lab = {
     clock,
     drop: () => clock.enqueue(() => drop()),
@@ -185,6 +192,10 @@ export async function dropScene(
       "Simulation time": (clock.snapshot.step / hz).toFixed(2) + " s",
       "Base steps": String(clock.snapshot.step),
       "Havok calls": String((restore?.step ?? 0) + plugin.calls),
+      "Mean Havok step (CPU)": plugin.calls
+        ? (plugin.elapsedMs / plugin.calls).toFixed(3) + " ms"
+        : "No steps",
+      "Active / dynamic": activeBodies(),
       "Water ticks": String(clock.snapshot.waterTicks),
       "World / terrain": clock.snapshot.world + " / " + clock.snapshot.terrain,
       "Last water (world / terrain / step)": lastWater

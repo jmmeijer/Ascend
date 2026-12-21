@@ -42,6 +42,14 @@
         <h3 id="panel-title">Diagnostics</h3>
         <button id="close" aria-label="Close diagnostics" autofocus>×</button>
       </div>
+      <div id="probe">
+        <strong>Surface elevation</strong
+        ><span id="result" aria-live="polite"></span>
+        <div>
+          <button id="run">Run compute check</button>
+          <button id="csv" hidden>Save CSV</button>
+        </div>
+      </div>
       <dl></dl>
       <small
         >FPS uses one-second samples. Hidden tabs are excluded. Data stays on

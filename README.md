@@ -4,7 +4,7 @@
 
 Ascend is a browser-based strategy game about a shaman who can reshape the land. Guide a tribe through generations, win followers through aid or intimidation, and grow powerful enough to travel between worlds.
 
-**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M03 simulation clock. Gameplay is still in design.
+**Status** · Game concept v0.6 · GDD-00 v0.7 · GDD-01 v0.2 · GDD-02 v0.1 · GDD-03 v0.2 · GDD-04 v0.1 · FD v0.5 · TD v0.3. M04 diagnostics and compute. Gameplay is still in design.
 
 ## Test in your browser
 
@@ -17,6 +17,14 @@ The public test build updates after successful main checks. Look for the rendere
 [Automatic graphics](https://jmmeijer.github.io/Ascend/?lab=physics) · [Forced WebGL 2](https://jmmeijer.github.io/Ascend/?lab=physics&backend=webgl2)
 
 Watch the gold sphere fall and bounce. Wait for **Contact confirmed · At rest**, then choose **Drop again**. Open **Diagnostics** to check the renderer, WASM size, two bodies, contact and final height near 0.500 m. Choose **Pause**, then open **Diagnostics**. Base steps and Havok calls should match. Water ticks should equal the base steps divided by three, rounded down. These count scheduled callbacks only. Resume and switch tabs briefly. Time spent in the background should add no steps. Report discrepancies in [#11](https://github.com/jmmeijer/Ascend/issues/11). An open lab can repeat the test offline. A fresh visit still needs a connection.
+
+## Compute check
+
+Open the [physics lab](https://jmmeijer.github.io/Ascend/?lab=physics), select **Diagnostics** and choose **Run compute check**. WebGPU should show **Passed · 257 / 257**. Use **Save CSV** for all comparisons, including any mismatches. **Copy diagnostics** includes the summary, renderer and timings. In [forced WebGL 2](https://jmmeijer.github.io/Ascend/?lab=physics&backend=webgl2) expect **Skipped · WebGL 2**. The sphere should keep moving until it settles in either mode.
+
+The shader adds bed height to water depth using synthetic inputs. Dispatch measures CPU command encoding and submission. Wait and readback include queued GPU work and copying the results. Total includes setup and verification. These wall-clock samples cannot isolate GPU kernel time or establish a speed advantage. Mean Havok step measures CPU time spent inside the current plugin's step calls. Active counts refer to awake dynamic bodies. Resource counts describe scene objects.
+
+For [AR-01](https://github.com/jmmeijer/Ascend/issues/13), keep the lab running while switching apps for a few seconds. Check that simulation time excludes the background interval. Save both diagnostics reports and the CSV from the same build.
 
 ## Compare renderers
 

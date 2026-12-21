@@ -1,3 +1,4 @@
+import { probe } from "./compute";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import type { WebGPUEngine } from "@babylonjs/core/Engines/webgpuEngine";
 import { SceneInstrumentation } from "@babylonjs/core/Instrumentation/sceneInstrumentation";
@@ -15,6 +16,7 @@ export async function render(
   restore?: DropSnapshot,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
+  let compute: ReturnType<typeof probe> | undefined;
   const meter = new FrameMeter();
   const pause = () => {
     meter.pause();
@@ -29,6 +31,7 @@ export async function render(
     canvas.removeEventListener("webglcontextlost", lost);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", pause);
+    compute?.dispose();
     instrumentation?.dispose();
     engine?.stopRenderLoop();
     lab?.dispose();
@@ -111,12 +114,24 @@ export async function render(
         }
       });
     });
+    compute = probe(
+      active.isWebGPU && active.getCaps().supportComputeShaders
+        ? (active as WebGPUEngine)._device
+        : undefined,
+      active.isWebGPU,
+    );
     return {
       dispose,
+      compute,
       lab,
       gpu,
       stats: () => ({
         sample: meter.latest,
+        resources: [
+          scene.meshes.length,
+          scene.materials.length,
+          scene.textures.length,
+        ].join(" / "),
         calls: instrumentation!.drawCallsCounter.current,
         triangles: Math.floor(scene.getActiveIndices() / 3),
         width: active.getRenderWidth(),
