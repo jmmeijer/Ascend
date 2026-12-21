@@ -11,7 +11,10 @@ const feedback = panel.querySelector<HTMLElement>("#feedback")!;
 const list = panel.querySelector("dl")!;
 const resolution = (x: number, y: number) => x + " × " + y;
 
-export function diagnostics(getSession: () => Session | undefined) {
+export function diagnostics(
+  getSession: () => Session | undefined,
+  interruption: () => string,
+) {
   const run = panel.querySelector<HTMLButtonElement>("#run")!;
   const csv = panel.querySelector<HTMLButtonElement>("#csv")!;
   const result = panel.querySelector<HTMLElement>("#result")!;
@@ -46,6 +49,7 @@ export function diagnostics(getSession: () => Session | undefined) {
       Build: "M05 · " + import.meta.env.VITE_ASCEND_BUILD,
       Renderer: session?.backend ?? "Inactive",
       WebGPU: webGPU,
+      "Last graphics interruption": interruption(),
       GPU: session?.gpu || "Unavailable",
       "First draw": session ? session.firstDrawMs.toFixed(0) + " ms" : "—",
       FPS: sample?.fps.toFixed(1) ?? "—",

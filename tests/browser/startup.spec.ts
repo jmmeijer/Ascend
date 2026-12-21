@@ -232,3 +232,24 @@ test("clipboard denial still allows manual copy", async ({ page }) => {
   await page.getByRole("button", { name: "Close diagnostics" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 });
+
+test("time hidden before the first frame does not exhaust startup", async ({
+  page,
+}) => {
+  const now = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(new Date(now.getTime() + 10000));
+  await page.goto("./?backend=webgl2");
+  await expect(page.locator("#planet canvas")).toHaveCount(1);
+  const visibility = (hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", { configurable: true, value });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await visibility(true);
+  await page.clock.fastForward(30000);
+  await expect(status(page)).toHaveAttribute("data-state", "loading");
+  await visibility(false);
+  await page.clock.resume();
+  await expect(status(page)).toHaveText("WebGL 2", { timeout: 15000 });
+});

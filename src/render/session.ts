@@ -11,10 +11,11 @@ export type Backend = "WebGPU" | "WebGL 2";
 export async function render(
   canvas: HTMLCanvasElement,
   backend: Backend,
-  lost: () => void,
+  lost: (reason: string) => void,
   show?: (message: string) => void,
   restore?: DropSnapshot,
   geometry = false,
+  view?: import("./geometry").GeometryView,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   let compute: ReturnType<typeof probe> | undefined;
@@ -44,8 +45,17 @@ export async function render(
   let lab:
     | Awaited<ReturnType<typeof import("../physics/drop").dropScene>>["lab"]
     | undefined;
+  let interrupted = false;
+  let failDraw: ((error: Error) => void) | undefined;
+  const onLost = () => {
+    if (interrupted) return;
+    interrupted = true;
+    lost("Context lost");
+    failDraw?.(new Error("Context lost before first draw"));
+  };
   const dispose = () => {
-    canvas.removeEventListener("webglcontextlost", lost);
+    interrupted = true;
+    canvas.removeEventListener("webglcontextlost", onLost);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", pause);
     atlas?.dispose();
@@ -64,6 +74,7 @@ export async function render(
       const gpu = new WebGPUEngine(canvas, {
         antialias: true,
         enableAllFeatures: false,
+        doNotHandleContextLost: true,
       });
       engine = gpu;
       await gpu.initAsync();
@@ -79,10 +90,12 @@ export async function render(
       if (gl.webGLVersion !== 2) throw new Error("WebGL 2 required");
     }
     const active = engine;
-    if (active.isWebGPU) active.onContextLostObservable.addOnce(lost);
-    else canvas.addEventListener("webglcontextlost", lost, { once: true });
+    // Ascend replaces the whole session. Avoid a concurrent Babylon restore.
+    if (active.isWebGPU)
+      void (active as WebGPUEngine)._device.lost.then(onLost);
+    else canvas.addEventListener("webglcontextlost", onLost, { once: true });
     const world = geometry
-      ? (await import("./geometry")).geometryScene(active)
+      ? (await import("./geometry")).geometryScene(active, view)
       : undefined;
     atlas = world?.atlas;
     const fixture =
@@ -95,6 +108,7 @@ export async function render(
             })
         : planetScene(active));
     lab = fixture.lab;
+    if (interrupted) throw new Error("Context lost during setup");
     const { scene, target } = fixture;
     instrumentation = new SceneInstrumentation(scene);
     const info = active.getInfo();
@@ -110,15 +124,39 @@ export async function render(
     window.addEventListener("resize", resize);
     resize();
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("First draw timed out")),
-        15000,
-      );
+      // Background tabs can suspend animation frames while timers still run.
+      let remaining = 15000;
+      let started = 0;
+      let timer: number | undefined;
+      function watch() {
+        if (timer !== undefined) {
+          window.clearTimeout(timer);
+          timer = undefined;
+          remaining -= performance.now() - started;
+        }
+        if (document.hidden) return;
+        started = performance.now();
+        timer = window.setTimeout(() => {
+          if (document.hidden) return;
+          failDraw?.(new Error("First draw timed out"));
+        }, remaining);
+      }
+      function finish(error?: unknown) {
+        window.clearTimeout(timer);
+        document.removeEventListener("visibilitychange", watch);
+        failDraw = undefined;
+        if (error) reject(error);
+        else resolve();
+      }
+      failDraw = finish;
+      document.addEventListener("visibilitychange", watch);
+      watch();
       let drawn = false;
       target.onAfterRenderObservable.addOnce(() => {
         drawn = true;
       });
       active.runRenderLoop(() => {
+        if (document.hidden || interrupted) return;
         try {
           if (!atlas && !lab && !reduced.matches)
             target.rotation.y += Math.min(active.getDeltaTime(), 50) * 0.00008;
@@ -127,14 +165,12 @@ export async function render(
           if (!document.hidden) meter.frame(performance.now());
           if (drawn) {
             drawn = false;
-            clearTimeout(timer);
-            resolve();
+            finish();
           }
         } catch (error) {
-          clearTimeout(timer);
           active.stopRenderLoop();
-          reject(error);
-          lost();
+          if (failDraw) finish(error);
+          else lost("Render failed");
         }
       });
     });

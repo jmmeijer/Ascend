@@ -35,7 +35,16 @@ function rotation(q: Quaternion) {
 const turn = (x: number, y: number) =>
   Quaternion.RotationYawPitchRoll(-x, -y, 0);
 const presets = [unit(0, 0, -1), unit(1, 0, -1), unit(1, 1, -1), unit(0, 1, 0)];
-export function geometryScene(engine: AbstractEngine) {
+export interface GeometryView {
+  pin: Point;
+  zoom: number;
+  view: Quaternion;
+  inset: Quaternion;
+}
+export function geometryScene(
+  engine: AbstractEngine,
+  savedView?: GeometryView,
+) {
   const scene = new Scene(engine);
   scene.clearColor = new Color4(0, 0, 0, 0);
   const camera = new FreeCamera("atlas", new Vector3(0, 0, -3), scene);
@@ -62,12 +71,12 @@ export function geometryScene(engine: AbstractEngine) {
     mini = map.getContext("2d")!;
   const on = (node: HTMLElement, name: string, fn: () => void) =>
     node.addEventListener(name, fn, { signal: ctrl.signal });
-  let pin = unit(0.34, 0.18, -1),
-    zoom = 1,
-    view = Quaternion.Identity();
+  let pin = savedView?.pin ?? unit(0.34, 0.18, -1),
+    zoom = savedView?.zoom ?? 1,
+    view = savedView?.view ?? Quaternion.Identity();
   let forward = rotation(view),
     back = rotation(view);
-  let inset = Quaternion.Identity(),
+  let inset = savedView?.inset ?? Quaternion.Identity(),
     mapForward = rotation(inset),
     mapBack = rotation(inset);
   let grid: ReturnType<typeof geometry>,
@@ -466,11 +475,18 @@ export function geometryScene(engine: AbstractEngine) {
       inset.toString(),
       pin.join(),
     ].join("/");
+  function invalidate() {
+    base = undefined;
+    dirty = true;
+  }
+  on(map, "contextrestored", invalidate);
+  on(ink, "contextrestored", invalidate);
   let generation = 0;
   document.addEventListener(
     "visibilitychange",
     () => {
       generation++;
+      if (!document.hidden) invalidate();
     },
     { signal: ctrl.signal },
   );
@@ -606,6 +622,7 @@ export function geometryScene(engine: AbstractEngine) {
     lab: undefined,
     atlas: {
       report,
+      snapshot: () => ({ pin, zoom, view, inset }),
       dispose() {
         ctrl.abort();
         observer.disconnect();
