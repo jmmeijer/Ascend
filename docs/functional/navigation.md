@@ -1,6 +1,6 @@
 # FD-02 · Navigation and input
 
-[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.4
+[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.5
 
 See [GDD-02](../design/world-navigation.md). All controls below apply in Ready. Begin in Navigate.
 
@@ -22,6 +22,9 @@ See [GDD-02](../design/world-navigation.md). All controls below apply in Ready. 
 | Toggle reference pin | Landmarks button | Landmarks button |
 | Select tool | N Navigate, R Raise, L Lower, F Flatten, S Smooth | Tap labelled tool |
 | Step radius | [ or ] | Size buttons |
+| Mark minimap destination | Click, then Focus | Tap, then Focus |
+| Inspect inset | Drag globe, wheel to scale, hover for details | Drag globe, pinch to scale, hold for details |
+| Accessible map controls | Tab to Map, rotate, scale, landmarks and Focus | Tap corresponding buttons |
 | Optional history | Undo and Redo buttons | Same buttons |
 
 | ID | Priority | Required behaviour | Checks |
@@ -34,11 +37,20 @@ See [GDD-02](../design/world-navigation.md). All controls below apply in Ready. 
 | FR-CAM-006 | Must | Apply the gesture ownership rules below through release or cancellation. | T06, T07, T08, T09, C13 |
 | FR-CAM-007 | Must | Respect browser shortcuts, focus and UI ownership. Never trap Tab or intercept typing in fields. | C13, C14 |
 | FR-CAM-008 | Should | With reduced motion enabled, cut to the same destination without a camera flight. | C15 |
+| FR-MAP-001 | Must | Keep the globe and local map aligned with the same world direction, heading and visible footprint. Preserve selection across distance changes. | MAP01, MAP02 |
+| FR-MAP-002 | Must | Isolate inset input. Confirm travel with Focus, preserve Return and allow interruption. | MAP02, MAP03 |
+| FR-MAP-003 | Must | Show committed terrain and water changes, invalidate replaced data and preserve the prior map after a failed replacement. | MAP04 |
+
+## Minimap input
+
+In Ready, map input belongs to the inset through release. Use the same 6 CSS pixel drag threshold as the surface. Capture the initial target. A drag, hold, pinch or cancelled press cannot also select. Keep wheel input local while over the map. A pinch requires both contacts to begin inside it. Mixed contacts follow the cancellation rules below. A stroke interrupted by map interaction retains committed samples and requires a fresh press.
+
+Ignore taps outside the disc. A globe tap selects only the visible side. A known far-side cue rotates the inset first. Marking cancels any brush preview and selects Navigate. Explicit Focus uses the selected direction and current surface clearance, respects reduced motion and can be interrupted. Keep the saved Return point until the next departure to orbit. Overview clears pending targets. Changing scale never changes the active world or spends mana.
 
 ## Gesture ownership
 
 1. A press on an interface control belongs to that control until release. A press on sky cannot acquire land mid-drag. Keyboard commands only apply to the focused game surface without browser modifiers.
-2. Below 6 CSS pixels of straight-line displacement from the press, release marks a location in Navigate or dismisses a preview in Sculpt. At 6 or more, begin dragging from the original point. Once crossed, returning to the start cannot turn a drag into a tap.
+2. On the main world surface, below 6 CSS pixels of straight-line displacement from the press, release marks a location in Navigate or dismisses a preview in Sculpt. At 6 or more, begin dragging from the original point. Once crossed, returning to the start cannot turn a drag into a tap.
 3. Middle-drag and Shift + left-drag override the brush. Starting camera input during a stroke keeps completed work and ends the stroke. With two surface contacts, use separation for zoom, angle for heading and shared vertical travel for tilt. Isolated gestures must not activate unrelated axes.
 4. A second touch cancels any pending single-touch edit even if the new touch lands on UI. A mixed UI and surface gesture never starts a world action. After multitouch, wait for **all** contacts to lift before accepting another single-pointer action.
 5. On Escape, Overview, focus loss, pointer cancellation, crossing the rim or screen rotation, clear pending targeting and stop drawing. Require a fresh press. Escape and Overview select Navigate. Keep brush settings. No camera movement should continue after focus loss.

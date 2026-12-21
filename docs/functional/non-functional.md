@@ -1,6 +1,6 @@
 # NFR-01 · Compatibility, accessibility and performance
 
-[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.5
+[FD-00](terrain-poc.md) · [ATP-01](acceptance-tests.md#checks) · v0.6
 
 See [camera design](../design/world-navigation.md), [terrain design](../design/terrain-manipulation.md) and [verification approach](../technical/world-model.md#performance-and-verification).
 
@@ -13,6 +13,7 @@ See [camera design](../design/world-navigation.md), [terrain design](../design/t
 | NFR-005 | Must | Verify the same terrain operations on WebGL 2 and on a WebGPU-capable configuration. Record the actual backend. | D02, E01 |
 | NFR-006 | Should | Honour reduced motion for focus and return. Offer an in-game override. | C15 |
 | NFR-007 | Should | Allow graphics quality changes independently of terrain resolution. Preserve geography and edits. | P04 |
+| NFR-008 | Must | Compare map collapsed, visible and expanded on each reference device. Record the incremental cost and responsiveness of the visible map during editing. | MAP05, MAP06 |
 
 ## Trial targets
 
@@ -35,6 +36,10 @@ Measurement and reporting are mandatory. Targets are provisional. A miss require
 Continuous pointer movement is excluded from [PerformanceEventTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming). Do not use click timings to claim sculpting responsiveness.
 
 Include the [water workload](../technical/hydrology.md#browser-performance-and-scaling) in P01–P03. Measure time to visible terrain change separately from time to first inflow. Record the simulation backlog during the crossing.
+
+### Minimap measurement
+
+Replay the same route, camera path and edit sequence with each map state under the protocol above. Include a stationary view, seam crossing, repeated zoom transitions, a shore edit and a breach once water is available. For expanded mode use map interactions only when the panel covers the world. Report median FPS, p95 frame time, p95 mark-to-feedback latency, map update time, uploaded bytes, draw calls, cache size and peak simulation backlog. Record unsupported counters explicitly. Compare against collapsed mode. Apply the existing trial targets with the map visible. Flag regressions and isolate geography redraws from marker and camera updates.
 
 ## Stress suite
 

@@ -57,3 +57,7 @@ Run on WebGPU and forced WebGL 2. Compare outcomes under the same seed, commands
 B01–B04 precede the dynamic planet. B05 requires working water. Repeat B04 with water enabled at both reference resolutions and compare with physics paused on an identical terrain replay. Use the [device protocol](../functional/non-functional.md#measurement-protocol). Record misses and decide on mitigation before settlement work. Results are pending.
 
 References include [Physics V2 shapes](https://doc.babylonjs.com/features/featuresDeepDive/physics/shapes) and [PhysicsBody](https://doc.babylonjs.com/typedoc/classes/BABYLON.PhysicsBody).
+
+## Rest and sleep investigation
+
+Both [M04 samples](../development/foundation-review.md) showed one awake dynamic body at stable rest. The fixture applies force every step. This snapshot cannot establish a sleep defect. In M08 record activation transitions, velocity, contact, step cost and awake counts over sustained rest at increasing body counts. Compare continuous force with a sleep-aware variant. In M09 remove and raise support under sleeping bodies, including across chunk boundaries. Reject any optimisation that leaves a suspended body, delays required wake-up or breaks B01–B04.

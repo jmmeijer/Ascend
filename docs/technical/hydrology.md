@@ -28,6 +28,12 @@ Use the same reference area throughout an edit. This shallow-layer approximation
 
 **Resolution limit.** The cell floor is flat in the simulation. A narrow vertex ridge or diagonal notch can disappear when averaged. Build barriers from a continuous band of raised cells and channels from edge-connected lowered cells. Check their computed floors at both resolutions. If a visibly intact dam leaks, compare an explicit edge crest or finer local cells before accepting the fixture.
 
+### Projection and visible water
+
+Continue measuring A, L and centre distances on the actual reference mesh even for QSC. The [projection trial](../development/foundation-review.md#projection-trial) found residual area differences when using two spherical triangles per cell. Cache the measured geometry. Use it for volume, flow and area-weighted rainfall. Never infer volume from minimap pixels.
+
+After committing a tick, flag tiles whose displayed depth or wet state changed, including neighbours across seams. Combine these with terrain invalidations before the next [map refresh](planetary-map.md#incremental-rendering). A hidden or delayed inset cannot block water or change its state. Keep the CPU reference solver until a representative end-to-end comparison supports acceleration.
+
 ## Initialisation and sculpting
 
 1. Validate the [generation record](world-model.md#proposed-world-definition). Bake terrain and authored overrides first. Compute floors and find edge-connected components with b below the initial sea level S.

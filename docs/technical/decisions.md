@@ -1,6 +1,6 @@
 # Ascend · Architecture decision records
 
-[Technical design](world-model.md) · v0.3 · Accepted design direction, implementation pending
+[Technical design](world-model.md) · v0.4 · Engineering foundation implemented, planetary design proposed
 
 Keep each ID stable. When evidence changes a decision, add a superseding entry with the benchmark or failed check that motivated the change.
 
@@ -12,3 +12,7 @@ Keep each ID stable. When evidence changes a decision, add a superseding entry w
 | ADR-004 | Keep terrain and volumes on the CPU. Test WebGPU compute early in isolation. Keep workers behind revision-tagged messages. | CPU time may limit larger planets. Move a workload only after end-to-end timings including transfer, recovery and CPU parity tests demonstrate a benefit. |
 | ADR-005 | Use separate render and collision meshes derived from one terrain revision. The renderer can change visual detail without changing gameplay. | Replacement temporarily duplicates geometry. Measure peak memory and reject stale shapes during sculpting. |
 | ADR-006 | Drive fixed physics from the render loop via one adapter. Babylon 9.40 keeps the lockstep remainder private, so callbacks cannot clear it reliably on suspension. Disable automatic physics and retain one explicit accumulator. | The adapter uses Babylon’s internal scene step entry point. Rerun F03 on upgrades and prefer native lockstep if it exposes reset and backlog controls. |
+
+## Projection selection remains open
+
+[ADR-001 and ADR-004](../development/foundation-review.md) stand after M04. Use one world definition across renderers. Evaluate QSC first against three alternatives in [M05](../development/milestones/M05-spherical-topology.md). Record the selected mapping, revision, measured costs and rejection reasons in a new decision after testing. Reopen on seam failures, inconsistent navigation or missed device targets.
