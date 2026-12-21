@@ -251,3 +251,65 @@
   margin-top: 0.4rem;
   line-height: 1.35;
 }
+
+#near {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 0.35rem;
+  font: 600 0.8rem system-ui;
+}
+#near button {
+  padding: 0.6rem 0.8rem;
+}
+#near [aria-pressed="true"] {
+  color: #052333;
+  background: #90e6cc;
+}
+#magnification {
+  font: 600 0.75rem system-ui;
+  text-align: center;
+  background: #061924df;
+  color: #fff4db;
+  border-radius: 1rem;
+  padding: 0.25rem;
+}
+
+#expandView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: 600 0.8rem system-ui;
+  padding: 0.6rem 0.8rem;
+}
+.geometry #stage.expanded {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  background: #051320;
+  z-index: 4;
+}
+#stage.expanded #planet:before,
+#stage.expanded #planet:after {
+  display: none;
+}
+#stage.expanded #turns {
+  top: 1rem;
+  right: 1rem;
+}
+#stage.expanded #expandView {
+  top: 1rem;
+  left: 1rem;
+}
+#stage.expanded #zoom {
+  bottom: 1rem;
+  right: 1rem;
+}
+#stage.expanded #near {
+  bottom: 1rem;
+  left: 1rem;
+}

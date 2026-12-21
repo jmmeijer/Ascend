@@ -4,6 +4,16 @@
 
 **In progress.** Inspect the same synthetic geography as M05 under moving light. QSC is provisional. The separate lab leaves the M05 rotation workload unchanged. World generation, brush editing and moving water belong to later milestones.
 
+## Village scale
+
+[Open the village](https://jmmeijer.github.io/Ascend/?lab=surface&view=village) or choose **Village** on the globe. This centres a static camp at 36× and clears wireframe. Use **Expand** for the whole viewport. Exit or press Escape to return to the panel.
+
+- Pinch, scroll or use + and − between 1× and 96×. The camera gradually tilts from overhead at 6× to 45° at 24×. Toggle **Tilt** to compare overhead at the same focus.
+- Drag to pan. At 8× and above the arrows turn around the focus. Below that they turn the globe. Use **Village** to find the camp again.
+- Compare how easily you can distinguish a villager from a doorway at 36× and 70×. Rotate around the fire and check whether roofs obscure the figures. Check portrait and landscape layouts.
+
+The camera remains orthographic. Its pivot and the camp use the active grid's triangle heights. The figures, huts and paths illustrate possible scale only. There are no orders, simulated inhabitants or construction yet. The terrain counts below exclude the camp mesh. Renderer diagnostics include it when drawn.
+
 ## What to try
 
 1. Start at Standard under Day. Drag across the globe, pinch or use the zoom buttons. Toggle Raised terrain at the same viewpoint. Look for an irregular mountain silhouette and a smooth sea.
