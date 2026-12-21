@@ -14,11 +14,28 @@ export async function render(
   lost: () => void,
   show?: (message: string) => void,
   restore?: DropSnapshot,
+  geometry = false,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   let compute: ReturnType<typeof probe> | undefined;
   const meter = new FrameMeter();
+  let atlas:
+    ReturnType<typeof import("./geometry").geometryScene>["atlas"] | undefined;
+  const sessionId = crypto.getRandomValues(new Uint32Array(1))[0]!.toString(16);
+  let hiddenAt = 0,
+    before = 0,
+    trace = "No return recorded";
   const pause = () => {
+    if (document.hidden) {
+      hiddenAt = performance.now();
+      before = lab?.clock.snapshot.step ?? 0;
+    } else if (hiddenAt) {
+      trace =
+        ((performance.now() - hiddenAt) / 1000).toFixed(1) +
+        " s hidden" +
+        (lab ? " · steps " + before + " → " + lab.clock.snapshot.step : "");
+      hiddenAt = 0;
+    }
     meter.pause();
     lab?.clock.resetTime();
   };
@@ -31,6 +48,7 @@ export async function render(
     canvas.removeEventListener("webglcontextlost", lost);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", pause);
+    atlas?.dispose();
     compute?.dispose();
     instrumentation?.dispose();
     engine?.stopRenderLoop();
@@ -63,13 +81,19 @@ export async function render(
     const active = engine;
     if (active.isWebGPU) active.onContextLostObservable.addOnce(lost);
     else canvas.addEventListener("webglcontextlost", lost, { once: true });
-    const fixture = show
-      ? await import("../physics/drop")
-          .then((m) => m.dropScene(active, show, restore))
-          .catch((cause) => {
-            throw new PhysicsError("Havok failed", { cause });
-          })
-      : planetScene(active);
+    const world = geometry
+      ? (await import("./geometry")).geometryScene(active)
+      : undefined;
+    atlas = world?.atlas;
+    const fixture =
+      world ??
+      (show
+        ? await import("../physics/drop")
+            .then((m) => m.dropScene(active, show, restore))
+            .catch((cause) => {
+              throw new PhysicsError("Havok failed", { cause });
+            })
+        : planetScene(active));
     lab = fixture.lab;
     const { scene, target } = fixture;
     instrumentation = new SceneInstrumentation(scene);
@@ -96,7 +120,7 @@ export async function render(
       });
       active.runRenderLoop(() => {
         try {
-          if (!lab && !reduced.matches)
+          if (!atlas && !lab && !reduced.matches)
             target.rotation.y += Math.min(active.getDeltaTime(), 50) * 0.00008;
           lab?.clock.frame(performance.now(), document.hidden);
           scene.render();
@@ -123,6 +147,8 @@ export async function render(
     return {
       dispose,
       compute,
+      atlas,
+      suspension: () => ({ Session: sessionId, "Last return": trace }),
       lab,
       gpu,
       stats: () => ({

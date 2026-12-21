@@ -1,0 +1,615 @@
+import { trial, percentile } from "../world/trial";
+import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
+import { Scene } from "@babylonjs/core/scene";
+import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
+import { Camera } from "@babylonjs/core/Cameras/camera";
+import { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import { Vector3, Quaternion, Matrix } from "@babylonjs/core/Maths/math.vector";
+import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import {
+  type Mapping,
+  type Point,
+  faces,
+  unit,
+  locate,
+  angle,
+  coverage,
+  direction,
+} from "../world/sphere";
+import { disc, pixel, ring } from "../world/disc";
+import { geometry, land } from "./terrain";
+
+const deg = Math.PI / 180;
+function rotation(q: Quaternion) {
+  const matrix = Matrix.Identity();
+  q.toRotationMatrix(matrix);
+  const m = matrix.m;
+  return ([x, y, z]: Point): Point => [
+    x * m[0]! + y * m[4]! + z * m[8]!,
+    x * m[1]! + y * m[5]! + z * m[9]!,
+    x * m[2]! + y * m[6]! + z * m[10]!,
+  ];
+}
+const turn = (x: number, y: number) =>
+  Quaternion.RotationYawPitchRoll(-x, -y, 0);
+const presets = [unit(0, 0, -1), unit(1, 0, -1), unit(1, 1, -1), unit(0, 1, 0)];
+export function geometryScene(engine: AbstractEngine) {
+  const scene = new Scene(engine);
+  scene.clearColor = new Color4(0, 0, 0, 0);
+  const camera = new FreeCamera("atlas", new Vector3(0, 0, -3), scene);
+  camera.setTarget(Vector3.Zero());
+  camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
+  const target = new Mesh("Aethea", scene);
+  const material = new StandardMaterial("relief", scene);
+  material.specularColor = Color3.Black();
+  target.material = material;
+  const light = new HemisphericLight(
+    "sun",
+    new Vector3(-0.6, 0.7, -0.65),
+    scene,
+  );
+  light.groundColor = new Color3(0.13, 0.21, 0.33);
+  light.intensity = 1.2;
+  const ctrl = new AbortController();
+  const el = (id: string) => document.getElementById(id)!;
+  const input = (id: string) => el(id) as HTMLInputElement;
+  const canvas = engine.getRenderingCanvas() as HTMLCanvasElement;
+  const ink = el("ink") as HTMLCanvasElement,
+    map = el("map") as HTMLCanvasElement;
+  const ctx = ink.getContext("2d")!,
+    mini = map.getContext("2d")!;
+  const on = (node: HTMLElement, name: string, fn: () => void) =>
+    node.addEventListener(name, fn, { signal: ctrl.signal });
+  let pin = unit(0.34, 0.18, -1),
+    zoom = 1,
+    view = Quaternion.Identity();
+  let forward = rotation(view),
+    back = rotation(view);
+  let inset = Quaternion.Identity(),
+    mapForward = rotation(inset),
+    mapBack = rotation(inset);
+  let grid: ReturnType<typeof geometry>,
+    brush: Point[] = [],
+    sample: ReturnType<typeof coverage>;
+  let dirty = true,
+    base: ImageData | undefined,
+    lookupError = 0,
+    refreshMs = 0,
+    overlayMs = 0;
+  let snap = 0,
+    footprintMs = 0;
+  let timings: Record<string, string> = {};
+  const local = () => input("view").value === "Local";
+  const mapEnabled = () => input("view").value !== "Off";
+  const radius = () => Number(input("radius").value) * deg;
+  function select() {
+    resetResults();
+    const start = performance.now();
+    const { f, u, v } = locate(grid.m, pin);
+    lookupError = angle(pin, direction(grid.m, f, u, v)) / deg;
+    const center = (x: number) =>
+      (2 *
+        Math.min(grid.n - 1, Math.max(0, Math.floor(((x + 1) * grid.n) / 2))) +
+        1) /
+        grid.n -
+      1;
+    snap = angle(pin, direction(grid.m, f, center(u), center(v))) / deg;
+    sample = coverage(grid.points, grid.stats.area, pin, radius());
+    brush = ring(pin, radius());
+    el("readout").textContent =
+      faces[f] +
+      " · " +
+      sample.hits.toLocaleString("en-US") +
+      " cells · " +
+      ((100 * sample.covered) / (4 * Math.PI)).toFixed(3) +
+      "% of world · " +
+      (performance.now() - start).toFixed(2) +
+      " ms · " +
+      lookupError.toExponential(1) +
+      "° error";
+    dirty = true;
+  }
+  function rebuild() {
+    grid = geometry(
+      input("projection").value as Mapping,
+      Number(input("size").value),
+    );
+    grid.apply(target, input("heat").checked);
+    const s = grid.stats;
+    el("ratio").textContent = (s.max / s.min).toFixed(3) + "×";
+    el("rms").textContent = (s.rms * 100).toFixed(3) + "%";
+    el("cost").textContent = grid.build.toFixed(1) + " ms";
+
+    select();
+  }
+  function update(mapChanged = true) {
+    resetResults();
+    forward = rotation(view);
+    back = rotation(view.conjugate());
+    target.rotationQuaternion = view;
+    const bound = 1 / (0.9 * zoom);
+    camera.orthoLeft = camera.orthoBottom = -bound;
+    camera.orthoRight = camera.orthoTop = bound;
+    if (local()) inset = view.clone();
+    mapForward = rotation(inset);
+    mapBack = rotation(inset.conjugate());
+    if (mapChanged || local()) base = undefined;
+    dirty = true;
+  }
+  function focus() {
+    const [x, y, z] = forward(pin);
+    const q =
+      z > 0.99999999
+        ? turn(Math.PI, 0)
+        : new Quaternion(-y, x, 0, 1 - z).normalize();
+    view = q.multiply(view).normalize();
+    inset = view.clone();
+    update();
+  }
+  function setZoom(v: number) {
+    zoom = Math.min(5, Math.max(1, v));
+    update(false);
+  }
+  function path(
+    c: CanvasRenderingContext2D,
+    points: Point[],
+    transform: ReturnType<typeof rotation>,
+    useLocal = false,
+  ) {
+    let start = true;
+    c.beginPath();
+    for (const p of points) {
+      const xy = pixel(transform(p), useLocal);
+      if (!xy) {
+        start = true;
+        continue;
+      }
+      if (start) c.moveTo(...xy);
+      else c.lineTo(...xy);
+      start = false;
+    }
+    c.stroke();
+  }
+  function mark(
+    c: CanvasRenderingContext2D,
+    transform: ReturnType<typeof rotation>,
+    size: number,
+    isLocal = false,
+  ) {
+    c.lineWidth = 2 / size;
+    c.strokeStyle = "#fff6bb";
+    path(c, brush, transform, isLocal);
+    const pos = pixel(transform(pin), isLocal);
+    if (!pos) return;
+    c.beginPath();
+    c.arc(...pos, 5 / size, 0, Math.PI * 2);
+    c.fillStyle = "#ffbd51";
+    c.fill();
+    c.strokeStyle = "#122133";
+    c.stroke();
+  }
+  function raster(tile = false) {
+    const t = performance.now(),
+      w = map.width;
+    const image = tile && base ? base : mini.createImageData(w, w);
+    const begin = tile ? w / 2 - 16 : 0,
+      end = tile ? begin + 32 : w;
+    const isLocal = local();
+    for (let j = begin; j < end; j++)
+      for (let i = begin; i < end; i++) {
+        const p = disc((2 * i + 1) / w - 1, 1 - (2 * j + 1) / w, isLocal);
+        if (!p) continue;
+        const rgb = land(mapBack(p)),
+          k = 4 * (j * w + i);
+        image.data[k] = rgb >> 16;
+        image.data[k + 1] = (rgb >> 8) & 255;
+        image.data[k + 2] = rgb & 255;
+        image.data[k + 3] = 255;
+      }
+    if (!tile) refreshMs = performance.now() - t;
+    return image;
+  }
+  function draw() {
+    const t = performance.now();
+    const w = ink.clientWidth;
+    if (!w) return;
+    const scale = Math.min(2, devicePixelRatio);
+    const width = Math.round(w * scale);
+    if (ink.width !== width || ink.height !== width)
+      ink.width = ink.height = width;
+    else {
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, width, width);
+    }
+    const r = ink.width * 0.45 * zoom;
+    ctx.setTransform(r, 0, 0, -r, ink.width / 2, ink.height / 2);
+    const n = grid.n;
+    if (input("grid").checked || input("edges").checked) {
+      for (let f = 0; f < 6; f++)
+        for (let i = 0; i <= n; i += 8) {
+          const edge = i === 0 || i === n;
+          if (!input(edge ? "edges" : "grid").checked) continue;
+          ctx.strokeStyle = edge ? "#ffd692cc" : "#caf6ef50";
+          ctx.lineWidth = ((edge ? 1.25 : 0.7) * scale) / r;
+          const a: Point[] = [],
+            b: Point[] = [];
+          for (let j = 0; j <= n; j += 2) {
+            a.push(grid.at(f, i, j));
+            b.push(grid.at(f, j, i));
+          }
+          path(ctx, a, forward);
+          path(ctx, b, forward);
+        }
+    }
+    mark(ctx, forward, r / scale);
+    if (mapEnabled()) {
+      base ??= raster();
+      mini.putImageData(base, 0, 0);
+      const half = map.width / 2;
+      mini.setTransform(half, 0, 0, -half, half, half);
+      mini.strokeStyle = "#ffffffaa";
+      mini.lineWidth = 1.6 / half;
+      const bound = 1 / (zoom * 0.9);
+      // Intersect viewport rays with the near hemisphere. Clip at the limb.
+      const clipStart = performance.now();
+      const footprint: Point[] = [];
+      for (let i = 0; i <= 128; i++) {
+        const a = (i * Math.PI) / 64,
+          x = Math.cos(a),
+          y = Math.sin(a);
+        const len = Math.min(1, bound / Math.max(Math.abs(x), Math.abs(y)));
+        footprint.push(
+          back([x * len, y * len, -Math.sqrt(Math.max(0, 1 - len * len))]),
+        );
+      }
+      path(mini, footprint, mapForward, local());
+      footprintMs = performance.now() - clipStart;
+      mark(mini, mapForward, half, local());
+    }
+    overlayMs = performance.now() - t;
+    dirty = false;
+  }
+  // A contact spanning map and main viewport cannot select either surface.
+  const contacts = new Set<number>();
+  let mixed = false;
+  const signal = ctrl.signal;
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!contacts.size) mixed = false;
+      contacts.add(e.pointerId);
+    },
+    { signal, capture: true },
+  );
+  for (const name of ["pointercancel", "pointerup"] as const)
+    document.addEventListener(name, (e) => contacts.delete(e.pointerId), {
+      signal,
+      capture: true,
+    });
+  function gestures(node: HTMLCanvasElement, isMap: boolean) {
+    const active = new Map<number, [number, number]>();
+    let moved = false,
+      startX = 0,
+      startY = 0;
+    const options = { signal: ctrl.signal };
+    function distance() {
+      const [a, b] = [...active.values()];
+      return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0;
+    }
+    node.addEventListener(
+      "pointerdown",
+      (e) => {
+        node.setPointerCapture(e.pointerId);
+        active.set(e.pointerId, [e.clientX, e.clientY]);
+        startX = e.clientX;
+        startY = e.clientY;
+        if (active.size !== contacts.size) mixed = true;
+        moved = active.size > 1;
+      },
+      options,
+    );
+    node.addEventListener(
+      "pointermove",
+      (e) => {
+        const last = active.get(e.pointerId);
+        if (!last || mixed || contacts.size !== active.size) return;
+        if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < 6)
+          return;
+        moved = true;
+        const old = distance();
+        active.set(e.pointerId, [e.clientX, e.clientY]);
+        if (old) {
+          if (!isMap) setZoom((zoom * distance()) / old);
+          return;
+        }
+        const speed = 2.4 / node.clientWidth / (isMap ? 1 : zoom);
+        const q = turn(
+          (e.clientX - last[0]) * speed,
+          (e.clientY - last[1]) * speed,
+        );
+        if (isMap) {
+          if (local()) return;
+          inset = q.multiply(inset).normalize();
+        } else view = q.multiply(view).normalize();
+        update(isMap);
+      },
+      options,
+    );
+    node.addEventListener(
+      "pointerup",
+      (e) => {
+        if (
+          !active.delete(e.pointerId) ||
+          moved ||
+          mixed ||
+          contacts.size !== active.size ||
+          Math.hypot(e.clientX - startX, e.clientY - startY) >= 6
+        )
+          return;
+        const box = node.getBoundingClientRect();
+        const r = box.width * (isMap ? 0.5 : 0.45 * zoom);
+        const p = disc(
+          (e.clientX - box.left - box.width / 2) / r,
+          (box.top + box.height / 2 - e.clientY) / r,
+          isMap && local(),
+        );
+        if (p) {
+          pin = unit(...(isMap ? mapBack : back)(p));
+          select();
+        }
+      },
+      options,
+    );
+    node.addEventListener(
+      "lostpointercapture",
+      (e) => active.delete(e.pointerId),
+      options,
+    );
+  }
+  for (const [key, delta] of [
+    ["left", -0.3],
+    ["right", 0.3],
+  ] as const)
+    on(el(key), "click", () => {
+      view = turn(delta, 0).multiply(view).normalize();
+      update(false);
+    });
+  gestures(canvas, false);
+  gestures(map, true);
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      setZoom(zoom * Math.exp(-e.deltaY * 0.0015));
+    },
+    { passive: false, signal: ctrl.signal },
+  );
+  on(el("plus"), "click", () => setZoom(zoom * 1.35));
+  on(el("minus"), "click", () => setZoom(zoom / 1.35));
+  on(el("focus"), "click", focus);
+  el("presets")
+    .querySelectorAll("button")
+    .forEach((btn, i) =>
+      on(btn, "click", () => {
+        pin = presets[i]!;
+        select();
+        focus();
+      }),
+    );
+  for (const k of ["projection", "size"]) on(el(k), "change", rebuild);
+  for (const k of ["grid", "edges"])
+    on(el(k), "change", () => {
+      resetResults();
+      dirty = true;
+    });
+  on(el("heat"), "change", () => {
+    resetResults();
+    const heat = input("heat").checked;
+    grid.recolor(target, heat);
+    el("scale").hidden = !heat;
+  });
+  on(el("radius"), "change", select);
+  on(el("view"), "change", () => {
+    el("inset").hidden = !mapEnabled();
+    inset = view.clone();
+    update();
+  });
+  on(el("mapSize"), "click", () => {
+    const big = el("inset").classList.toggle("large");
+    el("mapSize").setAttribute(
+      "aria-label",
+      big ? "Shrink minimap" : "Expand minimap",
+    );
+    map.width = map.height = big ? 320 : 192;
+    update();
+  });
+  const observer = new ResizeObserver(() => {
+    dirty = true;
+  });
+  observer.observe(canvas);
+  scene.onBeforeRenderObservable.add(() => {
+    if (dirty) draw();
+  });
+  let saved = "";
+  const measure = el("measure") as HTMLButtonElement;
+  function resetResults() {
+    saved = "";
+    timings = {};
+    el("saveTrial").classList.remove("ready");
+    el("benchText").textContent = "Drag to turn · Pinch to zoom · Tap to mark";
+  }
+  on(el("saveTrial"), "click", () => {
+    if (!saved) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([saved], { type: "application/json" }),
+    );
+    link.download = "Ascend-M05-" + grid.m + "-" + grid.n + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  const settings = () =>
+    [
+      grid.m,
+      grid.n,
+      input("view").value,
+      map.width,
+      input("radius").value,
+      input("heat").checked,
+      input("grid").checked,
+      input("edges").checked,
+      ink.clientWidth,
+      zoom,
+      view.toString(),
+      inset.toString(),
+      pin.join(),
+    ].join("/");
+  let generation = 0;
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      generation++;
+    },
+    { signal: ctrl.signal },
+  );
+  on(measure, "click", async () => {
+    resetResults();
+    measure.disabled = true;
+    const start = settings(),
+      epoch = generation;
+    try {
+      const data = trial(grid.m, local());
+      const frames: number[] = [],
+        paint: number[] = [],
+        cached: number[] = [],
+        tiles: number[] = [],
+        clips: number[] = [],
+        rasters: number[] = [];
+      const next = () =>
+        new Promise<number>((done) => requestAnimationFrame(done));
+      let last = await next();
+      for (let i = -3; i < 30; i++) {
+        if (ctrl.signal.aborted) return;
+        if (generation !== epoch || start !== settings()) {
+          el("benchText").textContent =
+            "View changed. Run again with the same view.";
+          return;
+        }
+        el("benchText").textContent =
+          "Measuring · " + Math.max(0, i + 1) + " / 30";
+        const now = await next();
+        if (ctrl.signal.aborted) return;
+        if (epoch !== generation || start !== settings()) {
+          el("benchText").textContent = "Trial interrupted. Please retry.";
+          return;
+        }
+        if (i >= 0) frames.push(now - last);
+        last = now;
+        if (i < 15) {
+          draw();
+          if (i >= 0) cached.push(overlayMs);
+        } else {
+          data.run(mapBack);
+          if (mapEnabled()) base = undefined;
+          draw();
+          paint.push(overlayMs);
+          if (mapEnabled()) {
+            rasters.push(refreshMs);
+            clips.push(footprintMs);
+            const t = performance.now();
+            raster(true);
+            tiles.push(performance.now() - t);
+          }
+        }
+      }
+      const series = {
+        ...data.samples,
+        "Cached overlay": cached,
+        Redraw: paint,
+        Raster: rasters,
+        "32px tile CPU": tiles,
+        "Footprint clip": clips,
+        "Cached frame": frames.slice(1, 15),
+        "Loaded frame": frames.slice(16),
+      };
+      timings = {
+        Benchmark: "Median / p95 in ms · " + data.count + " queries per batch",
+        "Max direction error": (data.error / deg).toExponential(2) + "°",
+        "Disc error":
+          ((data.discError * map.width) / 2).toExponential(2) + " px",
+      };
+      for (const [name, values] of Object.entries(series)) {
+        if (values.length)
+          timings[name] = [0.5, 0.95]
+            .map((f) => percentile(values, f).toFixed(2))
+            .join(" / ");
+      }
+      saved = JSON.stringify(
+        {
+          build: import.meta.env.VITE_ASCEND_BUILD,
+          backend: engine.isWebGPU ? "WebGPU" : "WebGL 2",
+          settings: start,
+          viewport: [innerWidth, innerHeight],
+          activeTriangles: scene.getActiveIndices() / 3,
+          summary: report(),
+          samplesMs: series,
+          checksum: data.checksum,
+        },
+        null,
+        2,
+      );
+      el("benchText").textContent =
+        "Done · 4,096 scattered lookups in " +
+        percentile(data.samples.Scattered!, 0.5).toFixed(2) +
+        " ms median. Details in Diagnostics.";
+      el("saveTrial").classList.add("ready");
+    } finally {
+      if (!ctrl.signal.aborted) measure.disabled = false;
+    }
+  });
+  measure.disabled = false;
+  el("inset").hidden = !mapEnabled();
+  rebuild();
+  update();
+  const report = () => {
+    const { stats: s } = grid;
+    return {
+      Projection: grid.m,
+      "Cells per face": grid.n + "²",
+      "Grid build": grid.build.toFixed(2) + " ms",
+      "CPU arrays": grid.bytes + " bytes",
+      "Area range / mean": [s.min / s.mean, s.max / s.mean]
+        .map((x) => x.toFixed(5))
+        .join(" – "),
+      "RMS area": el("rms").textContent!,
+      "Worst cell (+Z)":
+        (s.worst % grid.n) + ", " + Math.floor(s.worst / grid.n),
+      "Edge range (rad)": s.short.toFixed(6) + " – " + s.long.toFixed(6),
+      "Max aspect": s.aspect.toFixed(4),
+      "Max skew": (s.skew / deg).toFixed(3) + "°",
+      "Pin direction": pin.map((x) => x.toFixed(6)).join(", "),
+      Brush: input("radius").value + "° · " + sample.hits + " cells",
+      "Cap error": (100 * sample.error).toFixed(3) + "%",
+      "Cell snap": snap.toFixed(5) + "°",
+      "Round trip": lookupError.toExponential(3) + "°",
+      Inset: input("view").value,
+      "Last raster": mapEnabled() ? refreshMs.toFixed(2) + " ms" : "Off",
+      "Last overlay": overlayMs.toFixed(2) + " ms",
+      ...timings,
+    };
+  };
+  return {
+    scene,
+    target,
+    lab: undefined,
+    atlas: {
+      report,
+      dispose() {
+        ctrl.abort();
+        observer.disconnect();
+      },
+    },
+  };
+}
