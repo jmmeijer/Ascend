@@ -12,14 +12,38 @@ const list = panel.querySelector("dl")!;
 const resolution = (x: number, y: number) => x + " × " + y;
 
 export function diagnostics(getSession: () => Session | undefined) {
+  const run = panel.querySelector<HTMLButtonElement>("#run")!;
+  const csv = panel.querySelector<HTMLButtonElement>("#csv")!;
+  const result = panel.querySelector<HTMLElement>("#result")!;
+  run.onclick = async () => {
+    const job = getSession()?.compute.run();
+    refresh();
+    await job;
+    if (panel.open) refresh();
+  };
+  csv.onclick = () => {
+    const data = getSession()?.compute.result.csv;
+    if (!data) return;
+    const link = document.createElement("a");
+    link.download = "Ascend-F04-" + import.meta.env.VITE_ASCEND_BUILD + ".csv";
+    link.href = URL.createObjectURL(new Blob([data], { type: "text/csv" }));
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
   let timer: number | undefined;
   const cells = new Map<string, HTMLElement>();
   function refresh() {
     const session = getSession();
     const frame = session?.stats();
     const sample = frame?.sample;
+    const check = session?.compute.result;
+    const status = check?.status ?? "Waiting for renderer";
+    if (result.textContent !== status) result.textContent = status;
+    run.hidden = !session?.compute.available && status !== "Running…";
+    run.disabled = !session?.compute.available;
+    csv.hidden = !check?.csv;
     const rows: Record<string, string> = {
-      Build: "M03 · " + import.meta.env.VITE_ASCEND_BUILD,
+      Build: "M04 · " + import.meta.env.VITE_ASCEND_BUILD,
       Renderer: session?.backend ?? "Inactive",
       WebGPU: webGPU,
       GPU: session?.gpu || "Unavailable",
@@ -36,8 +60,17 @@ export function diagnostics(getSession: () => Session | undefined) {
       "Viewport (CSS px)": resolution(innerWidth, innerHeight),
       "Render (px)": frame ? resolution(frame.width, frame.height) : "—",
       "Pixel ratio": String(devicePixelRatio),
+      "Meshes / materials / textures": frame?.resources ?? "Unavailable",
       ...session?.lab?.report(),
+      ...check?.timings,
     };
+    for (const [key, cell] of cells) {
+      if (!(key in rows)) {
+        cell.previousElementSibling?.remove();
+        cell.remove();
+        cells.delete(key);
+      }
+    }
     for (const [key, value] of Object.entries(rows)) {
       let cell = cells.get(key);
       if (!cell) {
@@ -49,7 +82,7 @@ export function diagnostics(getSession: () => Session | undefined) {
       }
       if (cell.textContent !== value) cell.textContent = value;
     }
-    return Object.entries(rows)
+    return Object.entries({ ...rows, "Compute check": status })
       .map(([k, v]) => k + ": " + v)
       .join("\n");
   }
@@ -59,6 +92,7 @@ export function diagnostics(getSession: () => Session | undefined) {
     manual.hidden = true;
     refresh();
     panel.showModal();
+    panel.scrollTop = 0;
     timer = window.setInterval(refresh, 500);
   };
   close.onclick = () => panel.close();

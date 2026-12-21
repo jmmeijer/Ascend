@@ -267,3 +267,28 @@ nav {
 .physics nav > * {
   padding: 0.68rem;
 }
+#probe {
+  border-block: 1px solid #38616c;
+  margin-top: 0.75rem;
+  padding: 0.8rem 0;
+}
+#result {
+  color: #9be6d6;
+  display: block;
+  overflow-wrap: anywhere;
+}
+#probe button {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.65rem;
+}
+#run:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.panel-top {
+  position: sticky;
+  top: -1rem;
+  background: #091e2b;
+  padding-block: 0.5rem;
+  z-index: 1;
+}
