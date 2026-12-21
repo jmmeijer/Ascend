@@ -31,7 +31,7 @@ Prove that a boulder can rest, fall and roll on editable ground anywhere on the 
 | ID | Milestone | Prerequisites | Size | What to demonstrate |
 | --- | --- | --- | --- | --- |
 | M05 | [Spherical topology](development/milestones/M05-spherical-topology.md) | M00 | Large | Compare normalised, equiangular, sigmoid and QSC grids. Test seams, brush area, inverse cost and an experimental minimap before selecting one versioned mapping. |
-| M06 | Planetary rendering | M01 M05 | Medium | Display both grid sizes with shared normals and bounds. Compare a stylised lighting and colour sample with the concept art. Build a lightweight globe and cached geography tiles. |
+| M06 | [Planetary rendering](development/milestones/M06-surface.md) | M01 M05 | Medium | Display both grid sizes with shared normals and bounds. Compare a stylised lighting and colour sample with the concept art. Build a lightweight globe and cached geography tiles. |
 | M07 | World navigation | M06 | Large | Grab, zoom, turn, tilt, focus and return across poles on mouse and touch. Recover a landmark without editing. Ship the adaptive minimap, footprint and Focus controls. Test MAP01–MAP03 and MAP05. Measure [moving-window](technical/planetary-map.md#local-map-for-gameplay) recenter spikes, seam picks and fallback. |
 | M08 | Planetary physics | M03 M06 | Large | Drop equal-size bodies of different masses on every hemisphere. Verify inward acceleration and resting clearance with B01. Measure sleep and wake behaviour under radial force. |
 | M09 | Dynamic collision geometry | M07 M08 | Very large | Edit support with a minimal test brush. Repeat B02–B04 using reloadable fixed geometry and injected replacement failures. Check map invalidation on committed and rejected edits. |
