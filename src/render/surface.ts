@@ -212,6 +212,7 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     vertices.colors = data.colors;
     vertices.indices = data.indices;
     vertices.applyToMesh(target, true);
+    target.setVerticesData("landHeight", data.heights, true, 1);
     target.refreshBoundingInfo();
     const submitted = performance.now();
     preview = tilePreview(el("tileFaces"), Number(input("detail").value));
@@ -219,7 +220,8 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     const vertexBytes =
       data.positions.byteLength +
       data.normals.byteLength +
-      data.colors.byteLength;
+      data.colors.byteLength +
+      data.heights.byteLength;
     metrics = {
       "Terrain chunks": String(data.chunks.length),
       "Geography RGBA bytes": String(
@@ -259,6 +261,28 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     material.wireframe = false;
     show(villageView(), 36);
   });
+  function inspect(location: "coast" | "ridge") {
+    const direction =
+      location === "coast"
+        ? new Vector3(-0.27, 0.16, -0.94947354)
+        : new Vector3(0.16, 0.1, -0.9820387);
+    input("wire").checked = material.wireframe = false;
+    input("grass").value = "terrain";
+    slider.value = "42";
+    show(
+      Quaternion.FromUnitVectorsToRef(
+        direction.normalize(),
+        new Vector3(0, 0, -1),
+        Quaternion.Identity(),
+      ),
+      32,
+    );
+  }
+  for (const name of ["coast", "ridge"] as const) {
+    on(name, "click", () => inspect(name));
+    if (!saved && new URLSearchParams(location.search).get("view") === name)
+      inspect(name);
+  }
   on("tilt", "click", () => {
     if (Number(slider.value) > 0) {
       previousTilt = Number(slider.value);

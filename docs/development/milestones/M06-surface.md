@@ -20,9 +20,15 @@ Each cell caches the colour at its triangle diagonal midpoint. Elevation and ver
 
 Compare **Patch vertex bytes** with **Full vertex bytes** in Diagnostics. CPU generation includes updating the cached pixels. Submission measures CPU time issuing terrain buffer updates and refreshing bounds. Neither includes GPU completion, thumbnail display or camp placement. Cache sizes exclude mesh, canvas and browser overhead. The M05 map still uses its own synthetic sampler. Integration with the navigation inset remains open.
 
+## Coastal and upland materials
+
+Open [Coast](https://jmmeijer.github.io/Ascend/?lab=surface&view=coast) or [Ridge](https://jmmeijer.github.io/Ascend/?lab=surface&view=ridge). Both presets select Terrain at 32× and 42° tilt. Switch to Relief for the previous rendering at the same pose. Try Dawn and Dusk, then raise and undo land at the shore.
+
+Terrain blends the Relief meadow with wet and dry sand, a static foam line and faceted stone. These are procedural shading effects. The foam marks an approximate contour and has no water simulation. A signed elevation float per vertex follows the existing patch uploads and adds four bytes per vertex. Height comes from the same synthetic landscape on the smooth reference. Surface shading leaves the tile cache and collision unchanged. Compare frame times with Relief on a phone before choosing a default.
+
 ## Grass comparison
 
-Open [Village with Painterly grass](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=painterly). Switch the top selector without moving the camera or changing the sun. The `grass` query accepts six values.
+Open [Village with Painterly grass](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=painterly). Switch the top selector without moving the camera or changing the sun. The `grass` query accepts seven values.
 
 - `current` keeps the original vertex colours and is the default.
 - `natural` blends in [Meshy Spring Grass](https://www.meshy.ai/nl/textures/grass/spring-grass) (CC0, base colour only, resized to 512 × 512 WebP as `public/grass/spring.webp`).
@@ -30,6 +36,7 @@ Open [Village with Painterly grass](https://jmmeijer.github.io/Ascend/?lab=surfa
 - `painterly` uses an original AI-generated meadow with clover and broad brushstrokes (`public/grass/painted.webp`, 512 × 512 WebP, mirrored repeat). At full coverage the painted texture contributes 56% and the terrain palette contributes 44%. A gentle distortion in planet coordinates breaks up the mirrored pattern as you pan.
 - [Fine](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=fine) doubles the painted repeat frequency from 38 to 76, halving the size of individual strokes.
 - [Relief](https://jmmeijer.github.io/Ascend/?lab=surface&view=village&grass=relief) adds bump lighting to Fine. It treats brightness as an approximate height and uses screen derivatives of height and world position to perturb the lighting normal. The effect fades in from 16× to 36×. It samples the same texture nine times per fragment instead of three while bump lighting is active. Check frame times on mobile. Painted highlights can suggest false ridges.
+- `terrain` uses elevation for the transitions described above.
 
 Compare Painterly → Fine at 36× and 96× to judge scale. Switch between Fine and Relief under the same sun to isolate depth. Turn the sun, then orbit slowly at a low angle to check for flicker. The silhouette, mesh, cached geography and collision stay unchanged.
 

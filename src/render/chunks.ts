@@ -6,7 +6,7 @@ import { faces } from "../world/sphere";
 
 type Surface = ReturnType<typeof buildSurface>;
 
-// One mesh, three dynamic vertex streams. No index replacement on a patch.
+// One mesh, four dynamic vertex streams. No index replacement on a patch.
 export function submitChunks(target: Mesh, data: Surface, owners: Set<Chunk>) {
   let bytes = 0;
   const geometry = target.geometry!;
@@ -24,6 +24,7 @@ export function submitChunks(target: Mesh, data: Surface, owners: Set<Chunk>) {
   for (const chunk of owners) {
     upload("position", data.positions, 3, chunk);
     upload("normal", data.normals, 3, chunk);
+    upload("landHeight", data.heights, 1, chunk);
     upload("color", data.colors, 4, chunk);
   }
   // Conservative bounds without reading back partially updated GPU buffers.

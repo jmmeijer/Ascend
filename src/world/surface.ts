@@ -22,6 +22,7 @@ export function buildSurface(n: number, raised: boolean) {
   const count = 6 * n * n + 2,
     side = n + 1;
   const positions = new Float32Array(count * 3),
+    heights = new Float32Array(count),
     colors = new Float32Array(count * 4),
     normals = new Float32Array(count * 3),
     indices = new Uint32Array(36 * n * n);
@@ -45,6 +46,7 @@ export function buildSurface(n: number, raised: boolean) {
     const [x, y, z] = direction("QSC", f, (2 * i) / n - 1, (2 * j) / n - 1);
     const h = relief(x, y, z),
       height = h + lift * Math.max(0.25, 1.15 - h);
+    heights[k] = height;
     const low = colour(x, y, z, height - 0.045),
       mid = colour(x, y, z, height),
       high = colour(x, y, z, height + 0.045);
@@ -246,6 +248,7 @@ export function buildSurface(n: number, raised: boolean) {
     positions,
     indices,
     colors,
+    heights,
     normals,
     chunks,
     togglePatch,
