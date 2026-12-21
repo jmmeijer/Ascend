@@ -1,10 +1,16 @@
 <div id="stage">
   <div id="planet"></div>
+  <button id="expandView" aria-pressed="false">Expand</button>
   <div id="turns">
     <button id="left" aria-label="Turn left">←</button>
     <button id="right" aria-label="Turn right">→</button>
   </div>
+  <div id="near">
+    <button id="village">Village</button
+    ><button id="tilt" aria-pressed="true">Tilt</button>
+  </div>
   <div id="zoom">
+    <span id="magnification"></span>
     <button id="plus" aria-label="Zoom in">+</button>
     <button id="minus" aria-label="Zoom out">−</button>
   </div>
@@ -41,5 +47,7 @@
     <button id="edge">Edge</button><button id="corner">Corner</button
     ><button id="reset">Reset view</button>
   </div>
-  <small id="surfaceHint">Drag to turn · Pinch to zoom</small>
+  <small id="surfaceHint"
+    >Drag to turn · Pinch to zoom · Village is a scale preview</small
+  >
 </aside>

@@ -8,6 +8,8 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import { groundRadius } from "../world/ground";
+import { placeHamlet, villageView, site } from "./hamlet";
 import { buildSurface } from "../world/surface";
 import type { GeometryView } from "./geometry";
 
@@ -21,20 +23,53 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   const material = new StandardMaterial("ocean and land", scene);
   material.specularColor = Color3.Black();
   target.material = material;
+  const village = new Mesh("Scale preview", scene);
+  village.parent = target;
+  const paint = new StandardMaterial("Painted village", scene);
+  paint.specularColor = Color3.Black();
+  paint.backFaceCulling = false;
+  paint.ambientColor = Color3.White();
+  scene.ambientColor = new Color3(0.16, 0.14, 0.12);
+  village.material = paint;
   const light = new HemisphericLight("sun", Vector3.Up(), scene);
   const ctrl = new AbortController();
   const el = (id: string) => document.getElementById(id)!;
   const input = (id: string) => el(id) as HTMLInputElement;
   const on = (id: string, event: string, fn: () => void) =>
     el(id).addEventListener(event, fn, { signal: ctrl.signal });
-  let view = saved?.view ?? Quaternion.Identity(),
-    zoom = saved?.zoom ?? 1;
+  const startVillage =
+    new URLSearchParams(location.search).get("view") === "village";
+  let view =
+      saved?.view ?? (startVillage ? villageView() : Quaternion.Identity()),
+    zoom = saved?.zoom ?? (startVillage ? 36 : 1);
+  let surface: ReturnType<typeof buildSurface>;
+  let pitch = 0;
+  camera.minZ = 0.05;
+  camera.maxZ = 6;
   function show(q: Quaternion, z = zoom) {
     target.rotationQuaternion = view = q.normalize();
-    zoom = Math.min(6, Math.max(1, z));
+    zoom = Math.min(96, Math.max(1, z));
+    const tilted = el("tilt").getAttribute("aria-pressed") === "true";
+    const t = Math.max(0, Math.min(1, (zoom - 6) / 18));
+    pitch = tilted ? (t * t * (3 - 2 * t) * Math.PI) / 4 : 0;
+    const axis = new Vector3(0, 0, -1).rotateByQuaternionToRef(
+      view.conjugate(),
+      new Vector3(),
+    );
+    const radius = groundRadius(surface, [axis.x, axis.y, axis.z]);
+    camera.position.set(0, -2 * Math.sin(pitch), -radius - 2 * Math.cos(pitch));
+    camera.setTarget(new Vector3(0, 0, -radius));
+    village.setEnabled(
+      zoom >= 8 && !material.wireframe && axis.dot(site) > 0.85,
+    );
+    el("magnification").textContent = Number(zoom.toFixed(1)) + "×";
     const b = 1.18 / zoom;
-    camera.orthoLeft = camera.orthoBottom = -b;
-    camera.orthoRight = camera.orthoTop = b;
+    const aspect =
+      engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+    camera.orthoRight = b * Math.max(1, aspect);
+    camera.orthoTop = b / Math.min(1, aspect);
+    camera.orthoLeft = -camera.orthoRight;
+    camera.orthoBottom = -camera.orthoTop;
   }
   function turn(x: number, y: number) {
     show(Quaternion.RotationYawPitchRoll(-x, -y, 0).multiply(view));
@@ -54,10 +89,10 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   let peak = 1;
   function rebuild() {
     const start = performance.now();
-    const data = buildSurface(
+    const data = (surface = buildSurface(
       Number(input("detail").value),
       input("raised").checked,
-    );
+    ));
     peak = data.peak;
     const vertices = new VertexData();
     vertices.positions = data.positions;
@@ -66,6 +101,8 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     vertices.indices = data.indices;
     vertices.applyToMesh(target);
     target.refreshBoundingInfo();
+    placeHamlet(village, data);
+    show(view);
     el("buildTime").textContent =
       (performance.now() - start).toFixed(1) + " ms";
     el("vertices").textContent = (data.positions.length / 3).toLocaleString(
@@ -77,19 +114,36 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   }
   function wire() {
     material.wireframe = input("wire").checked;
+    show(view);
   }
   rebuild();
   lighting();
   wire();
-  show(view);
+  on("village", "click", () => {
+    input("wire").checked = false;
+    material.wireframe = false;
+    show(villageView(), 36);
+  });
+  on("tilt", "click", () => {
+    const btn = el("tilt");
+    btn.setAttribute(
+      "aria-pressed",
+      String(btn.getAttribute("aria-pressed") !== "true"),
+    );
+    show(view);
+  });
   on("detail", "change", rebuild);
   on("raised", "change", rebuild);
   on("wire", "change", wire);
   on("sun", "change", lighting);
   on("plus", "click", () => show(view, zoom * 1.4));
   on("minus", "click", () => show(view, zoom / 1.4));
-  on("left", "click", () => turn(-Math.PI / 8, 0));
-  on("right", "click", () => turn(Math.PI / 8, 0));
+  function step(a: number) {
+    if (zoom < 8) turn(a, 0);
+    else show(Quaternion.RotationAxis(Vector3.Forward(), a).multiply(view));
+  }
+  on("left", "click", () => step(-Math.PI / 8));
+  on("right", "click", () => step(Math.PI / 8));
   on("reset", "click", () => show(Quaternion.Identity(), 1));
   for (const id of ["edge", "corner"])
     on(id, "click", () => {
@@ -104,6 +158,29 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
       );
     });
   const canvas = engine.getRenderingCanvas() as HTMLCanvasElement;
+  function expand(active: boolean) {
+    el("stage").classList.toggle("expanded", active);
+    el("expandView").setAttribute("aria-pressed", String(active));
+    el("expandView").textContent = active ? "Exit" : "Expand";
+    engine.resize();
+    show(view);
+  }
+  on("expandView", "click", () =>
+    expand(!el("stage").classList.contains("expanded")),
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (
+        e.key === "Escape" &&
+        el("stage").classList.contains("expanded") &&
+        !document.querySelector("dialog[open]")
+      )
+        expand(false);
+    },
+    { signal: ctrl.signal },
+  );
+  const resize = engine.onResizeObservable.add(() => show(view));
   const fingers = new Map<number, PointerEvent>();
   const distance = () => {
     const [a, b] = Array.from(fingers.values());
@@ -132,10 +209,11 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
         fingers.set(e.pointerId, e);
         show(view, (zoom * distance()) / old);
       } else {
-        const scale = 2.36 / (canvas.clientWidth * zoom);
+        const scale =
+          2.36 / (Math.min(canvas.clientWidth, canvas.clientHeight) * zoom);
         turn(
           (e.clientX - prev.clientX) * scale,
-          (e.clientY - prev.clientY) * scale,
+          ((e.clientY - prev.clientY) * scale) / Math.cos(pitch),
         );
         fingers.set(e.pointerId, e);
       }
@@ -169,6 +247,7 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
         Sunlight: input("sun").value,
         Wireframe: material.wireframe ? "On" : "Off",
         Zoom: zoom.toFixed(2),
+        "Tilt degrees": ((pitch * 180) / Math.PI).toFixed(1),
       }),
       snapshot: (): GeometryView => ({
         view,
@@ -176,7 +255,10 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
         inset: Quaternion.Identity(),
         pin: [0, 0, -1],
       }),
-      dispose: () => ctrl.abort(),
+      dispose: () => {
+        engine.onResizeObservable.remove(resize);
+        ctrl.abort();
+      },
     },
   };
 }

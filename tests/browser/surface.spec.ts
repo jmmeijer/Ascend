@@ -40,3 +40,36 @@ for (const forced of [true, false])
       expect(errors).toEqual([]);
     },
   );
+
+test("village view zooms, tilts and expands without losing focus", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 411, height: 781 });
+  await page.goto("./?lab=surface&view=village&backend=webgl2");
+  await expect(page.getByRole("status")).toHaveAttribute(
+    "data-state",
+    "ready",
+    { timeout: 30000 },
+  );
+  const zoom = page.locator("#magnification");
+  await expect(zoom).toHaveText("36×");
+  await page.locator("#expandView").click();
+  await expect(page.locator("#stage")).toHaveCSS("height", "781px");
+  await page.locator("#right").click();
+  for (let i = 0; i < 3; i++) await page.locator("#plus").click();
+  await expect(zoom).toHaveText("96×");
+  await page.locator("#tilt").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#expandView")).toHaveText("Expand");
+  await page.locator("#inspect").click();
+  await expect(page.locator("dl")).toContainText("Tilt degrees0.0");
+  await page.locator("#close").click();
+  await page.locator("#reset").click();
+  await expect(zoom).toHaveText("1×");
+  await page.locator("#village").click();
+  await expect(zoom).toHaveText("36×");
+  expect(errors).toEqual([]);
+});
