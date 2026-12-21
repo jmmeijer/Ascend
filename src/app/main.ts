@@ -6,11 +6,20 @@ import type { DropSnapshot } from "../physics/drop";
 import "./style.css";
 import "./geometry.css";
 import markup from "./geometry.html?raw";
-const geometry = new URL(location.href).searchParams.get("lab") === "geometry";
+const params = new URL(location.href).searchParams;
+const geometry = params.get("lab") === "geometry";
+const trial = params.get("trial");
+const mapTrial = trial === "cached" || trial === "direct";
 if (geometry) {
   document.body.classList.add("geometry");
   document.title = "Ascend · Geometry lab";
   document.querySelector("section")!.innerHTML = markup;
+  if (mapTrial) {
+    document.querySelector<HTMLSelectElement>("#size")!.value = "256";
+    document.querySelector<HTMLSelectElement>("#view")!.value = "Local";
+    document.querySelector<HTMLSelectElement>("#sampler")!.value =
+      trial === "cached" ? "Cached" : "Direct";
+  }
   document
     .querySelector("footer")!
     .insertAdjacentHTML("beforeend", '<a id="lab" href="./">Aethea</a>');
@@ -184,7 +193,9 @@ if (forceGL) {
 
 if (geometry) {
   link.href = forceGL ? "?backend=webgl2" : "./";
-  mode.href = forceGL ? "?lab=geometry" : "?lab=geometry&backend=webgl2";
+  mode.href =
+    (forceGL ? "?lab=geometry" : "?lab=geometry&backend=webgl2") +
+    (mapTrial ? "&trial=" + trial : "");
 } else if (forceGL)
   document.querySelector<HTMLAnchorElement>("#geometry")!.href =
     "?lab=geometry&backend=webgl2";

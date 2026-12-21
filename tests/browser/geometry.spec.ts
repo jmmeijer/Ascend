@@ -43,6 +43,11 @@ for (const forced of [false, true])
         await expect(page.locator("#ratio")).toHaveText(ratio);
       }
       expect(await pin()).toBe(before);
+      await page.locator("#sampler").selectOption("Cached");
+      await expect(page.locator("#cacheNote")).toContainText("Ready", {
+        timeout: 15000,
+      });
+      await expect(pin()).resolves.toBe(before);
       await page.locator("#heat").check();
       await page.locator("#mapSize").click();
       await page.locator("#measure").click();
@@ -53,12 +58,15 @@ for (const forced of [false, true])
       await page.locator("#saveTrial").click();
       const file = await pending;
       const result = JSON.parse(await readFile(await file.path(), "utf8"));
+      expect(result.summary["Map terrain"]).toBe("Cached");
+      expect(result.summary["Cache bytes"]).toBe("1585176");
       expect(result.samplesMs.Scattered).toHaveLength(15);
       expect(result.backend).toBe(backend);
       expect(result.summary.Projection).toBe("QSC");
       expect(result.summary["Pin direction"]).toBe(before);
       await page.locator("#view").selectOption("Off");
       await expect(page.locator("#map")).toBeHidden();
+      await expect(page.locator("#sampling")).toBeHidden();
       await page.locator("#size").selectOption("256");
       await expect(page.locator("#rms")).toHaveText("0.041%");
       await expect(surface).toBeVisible();
@@ -116,10 +124,13 @@ test("geometry waits for foreground after context loss and keeps the selected lo
   page,
 }) => {
   test.setTimeout(60000);
-  await page.goto("./?lab=geometry&backend=webgl2");
+  await page.goto("./?lab=geometry&backend=webgl2&trial=cached");
   const status = page.getByRole("status");
   await expect(status).toHaveText("WebGL 2", { timeout: 20000 });
-  await page.locator("#size").selectOption("256");
+  await expect(page.locator("#view")).toHaveValue("Local");
+  await expect(page.locator("#cacheNote")).toContainText("Ready", {
+    timeout: 15000,
+  });
   await page.getByText("Corner", { exact: true }).click();
   await page.locator("#plus").click();
   await page.locator("#inspect").click();
@@ -154,6 +165,9 @@ test("geometry waits for foreground after context loss and keeps the selected lo
   await expect(status).toHaveText("WebGL 2", { timeout: 20000 });
   await expect(page.locator("#planet canvas")).toHaveCount(1);
   await expect(page.locator("#size")).toHaveValue("256");
+  await expect(page.locator("#cacheNote")).toContainText("Ready", {
+    timeout: 15000,
+  });
   await page.locator("#inspect").click();
   await expect(pin).toHaveText(before);
   await expect(
@@ -176,6 +190,7 @@ test("rotation discards interruptions, restores the view and exports measured fr
     timeout: 20000,
   });
   await page.locator("#view").selectOption("Local");
+  await page.locator("#sampler").selectOption("Cached");
   const motion = page.locator("#motion"),
     note = page.locator("#benchText");
   await motion.click();
@@ -194,6 +209,7 @@ test("rotation discards interruptions, restores the view and exports measured fr
     await readFile(await (await pending).path(), "utf8"),
   );
   expect(result.kind).toBe("rotation");
+  expect(result.summary["Map terrain"]).toBe("Cached");
   expect(result.activeTriangles).toBe(6 * 128 * 128 * 2);
   await expect(page.locator("#wakeHint")).toBeHidden();
   expect(parseFloat(result.summary["Motion duration"])).toBeGreaterThanOrEqual(
@@ -269,4 +285,24 @@ test("rotation permits wake taps, handles wake lock denial and releases late gra
   await motion.click();
   await expect(page.locator("body")).toHaveAttribute("data-released", "3");
   await expect(page.locator("#stage")).toHaveJSProperty("inert", false);
+});
+
+test("unavailable worker restores direct sampling and leaves tests usable", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "Worker", { value: undefined }),
+  );
+  await page.goto("./?lab=geometry&backend=webgl2&trial=direct");
+  await expect(page.getByRole("status")).toHaveText("WebGL 2", {
+    timeout: 20000,
+  });
+  await expect(page.locator("#view")).toHaveValue("Local");
+  await expect(page.locator("#size")).toHaveValue("256");
+  await expect(page.locator("#sampler")).toHaveValue("Direct");
+  await page.locator("#sampler").selectOption("Cached");
+  await expect(page.locator("#cacheNote")).toContainText("using Direct");
+  await expect(page.locator("#sampler")).toHaveValue("Direct");
+  await expect(page.locator("#measure")).toBeEnabled();
+  await expect(page.locator("#motion")).toBeEnabled();
 });

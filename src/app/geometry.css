@@ -226,3 +226,15 @@
 .geometry #benchText {
   overflow-wrap: anywhere;
 }
+
+#sampling {
+  margin-top: 0.55rem;
+  align-items: center;
+}
+#sampling[hidden] {
+  display: none;
+}
+.geometry aside #cacheNote {
+  margin: 0;
+  line-height: 1.35;
+}

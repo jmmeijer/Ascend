@@ -33,6 +33,19 @@ Open [the geometry lab](https://jmmeijer.github.io/Ascend/?lab=geometry) in auto
 - Fixtures test unit and seam agreement within 1e-10, area within 5e-10 steradians of 4π, four off-grid PROJ 9.8.1 samples within 1e-12 radians, and centre-sampled 15° cap error below 2.5% at both resolutions. Run `npm test` and `npm run build && npm run test:browser`. Browser tests exercise selection, map modes, projection changes and export.
 - Further physical phone and laptop traces, sustained motion trials, production terrain picking and final mapping approval remain outstanding. This inset uses synthetic geography and a reference sphere. M06–M07 cover production surfaces, detailed interaction and accessibility. M09–M13 verify live updates.
 
+### Direct and cached terrain
+
+| Renderer | Direct reference | Cached experiment |
+| --- | --- | --- |
+| Automatic | [Direct](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=direct) | [Cached](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached) |
+| Forced WebGL 2 | [Direct](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=direct&backend=webgl2) | [Cached](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&backend=webgl2) |
+
+Both presets start at QSC 256², Local 192, zoom 1, default pin and orientation, 15° brush, Grid and Faces on. Confirm the renderer in Diagnostics. The standard lab starts with Direct. Both paths use the same camera transforms, footprint, marker and picking code.
+
+1. Choose Cached. Wait for **Ready**, then run **Test rotation · 60 s**. Save the JSON. Switch **Map terrain** to Direct without moving the view, repeat and save again. Alternate order on subsequent pairs. Match the build, renderer and viewport.
+2. Check the exported **Map terrain** field. A blocked or failed worker reverts to Direct. Record failed builds separately. **Cache ready** measures elapsed time from request through worker startup, generation and transfer. **Cache bytes** covers the extra retained height array. **Inset buffers** covers the existing pixel directions and image.
+3. Compare Motion raster and Motion overlay medians and p95 alongside frame p95, p99 and stalls. Raster is part of overlay. Check coastlines, rims, face edges and corners at both inset sizes. Repeat after renderer recovery. The [promotion criteria](../../technical/planetary-map.md#local-minimap-experiment) still apply.
+
 ### Continuous rotation
 
 Use **Test rotation · 60 s** for a reproducible camera sweep. The first two seconds warm up the view. The camera then turns at 12° per second for 60 measured seconds and returns to the original orientation. Local follows the camera and recomputes the terrain raster each frame. Globe keeps its own orientation and reuses the terrain while updating the footprint. Off isolates the main viewport. The map reuses one pixel-direction table and image for its active size (28 bytes per pixel, about 1 MiB at 192 and 2.73 MiB at 320). Projected grid paths are reused for a fixed view. Inset buffers are reported separately from grid arrays. Browser-managed path, surface and GPU allocations are outside these counters.
