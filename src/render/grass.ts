@@ -12,6 +12,8 @@ class GrassLayer extends MaterialPluginBase {
   amount = 0;
   stylise = 0;
   warp = 0;
+  frequency = 38;
+  relief = 0;
   constructor(material: StandardMaterial) {
     super(material, "Meadow", 210, {}, true, true);
   }
@@ -22,16 +24,22 @@ class GrassLayer extends MaterialPluginBase {
     names.push("meadowMap");
   }
   getUniforms() {
-    return { ubo: [{ name: "meadowParams", size: 4, type: "vec4" }] };
+    return {
+      ubo: [
+        { name: "meadowParams", size: 4, type: "vec4" },
+        { name: "meadowHeight", size: 1, type: "float" },
+      ],
+    };
   }
   bindForSubMesh(buffer: UniformBuffer) {
     buffer.updateFloat4(
       "meadowParams",
       this.amount,
       this.stylise,
-      38,
+      this.frequency,
       this.warp,
     );
+    buffer.updateFloat("meadowHeight", this.relief);
     if (this.image) buffer.setTexture("meadowMap", this.image);
   }
   getCustomCode(
@@ -50,12 +58,16 @@ class GrassLayer extends MaterialPluginBase {
       rgba = gpu ? "vec4f" : "vec4";
     const declare = gpu ? "let" : "vec3",
       scalar = gpu ? "let" : "float";
-    const tex = (uv: string) =>
-      gpu
-        ? "textureSampleBias(meadowMap,meadowMapSampler,meadowP." +
-          uv +
-          ",meadowBias).rgb"
-        : "texture2D(meadowMap,meadowP." + uv + ",meadowBias).rgb";
+    const dx = gpu ? "dpdx" : "dFdx",
+      dy = gpu ? "dpdy" : "dFdy";
+    const world = gpu ? "fragmentInputs.vPositionW" : "vPositionW";
+    const sample = (point: string) => {
+      const tex = (uv: string) =>
+        gpu
+          ? `textureSampleBias(meadowMap,meadowMapSampler,${point}.${uv},meadowBias).rgb`
+          : `texture2D(meadowMap,${point}.${uv},meadowBias).rgb`;
+      return `meadowW.x * ${tex("zy")} + meadowW.y * ${tex("xz")} + meadowW.z * ${tex("xy")}`;
+    };
     return {
       CUSTOM_FRAGMENT_DEFINITIONS:
         varying +
@@ -71,9 +83,28 @@ class GrassLayer extends MaterialPluginBase {
         // Bend the painted repeat in planet space, keeping projection weights radial.
         ${declare} meadowP = meadowPoint + meadowSettings.w * sin(meadowPoint.yzx * 2.3 + meadowPoint.zxy * 1.7);
         ${scalar} meadowBias = 1.15 * meadowSettings.y;
-        ${declare} meadowSample = meadowW.x * ${tex("zy")} + meadowW.y * ${tex("xz")} + meadowW.z * ${tex("xy")};
+        ${declare} meadowSample = ${sample("meadowP")};
         ${scalar} meadowMask = smoothstep(0.035,0.16,baseColor.g-max(baseColor.r,baseColor.b));
         ${scalar} meadowTone = dot(meadowSample,${vec}(0.27,0.63,0.10));
+        // Surface gradient of a proxy height field in world space. Keep the
+        // biome mask outside the derivatives to avoid ridges along the coast.
+        ${scalar} meadowDepth = ${gpu ? "uniforms." : ""}meadowHeight;
+        if (meadowDepth > 0.0) {
+          ${declare} meadowDx = ${dx}(${world});
+          ${declare} meadowDy = ${dy}(${world});
+          ${declare} meadowR1 = cross(meadowDy, normalW);
+          ${declare} meadowR2 = cross(normalW, meadowDx);
+          ${scalar} meadowDet = dot(meadowDx, meadowR1);
+          // Sample one pixel ahead per axis. Differentiating the colour
+          // directly would share one slope between adjacent pixels.
+          ${declare} meadowPX = meadowP + ${dx}(meadowP);
+          ${declare} meadowPY = meadowP + ${dy}(meadowP);
+          ${scalar} meadowHX = dot(${sample("meadowPX")},${vec}(0.27,0.63,0.10));
+          ${scalar} meadowHY = dot(${sample("meadowPY")},${vec}(0.27,0.63,0.10));
+          ${declare} meadowSlope = ((meadowHX - meadowTone) * meadowR1 + (meadowHY - meadowTone) * meadowR2)
+            * (sign(meadowDet) * meadowDepth / max(abs(meadowDet), 1.0e-12));
+          normalW = normalize(normalW - meadowMask * meadowSlope / (1.0 + 2.5 * length(meadowSlope)));
+        }
         ${scalar} meadowBands = smoothstep(0.33,0.42,meadowTone) + smoothstep(0.45,0.56,meadowTone);
         ${declare} meadowPaint = baseColor.rgb * (0.73 + 0.26 * meadowBands) + ${vec}(0.035,0.021,0.0);
         ${declare} meadowTint = mix(meadowSample,meadowPaint,meadowSettings.y);
@@ -81,6 +112,10 @@ class GrassLayer extends MaterialPluginBase {
       `,
     };
   }
+}
+
+function grassFile(mode: string) {
+  return ["painterly", "fine", "relief"].includes(mode) ? "painted" : "spring";
 }
 
 export function grassTrial(
@@ -100,7 +135,7 @@ export function grassTrial(
   function refresh(zoom = scale) {
     scale = zoom;
     const mode = select.value;
-    const file = mode === "painterly" ? "painted" : "spring";
+    const file = grassFile(mode);
     function original(message: string) {
       if (mesh.material !== plain) mesh.material = plain;
       if (note.textContent !== message) note.textContent = message;
@@ -127,10 +162,7 @@ export function grassTrial(
         () => {
           if (signal.aborted) return;
           images.delete(file);
-          if (
-            select.value !== "current" &&
-            (select.value === "painterly") === (file === "painted")
-          ) {
+          if (select.value !== "current" && grassFile(select.value) === file) {
             select.value = "current";
             mesh.material = plain;
             note.textContent = "Grass unavailable. Showing original colours.";
@@ -154,7 +186,12 @@ export function grassTrial(
     layer!.stylise = mode === "stylised" ? 1 : 0;
     // Keep roughly two thirds of the original brush contrast. The remaining
     // colour comes from the same terrain palette used by Stylised.
-    const painted = mode === "painterly";
+    const painted = file === "painted";
+    layer!.frequency = mode === "fine" || mode === "relief" ? 76 : 38;
+    layer!.relief =
+      mode === "relief"
+        ? 0.00038 * Math.min(1, Math.max(0, (zoom - 16) / 20))
+        : 0;
     layer!.warp = painted ? 0.055 : 0;
     layer!.amount = (painted ? 0.56 : 0.84) * Math.min(1, (zoom - 6) / 17);
     if (note.textContent) note.textContent = "";

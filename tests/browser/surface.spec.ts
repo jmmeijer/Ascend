@@ -200,7 +200,14 @@ for (const forced of [true, false]) {
         page.screenshot({ clip: { x: 165, y: 315, width: 78, height: 52 } });
       let previous = await ground();
       expect(requests).toEqual([]);
-      for (const mode of ["natural", "stylised", "painterly", "current"]) {
+      for (const mode of [
+        "natural",
+        "stylised",
+        "painterly",
+        "fine",
+        "relief",
+        "current",
+      ]) {
         await grass.selectOption(mode);
         await expect(page.locator("#grassNote")).toHaveText("");
         await expect(grass).toHaveValue(mode);
