@@ -1,13 +1,14 @@
 <div id="stage">
   <div id="planet"></div>
   <button id="expandView" aria-pressed="false">Expand</button>
-  <select id="grass" aria-label="Grass material">
+  <select id="grass" aria-label="Surface material">
     <option value="current">Current</option>
     <option value="natural">Natural</option>
     <option value="stylised">Stylised</option>
     <option value="painterly">Painterly</option>
     <option value="fine">Fine</option>
     <option value="relief">Relief</option>
+    <option value="terrain">Terrain</option>
   </select>
   <small id="grassNote" aria-live="polite"></small>
   <div id="turns">
@@ -45,6 +46,9 @@
   <div class="switches">
     <button id="edge">Edge</button><button id="corner">Corner</button
     ><button id="reset">Reset view</button>
+  </div>
+  <div class="switches">
+    <button id="coast">Coast</button><button id="ridge">Ridge</button>
   </div>
   <div id="tileFaces" aria-label="Cached terrain by cube face"></div>
   <div class="fields">

@@ -14,6 +14,10 @@ class GrassLayer extends MaterialPluginBase {
   warp = 0;
   frequency = 38;
   relief = 0;
+  terrain = 0;
+  getAttributes(attributes: string[]) {
+    attributes.push("landHeight");
+  }
   constructor(material: StandardMaterial) {
     super(material, "Meadow", 210, {}, true, true);
   }
@@ -27,6 +31,7 @@ class GrassLayer extends MaterialPluginBase {
     return {
       ubo: [
         { name: "meadowParams", size: 4, type: "vec4" },
+        { name: "terrainBlend", size: 1, type: "float" },
         { name: "meadowHeight", size: 1, type: "float" },
       ],
     };
@@ -39,6 +44,7 @@ class GrassLayer extends MaterialPluginBase {
       this.frequency,
       this.warp,
     );
+    buffer.updateFloat("terrainBlend", this.terrain);
     buffer.updateFloat("meadowHeight", this.relief);
     if (this.image) buffer.setTexture("meadowMap", this.image);
   }
@@ -47,12 +53,17 @@ class GrassLayer extends MaterialPluginBase {
     language = ShaderLanguage.GLSL,
   ): Record<string, string> {
     const gpu = language === ShaderLanguage.WGSL;
-    const varying = gpu ? "varying vMeadow: vec3f;" : "varying vec3 vMeadow;";
+    const varying = gpu ? "varying vMeadow: vec4f;" : "varying vec4 vMeadow;";
     if (stage === "vertex")
       return {
-        CUSTOM_VERTEX_DEFINITIONS: varying,
-        CUSTOM_VERTEX_UPDATE_POSITION:
-          (gpu ? "vertexOutputs." : "") + "vMeadow = positionUpdated;",
+        CUSTOM_VERTEX_DEFINITIONS:
+          varying +
+          (gpu
+            ? "\nattribute landHeight: f32;"
+            : "\nattribute float landHeight;"),
+        CUSTOM_VERTEX_UPDATE_POSITION: gpu
+          ? "vertexOutputs.vMeadow = vec4f(positionUpdated,vertexInputs.landHeight);"
+          : "vMeadow = vec4(positionUpdated,landHeight);",
       };
     const vec = gpu ? "vec3f" : "vec3",
       rgba = gpu ? "vec4f" : "vec4";
@@ -77,15 +88,49 @@ class GrassLayer extends MaterialPluginBase {
           : "uniform sampler2D meadowMap;"),
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `
         ${gpu ? "let" : "vec4"} meadowSettings = ${gpu ? "uniforms." : ""}meadowParams;
-        ${declare} meadowPoint = normalize(${gpu ? "fragmentInputs." : ""}vMeadow) * meadowSettings.z;
+        ${declare} meadowPoint = normalize(${gpu ? "fragmentInputs." : ""}vMeadow.xyz) * meadowSettings.z;
         ${declare} meadowA = pow(abs(normalize(meadowPoint)),${vec}(6.0));
         ${declare} meadowW = meadowA / (meadowA.x + meadowA.y + meadowA.z);
         // Bend the painted repeat in planet space, keeping projection weights radial.
         ${declare} meadowP = meadowPoint + meadowSettings.w * sin(meadowPoint.yzx * 2.3 + meadowPoint.zxy * 1.7);
         ${scalar} meadowBias = 1.15 * meadowSettings.y;
         ${declare} meadowSample = ${sample("meadowP")};
-        ${scalar} meadowMask = smoothstep(0.035,0.16,baseColor.g-max(baseColor.r,baseColor.b));
+        ${gpu ? "var" : "float"} meadowMask = smoothstep(0.035,0.16,baseColor.g-max(baseColor.r,baseColor.b));
         ${scalar} meadowTone = dot(meadowSample,${vec}(0.27,0.63,0.10));
+        ${scalar} terrainMix = ${gpu ? "uniforms." : ""}terrainBlend;
+        ${gpu ? "var" : "float"} mineralHeight = 0.0;
+        ${gpu ? "var" : "float"} mineralMask = 0.0;
+        if (terrainMix > 0.0) {
+          ${declare} pLand = meadowPoint / meadowSettings.z;
+          ${scalar} elevation = ${gpu ? "fragmentInputs." : ""}vMeadow.w;
+          // Planet-local waves break up contour lines without a face UV seam.
+          ${declare} broad = sin(pLand * 187.0 + pLand.yzx * 239.0);
+          ${declare} grain = sin(pLand.zxy * 763.0 + pLand * 419.0 + broad * 2.4);
+          ${scalar} fleck = (meadowTone - 0.42) * 2.4;
+          ${scalar} variation = dot(broad,grain) * 0.24 + fleck;
+          ${scalar} coastH = elevation + variation * 0.012;
+          ${scalar} wet = smoothstep(-0.006,0.002,coastH);
+          ${scalar} turf = smoothstep(0.052,0.099,coastH + variation * 0.017);
+          ${scalar} stone = smoothstep(0.58,0.71,elevation + variation * 0.07);
+          ${scalar} snow = smoothstep(0.92,1.035,elevation);
+          ${scalar} strength = terrainMix * (1.0 - smoothstep(0.90,0.96,abs(pLand.y)));
+          ${scalar} ripple = sin(coastH * 224.0 + broad.x + grain.y * 0.35);
+          ${declare} beach = mix(${vec}(0.76,0.53,0.31),${vec}(1.0,0.855,0.56),smoothstep(0.0,0.034,coastH)) * (1.0 + variation * 0.095 + ripple * 0.025);
+          ${declare} sea = mix(baseColor.rgb,${vec}(0.24,0.79,0.74),smoothstep(-0.08,-0.014,coastH));
+          ${scalar} foam = 1.0 - smoothstep(0.0007,0.0055,abs(coastH + 0.006));
+          ${declare} shore = mix(mix(sea,${vec}(0.91,1.0,0.91),foam*0.86),beach,wet);
+          // Intersect three sets of tilted planes to form broken stone faces.
+          ${declare} planes = abs(fract(pLand * 123.0 + pLand.zxy * 61.0 + broad * 0.21 + grain * 0.041 + sin(pLand.yzx * 553.0 + pLand * 316.0) * 0.103) - ${vec}(0.5));
+          ${scalar} ridge = max(planes.x,max(planes.y,planes.z));
+          ${scalar} facet = 1.0 - smoothstep(0.27,0.51,ridge);
+          ${scalar} stratum = sin(elevation * 94.0 + broad.z * 1.6);
+          ${declare} crag = mix(${vec}(0.50,0.445,0.40),${vec}(0.65,0.57,0.48),facet) * (1.0 + fleck * 0.11 + stratum * 0.055 + broad.y * 0.065);
+          mineralHeight = mix(0.085 * ripple, 0.81 * facet + 0.18 * stratum, stone);
+          mineralMask = strength * (wet * (1.0 - turf) + stone * (1.0 - snow));
+          ${declare} land = mix(mix(shore,baseColor.rgb,turf),crag,stone);
+          baseColor = ${rgba}(mix(baseColor.rgb,land,strength*(1.0-snow)),baseColor.a);
+          meadowMask = mix(meadowMask,turf*(1.0-stone)*(1.0-snow),strength);
+        }
         // Surface gradient of a proxy height field in world space. Keep the
         // biome mask outside the derivatives to avoid ridges along the coast.
         ${scalar} meadowDepth = ${gpu ? "uniforms." : ""}meadowHeight;
@@ -103,7 +148,10 @@ class GrassLayer extends MaterialPluginBase {
           ${scalar} meadowHY = dot(${sample("meadowPY")},${vec}(0.27,0.63,0.10));
           ${declare} meadowSlope = ((meadowHX - meadowTone) * meadowR1 + (meadowHY - meadowTone) * meadowR2)
             * (sign(meadowDet) * meadowDepth / max(abs(meadowDet), 1.0e-12));
-          normalW = normalize(normalW - meadowMask * meadowSlope / (1.0 + 2.5 * length(meadowSlope)));
+          ${declare} mineralSlope = (${dx}(mineralHeight) * meadowR1 + ${dy}(mineralHeight) * meadowR2)
+            * (sign(meadowDet) * meadowDepth / max(abs(meadowDet), 1.0e-12));
+          normalW = normalize(normalW - meadowMask * meadowSlope / (1.0 + 2.5 * length(meadowSlope))
+            - mineralMask * mineralSlope / (1.0 + 2.5 * length(mineralSlope)));
         }
         ${scalar} meadowBands = smoothstep(0.33,0.42,meadowTone) + smoothstep(0.45,0.56,meadowTone);
         ${declare} meadowPaint = baseColor.rgb * (0.73 + 0.26 * meadowBands) + ${vec}(0.035,0.021,0.0);
@@ -115,7 +163,9 @@ class GrassLayer extends MaterialPluginBase {
 }
 
 function grassFile(mode: string) {
-  return ["painterly", "fine", "relief"].includes(mode) ? "painted" : "spring";
+  return ["painterly", "fine", "relief", "terrain"].includes(mode)
+    ? "painted"
+    : "spring";
 }
 
 export function grassTrial(
@@ -187,9 +237,12 @@ export function grassTrial(
     // Keep roughly two thirds of the original brush contrast. The remaining
     // colour comes from the same terrain palette used by Stylised.
     const painted = file === "painted";
-    layer!.frequency = mode === "fine" || mode === "relief" ? 76 : 38;
+    const terrain = mode === "terrain";
+    layer!.terrain = terrain ? Math.min(1, (zoom - 6) / 17) : 0;
+    layer!.frequency =
+      terrain || mode === "fine" || mode === "relief" ? 76 : 38;
     layer!.relief =
-      mode === "relief"
+      terrain || mode === "relief"
         ? 0.00038 * Math.min(1, Math.max(0, (zoom - 16) / 20))
         : 0;
     layer!.warp = painted ? 0.055 : 0;

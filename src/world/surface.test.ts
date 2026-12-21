@@ -54,6 +54,7 @@ it.each([32, 128, 256])(
     const s = buildSurface(n, true);
     expect(s.chunks.length).toBe(6 * (n / 32) ** 2);
     const positions = s.positions.slice(),
+      heights = s.heights.slice(),
       colors = s.colors.slice(),
       normals = s.normals.slice();
     const cache = s.chunks.map((c) => c.pixels.slice());
@@ -99,7 +100,9 @@ it.each([32, 128, 256])(
                 throw new Error("Stale geography");
           }
       }
+      expect(s.heights.some((v, i) => v !== heights[i])).toBe(true);
       s.togglePatch(unit(0, 0, 1));
+      expect(s.heights.every((v, i) => v === heights[i])).toBe(true);
       expect(s.positions.every((v, i) => v === positions[i])).toBe(true);
       expect(s.normals.every((v, i) => v === normals[i])).toBe(true);
       expect(s.colors.every((v, i) => v === colors[i])).toBe(true);

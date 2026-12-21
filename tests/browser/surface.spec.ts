@@ -221,3 +221,55 @@ for (const forced of [true, false]) {
     },
   );
 }
+
+for (const backend of ["webgl2", "auto"]) {
+  test("coast and ridge material presets on " + backend, async ({ page }) => {
+    test.setTimeout(90000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error" && /shader|compilation/i.test(msg.text()))
+        errors.push(msg.text());
+    });
+    await page.setViewportSize({ width: 411, height: 781 });
+    await page.goto(
+      "./?lab=surface&view=coast" +
+        (backend === "webgl2" ? "&backend=webgl2" : ""),
+    );
+    await expect(page.getByRole("status")).toHaveAttribute(
+      "data-state",
+      "ready",
+      { timeout: 30000 },
+    );
+    const choice = page.locator("#grass");
+    await expect(choice).toHaveValue("terrain");
+    await expect(page.locator("#grassNote")).toHaveText("");
+    const bounds = (await page.locator("#planet canvas").boundingBox())!;
+    const sample = () =>
+      page.screenshot({
+        clip: { x: bounds.x + 70, y: bounds.y + 85, width: 210, height: 155 },
+      });
+    const coast = await sample();
+    await choice.selectOption("relief");
+    await expect
+      .poll(async () => coast.equals(await sample()), {
+        timeout: 15000,
+      })
+      .toBe(false);
+    await page.locator("#ridge").click();
+    await expect(choice).toHaveValue("terrain");
+    await expect(page.locator("#magnification")).toHaveText("32×");
+    await expect
+      .poll(async () => coast.equals(await sample()), {
+        timeout: 15000,
+      })
+      .toBe(false);
+    await page.locator("#coast").click();
+    await expect
+      .poll(async () => coast.equals(await sample()), {
+        timeout: 15000,
+      })
+      .toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
