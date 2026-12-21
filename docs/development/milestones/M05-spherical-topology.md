@@ -35,9 +35,15 @@ Open [the geometry lab](https://jmmeijer.github.io/Ascend/?lab=geometry) in auto
 
 Use **Test rotation · 60 s** for a reproducible camera sweep. The first two seconds warm up the view. The camera then turns at 12° per second for 60 measured seconds and returns to the original orientation. Local follows the camera and recomputes the terrain raster each frame. Globe keeps its own orientation and reuses the terrain while updating the footprint. Off isolates the main viewport. The map reuses one pixel-direction table and image for its active size (28 bytes per pixel, about 1 MiB at 192 and 2.73 MiB at 320). Projected grid paths are reused for a fixed view. Inset buffers are reported separately from grid arrays. Browser-managed path, surface and GPU allocations are outside these counters.
 
+The lab requests a screen wake lock for the rotation test and releases it on completion, cancellation or renderer teardown. If the browser declines or revokes the request, tap the planet or the hint to keep the screen awake. Navigation and settings are locked during the sweep. **Stop rotation** cancels the test. Switching away interrupts it.
+
 1. Reload for the default camera. Start with QSC at 256, default zoom, 15° brush, Grid and Faces on, heat off, Local at 192. Keep the viewport fixed. Stop or switch away to discard a run.
 2. Save each JSON before changing anything. Repeat with Globe and Off, then change just the projection or resolution. Repeat the same sequence on forced WebGL 2 and a laptop. Use one warm-up run followed by three recorded runs for final comparisons. Record device and power conditions alongside the files.
 3. Compare median and p95 frame intervals, p99, median instantaneous FPS, mean throughput and the fraction over 20 ms. Inspect individual stalls. Frame samples span successive scene callbacks and include scheduling delays. Overlay CPU includes raster work. Avoid adding those durations. Only Local records a per-frame rotation raster series. A rotation run isolates navigation and excludes the short benchmark's artificial query load. It cannot certify terrain editing or gameplay.
+
+### First sustained phone run
+
+Galaxy S24, Chrome, opt-in WebGPU, build `af7692a05c54`, QSC 256, Globe at 192, Grid and Faces enabled. A single 60.02 s run recorded 3,599 intervals. Median, p95 and p99 were 16.70, 17.70 and 20.40 ms. The longest interval was 34.30 ms and 38 exceeded 20 ms. Overlay CPU median and p95 were 5.00 and 6.30 ms. The user interacted with the address bar to prevent dimming. Treat this as exploratory evidence and repeat under controlled conditions. The rotation export sampled the triangle counter before the draw, so its zero was invalid. Subsequent builds sample the last completed render. Globe reuses the terrain raster. Local still needs separate measurement.
 
 ### Preliminary device evidence
 

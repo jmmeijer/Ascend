@@ -194,6 +194,8 @@ test("rotation discards interruptions, restores the view and exports measured fr
     await readFile(await (await pending).path(), "utf8"),
   );
   expect(result.kind).toBe("rotation");
+  expect(result.activeTriangles).toBe(6 * 128 * 128 * 2);
+  await expect(page.locator("#wakeHint")).toBeHidden();
   expect(parseFloat(result.summary["Motion duration"])).toBeGreaterThanOrEqual(
     60,
   );
@@ -207,4 +209,64 @@ test("rotation discards interruptions, restores the view and exports measured fr
   await expect(page.locator("#measure")).toBeEnabled();
   await page.locator("#plus").click();
   await expect(page.locator("#saveTrial")).toBeHidden();
+});
+
+test("rotation permits wake taps, handles wake lock denial and releases late grants", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    let count = 0;
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        async request(type: string) {
+          if (type !== "screen") throw new Error("unexpected lock");
+          if (++count === 1) throw new DOMException("denied");
+          if (count === 2)
+            await new Promise((resolve) =>
+              window.addEventListener("grant", resolve, { once: true }),
+            );
+          const held = new EventTarget();
+          window.addEventListener(
+            "revoke",
+            () => held.dispatchEvent(new Event("release")),
+            { once: true },
+          );
+          return Object.assign(held, {
+            released: false,
+            async release() {
+              document.body.dataset.released = String(count);
+            },
+          });
+        },
+      },
+    });
+  });
+  await page.goto("./?lab=geometry&backend=webgl2");
+  await expect(page.getByRole("status")).toHaveText("WebGL 2", {
+    timeout: 20000,
+  });
+  const motion = page.locator("#motion"),
+    hint = page.locator("#wakeHint");
+  await motion.click();
+  await expect(hint).toContainText("Tap the planet");
+  await hint.click();
+  const box = await page.locator("#planet").boundingBox();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect(motion).toHaveText("Stop rotation");
+  await expect(page.locator("#view")).toBeDisabled();
+  await motion.click();
+  await expect(page.locator("#view")).toBeEnabled();
+  await motion.click();
+  await motion.click();
+  await page.evaluate(() => window.dispatchEvent(new Event("grant")));
+  await expect(page.locator("body")).toHaveAttribute("data-released", "2");
+  await expect(hint).toBeHidden();
+  await motion.click();
+  await expect(hint).toContainText("wake lock active");
+  await page.evaluate(() => window.dispatchEvent(new Event("revoke")));
+  await expect(hint).toContainText("Tap the planet");
+  await motion.click();
+  await expect(page.locator("body")).toHaveAttribute("data-released", "3");
+  await expect(page.locator("#stage")).toHaveJSProperty("inert", false);
 });

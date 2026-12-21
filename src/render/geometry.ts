@@ -1,3 +1,4 @@
+import { keepScreenAwake } from "../app/screen";
 import { MotionTrial } from "../world/motion";
 import { trial, percentile } from "../world/trial";
 import type { AbstractEngine } from "@babylonjs/core/Engines/abstractEngine";
@@ -383,7 +384,7 @@ export function geometryScene(
       "pointermove",
       (e) => {
         const last = active.get(e.pointerId);
-        if (!last || mixed || contacts.size !== active.size) return;
+        if (motion || !last || mixed || contacts.size !== active.size) return;
         if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < 6)
           return;
         moved = true;
@@ -411,6 +412,7 @@ export function geometryScene(
       (e) => {
         if (
           !active.delete(e.pointerId) ||
+          motion ||
           moved ||
           mixed ||
           contacts.size !== active.size ||
@@ -498,6 +500,11 @@ export function geometryScene(
     dirty = true;
   });
   observer.observe(canvas);
+  // Babylon resets its counters before the rotation export runs.
+  let activeTriangles = 0;
+  scene.onAfterRenderObservable.add(() => {
+    activeTriangles = scene.getActiveIndices() / 3;
+  });
   scene.onBeforeRenderObservable.add(() => {
     if (motion) advanceMotion();
     else if (dirty) draw();
@@ -554,7 +561,7 @@ export function geometryScene(
         backend: engine.isWebGPU ? "WebGPU" : "WebGL 2",
         settings: start,
         viewport: [innerWidth, innerHeight],
-        activeTriangles: scene.getActiveIndices() / 3,
+        activeTriangles,
         summary: report(),
         samplesMs: series,
         kind,
@@ -574,10 +581,12 @@ export function geometryScene(
         start: string;
         width: number;
         progress: string;
+        unlock: () => void;
       }
     | undefined;
   function endMotion(message: string) {
     if (!motion) return;
+    motion.unlock();
     view = motion.original;
     update(false);
     motion = undefined;
@@ -631,9 +640,20 @@ export function geometryScene(
       return;
     }
     resetResults();
-    measure.disabled = true;
+    // Freeze the test inputs, leaving scrolling and the explicit Stop action available.
+    const controls = document.querySelectorAll<
+      HTMLButtonElement | HTMLInputElement | HTMLSelectElement
+    >("section aside :is(button,input,select):enabled:not(#motion)");
+    for (const control of controls) control.disabled = true;
+    el("stage").inert = true;
+    const release = keepScreenAwake(el("wakeHint"));
     motionButton.textContent = "Stop rotation";
     motion = {
+      unlock() {
+        release();
+        el("stage").inert = false;
+        for (const control of controls) control.disabled = false;
+      },
       trial: new MotionTrial(),
       original: view,
       start: settings(),
@@ -641,15 +661,6 @@ export function geometryScene(
       progress: "",
     };
   });
-  // Restore before the input handler applies a new view or selection.
-  for (const name of ["pointerdown", "wheel", "change", "click"])
-    document.querySelector("section")!.addEventListener(
-      name,
-      (e) => {
-        if (e.target !== motionButton) endMotion("Rotation cancelled.");
-      },
-      { capture: true, signal: ctrl.signal },
-    );
   function invalidate() {
     base = undefined;
     dirty = true;
@@ -785,6 +796,7 @@ export function geometryScene(
       report,
       snapshot: () => ({ pin, zoom, view: motion?.original ?? view, inset }),
       dispose() {
+        motion?.unlock();
         ctrl.abort();
         observer.disconnect();
       },
