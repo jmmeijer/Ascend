@@ -9,6 +9,17 @@
     <button id="village">Village</button
     ><button id="tilt" aria-pressed="true">Tilt</button>
   </div>
+  <label id="pitchBar">
+    <span id="angle">62°</span>
+    <input
+      id="pitch"
+      type="range"
+      min="0"
+      max="78"
+      value="62"
+      aria-label="Settlement tilt in degrees"
+    />
+  </label>
   <div id="zoom">
     <span id="magnification"></span>
     <button id="plus" aria-label="Zoom in">+</button>
@@ -48,6 +59,6 @@
     ><button id="reset">Reset view</button>
   </div>
   <small id="surfaceHint"
-    >Drag to turn · Pinch to zoom · Village is a scale preview</small
+    >Drag to pan · Pinch and twist · Right-drag to orbit and tilt</small
   >
 </aside>

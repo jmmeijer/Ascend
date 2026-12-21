@@ -8,6 +8,7 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
 import { Vector3, Quaternion } from "@babylonjs/core/Maths/math.vector";
 import { Color3, Color4 } from "@babylonjs/core/Maths/math.color";
+import { pairChange, approach, clearPitch } from "./orbit";
 import { groundRadius } from "../world/ground";
 import { placeHamlet, villageView, site } from "./hamlet";
 import { buildSurface } from "../world/surface";
@@ -44,28 +45,92 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     zoom = saved?.zoom ?? (startVillage ? 36 : 1);
   let surface: ReturnType<typeof buildSurface>;
   let pitch = 0;
-  camera.minZ = 0.05;
-  camera.maxZ = 6;
+  const slider = input("pitch");
+  const preset = new URLSearchParams(location.search).get("tilt");
+  if (!saved && preset && Number.isFinite(Number(preset)))
+    slider.value = preset;
+  let previousTilt = Number(slider.value) || 62;
+  const sky = el("planet");
+  function setPitch(value: number) {
+    slider.value = String(value);
+    show(view);
+  }
+  on("pitch", "input", () => show(view));
+  let focus = "",
+    heading = "";
   function show(q: Quaternion, z = zoom) {
     target.rotationQuaternion = view = q.normalize();
     zoom = Math.min(96, Math.max(1, z));
-    const tilted = el("tilt").getAttribute("aria-pressed") === "true";
-    const t = Math.max(0, Math.min(1, (zoom - 6) / 18));
-    pitch = tilted ? (t * t * (3 - 2 * t) * Math.PI) / 4 : 0;
+    const desired = Number(slider.value);
+    const blend = approach(zoom);
+    const b = 1.18 / zoom;
+    const aspect =
+      engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+    const halfHeight = b / Math.min(1, aspect);
+    const inverse = view.conjugate();
+    function terrain(y: number, z: number) {
+      const p = new Vector3(0, y, z)
+        .normalize()
+        .rotateByQuaternionToRef(inverse, new Vector3());
+      return groundRadius(surface, [p.x, p.y, p.z]);
+    }
     const axis = new Vector3(0, 0, -1).rotateByQuaternionToRef(
-      view.conjugate(),
+      inverse,
       new Vector3(),
     );
-    const radius = groundRadius(surface, [axis.x, axis.y, axis.z]);
-    camera.position.set(0, -2 * Math.sin(pitch), -radius - 2 * Math.cos(pitch));
+    focus = [axis.x, axis.y, axis.z].map((v) => v.toFixed(5)).join(", ");
+    const north = Vector3.Up().rotateByQuaternionToRef(view, new Vector3());
+    heading =
+      Math.hypot(north.x, north.y) < 1e-5
+        ? "Pole"
+        : (
+            (360 + (Math.atan2(north.x, north.y) * 180) / Math.PI) %
+            360
+          ).toFixed(1);
+    const radius = terrain(0, -1);
+    // Keep scale at the focus plane continuous while opening the field of view.
+    const perspective = blend > 0.01 && desired > 0;
+    const distance = perspective
+      ? Math.max(b / 0.62, halfHeight / 1.05) / blend
+      : 2;
+    camera.mode = perspective
+      ? Camera.PERSPECTIVE_CAMERA
+      : Camera.ORTHOGRAPHIC_CAMERA;
+    camera.fov = 2 * Math.atan(halfHeight / distance);
+    camera.minZ = perspective ? Math.max(0.0005, distance * 0.012) : 0.05;
+    camera.maxZ = distance + 3;
+    pitch = clearPitch(
+      (blend * desired * Math.PI) / 180,
+      distance,
+      radius,
+      terrain,
+    );
+    const degrees = Math.round((pitch * 180) / Math.PI);
+    el("angle").textContent = degrees + "°";
+    el("pitchBar").hidden = zoom <= 6;
+    el("tilt").setAttribute("aria-pressed", String(desired > 0));
+    const atmosphere = perspective && zoom >= 12;
+    sky.classList.toggle("sky", atmosphere);
+    const horizon = Math.max(
+      25,
+      50 -
+        (50 * Math.cos(pitch)) /
+          Math.max(0.01, Math.sin(pitch) * Math.tan(camera.fov / 2)),
+    );
+    sky.style.setProperty("--horizon", horizon + "%");
+    scene.fogMode = atmosphere ? Scene.FOGMODE_LINEAR : Scene.FOGMODE_NONE;
+    scene.fogStart = distance + 0.025;
+    scene.fogEnd = distance + 0.26;
+    camera.position.set(
+      0,
+      -distance * Math.sin(pitch),
+      -radius - distance * Math.cos(pitch),
+    );
     camera.setTarget(new Vector3(0, 0, -radius));
     village.setEnabled(
       zoom >= 8 && !material.wireframe && axis.dot(site) > 0.85,
     );
     el("magnification").textContent = Number(zoom.toFixed(1)) + "×";
-    const b = 1.18 / zoom;
-    const aspect =
-      engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
     camera.orthoRight = b * Math.max(1, aspect);
     camera.orthoTop = b / Math.min(1, aspect);
     camera.orthoLeft = -camera.orthoRight;
@@ -77,6 +142,13 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   function lighting() {
     const sun = input("sun").value;
     const day = sun === "Day";
+    const haze = day ? "#bae3e7" : sun === "Dawn" ? "#ffd9a8" : "#ffba80";
+    sky.style.setProperty("--haze", haze);
+    sky.style.setProperty(
+      "--zenith",
+      day ? "#2676aa" : sun === "Dawn" ? "#937ea9" : "#944251",
+    );
+    scene.fogColor = Color3.FromHexString(haze);
     light.direction = new Vector3(
       sun === "Dusk" ? 1 : -1,
       day ? 1 : 0.26,
@@ -125,12 +197,10 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
     show(villageView(), 36);
   });
   on("tilt", "click", () => {
-    const btn = el("tilt");
-    btn.setAttribute(
-      "aria-pressed",
-      String(btn.getAttribute("aria-pressed") !== "true"),
-    );
-    show(view);
+    if (Number(slider.value) > 0) {
+      previousTilt = Number(slider.value);
+      setPitch(0);
+    } else setPitch(previousTilt);
   });
   on("detail", "change", rebuild);
   on("raised", "change", rebuild);
@@ -182,18 +252,16 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   );
   const resize = engine.onResizeObservable.add(() => show(view));
   const fingers = new Map<number, PointerEvent>();
-  const distance = () => {
-    const [a, b] = Array.from(fingers.values());
-    return Math.max(
-      1,
-      Math.hypot(a!.clientX - b!.clientX, a!.clientY - b!.clientY),
-    );
-  };
+  const orbit = (angle: number) =>
+    Quaternion.RotationAxis(Vector3.Forward(), angle).multiply(view);
+  const rotateDrag = (e: PointerEvent) =>
+    e.pointerType === "mouse" && (e.buttons === 2 || e.shiftKey);
   const options = { signal: ctrl.signal };
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault(), options);
   canvas.addEventListener(
     "pointerdown",
     (e) => {
-      if (fingers.size >= 2 || e.button !== 0) return;
+      if (fingers.size >= 2 || (e.button !== 0 && !rotateDrag(e))) return;
       canvas.setPointerCapture(e.pointerId);
       fingers.set(e.pointerId, e);
     },
@@ -205,9 +273,18 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
       const prev = fingers.get(e.pointerId);
       if (!prev) return;
       if (fingers.size === 2) {
-        const old = distance();
+        const [a, b] = Array.from(fingers.values());
         fingers.set(e.pointerId, e);
-        show(view, (zoom * distance()) / old);
+        const [c, d] = Array.from(fingers.values());
+        const { twist, ratio } = pairChange(a!, b!, c!, d!);
+        show(orbit(twist), zoom * ratio);
+      } else if (rotateDrag(e)) {
+        fingers.set(e.pointerId, e);
+        if (zoom > 6)
+          slider.value = String(
+            Number(slider.value) + (prev.clientY - e.clientY) * 0.5,
+          );
+        show(orbit((prev.clientX - e.clientX) * 0.009));
       } else {
         const scale =
           2.36 / (Math.min(canvas.clientWidth, canvas.clientHeight) * zoom);
@@ -247,6 +324,8 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
         Sunlight: input("sun").value,
         Wireframe: material.wireframe ? "On" : "Off",
         Zoom: zoom.toFixed(2),
+        "Focus direction": focus,
+        "North clockwise": heading,
         "Tilt degrees": ((pitch * 180) / Math.PI).toFixed(1),
       }),
       snapshot: (): GeometryView => ({

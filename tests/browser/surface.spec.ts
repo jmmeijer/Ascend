@@ -73,3 +73,63 @@ test("village view zooms, tilts and expands without losing focus", async ({
   await expect(zoom).toHaveText("36×");
   expect(errors).toEqual([]);
 });
+
+test("two fingers orbit the village and zoom about the same focus", async ({
+  browser,
+}) => {
+  test.setTimeout(90000);
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 411, height: 781 },
+  });
+  try {
+    await page.goto("./?lab=surface&view=village&backend=webgl2");
+    await expect(page.getByRole("status")).toHaveAttribute(
+      "data-state",
+      "ready",
+      { timeout: 30000 },
+    );
+    const read = async () => {
+      await page.locator("#inspect").click();
+      const value = (key: string) =>
+        page.locator("dt").filter({ hasText: key }).locator("+ dd").innerText();
+      const result = {
+        focus: await value("Focus direction"),
+        north: Number(await value("North clockwise")),
+      };
+      await page.locator("#close").click();
+      return result;
+    };
+    const before = await read();
+    const rect = (await page.locator("#planet canvas").boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      x: number,
+      y: number,
+      count = 2,
+    ) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: [-1, 1].slice(0, count).map((s, id) => ({
+          id,
+          x: rect.x + 185 + s * x,
+          y: rect.y + 180 + s * y,
+        })),
+      });
+    await touch("touchStart", 60, 0);
+    await touch("touchMove", 60, 45);
+    await touch("touchMove", 0, 90);
+    await touch("touchEnd", 0, 90, 1);
+    await touch("touchEnd", 0, 0, 0);
+    await expect(page.locator("#magnification")).toHaveText("54×");
+    const after = await read();
+    expect(after.focus).toEqual(before.focus);
+    expect((after.north - before.north + 360) % 360).toBeCloseTo(90, 0);
+    await page.locator("#pitch").press("End");
+    await expect(page.locator("#pitch")).toHaveValue("78");
+    await page.close();
+  } finally {
+    if (!page.isClosed()) await page.close();
+  }
+});
