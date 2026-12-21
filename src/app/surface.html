@@ -29,6 +29,15 @@
 <aside>
   <small>PLANETARY SURFACE · M06</small>
   <h2>Aethea</h2>
+  <div id="chunkTrial">
+    <button id="patch">Raise land</button>
+    <div id="chunkNote" role="note" aria-live="polite"></div>
+  </div>
+  <div class="switches">
+    <button id="edge">Edge</button><button id="corner">Corner</button
+    ><button id="reset">Reset view</button>
+  </div>
+  <div id="tileFaces" aria-label="Cached terrain by cube face"></div>
   <div class="fields">
     <label
       >Detail<select id="detail">
@@ -53,10 +62,6 @@
     <div>Vertices<b id="vertices"></b></div>
     <div>Triangles<b id="triangles"></b></div>
     <div>Build<b id="buildTime"></b></div>
-  </div>
-  <div class="switches">
-    <button id="edge">Edge</button><button id="corner">Corner</button
-    ><button id="reset">Reset view</button>
   </div>
   <small id="surfaceHint"
     >Drag to pan · Pinch and twist · Right-drag to orbit and tilt</small

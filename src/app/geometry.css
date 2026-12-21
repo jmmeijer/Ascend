@@ -376,3 +376,40 @@
 #stage:has(#pitchBar) {
   container-type: inline-size;
 }
+
+#chunkTrial {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.5rem 0;
+}
+#chunkTrial button {
+  min-width: 6.5rem;
+  color: #052333;
+  background: #90e6cc;
+  font-weight: 650;
+}
+#chunkTrial button:disabled {
+  opacity: 0.55;
+}
+#chunkNote {
+  line-height: 1.35;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+}
+#tileFaces {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+  text-align: center;
+  font-size: 0.73rem;
+}
+#tileFaces canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scaleY(-1);
+  border: 1px solid #346270;
+  border-radius: 4px;
+}

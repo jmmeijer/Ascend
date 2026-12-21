@@ -4,6 +4,22 @@
 
 **In progress.** Inspect the same synthetic geography as M05 under moving light. QSC is provisional. The separate lab leaves the M05 rotation workload unchanged. World generation, brush editing and moving water belong to later milestones.
 
+## Local terrain update trial
+
+At Standard, choose **Corner**, then **Raise land**. Inspect the new hill where three faces meet. The six thumbnails show cached terrain colours. Gold outlines identify tiles refreshed by the last operation. Rotate to check the silhouette and lighting, then choose **Undo raise** even if you have moved away. Repeat at **Edge** and at Fine detail. Disable wireframe for the colour comparison.
+
+This single reversible stamp is a rendering test. It acts at the view centre with a fixed angular footprint. It can expose seabed but there is no water displacement or collision update. Changing detail, toggling Raised terrain or restarting graphics resets the fixture. The camp is a scale reference and may intersect a steep edit.
+
+| Resolution per face | 32 × 32 chunks | RGBA tile cache |
+| --- | ---: | ---: |
+| 32² | 6 | 24 KiB |
+| 128² | 96 | 384 KiB |
+| 256² | 384 | 1.5 MiB |
+
+Each cell caches the colour at its triangle diagonal midpoint. Elevation and vertex colours generate these pixels. No painted tile artwork is required. The preview retains one indexed terrain mesh. Each shared vertex belongs to the first chunk that emits it. Edits gather incident cells on every adjoining face and include a ring of unchanged triangles for normal calculation. Only affected ranges of positions, normals and colours are resubmitted. The index buffer stays fixed. A tile count can differ from the number of submitted ranges because multiple tiles share vertices.
+
+Compare **Patch vertex bytes** with **Full vertex bytes** in Diagnostics. CPU generation includes updating the cached pixels. Submission measures CPU time issuing terrain buffer updates and refreshing bounds. Neither includes GPU completion, thumbnail display or camp placement. Cache sizes exclude mesh, canvas and browser overhead. The M05 map still uses its own synthetic sampler. Integration with the navigation inset remains open.
+
 ## Village scale
 
 [Open the village](https://jmmeijer.github.io/Ascend/?lab=surface&view=village) or choose **Village** on the globe. This centres a static camp at 36× and clears wireframe. Use **Expand** for the whole viewport. Exit or press Escape to return to the panel.
@@ -32,4 +48,4 @@ The camera opens into perspective as you approach the ground. Orbit and the over
 
 Each cube boundary vertex has a canonical integer ID. All faces sharing an edge or corner contribute to one normal. The mesh bounds refresh after replacement. Positive relief is exaggerated for readability. Negative relief changes ocean colour at a fixed radius. The lighting presets are art studies. Build time includes synchronous CPU construction and mesh submission and excludes GPU completion. Switching detail can briefly interrupt motion.
 
-Keep M06 open for cached geography tiles, visual comparison with the concept art, physical device checks and the outstanding [M05 mapping decision](M05-spherical-topology.md#selection-rule). The lightweight globe is a manual preview, with no automatic detail switching.
+Keep M06 open for comparison of the cached geography with the navigation inset, visual comparison with the concept art, physical device checks and the outstanding [M05 mapping decision](M05-spherical-topology.md#selection-rule). The lightweight globe is a manual preview, with no automatic detail switching.
