@@ -2,7 +2,7 @@
 
 [Milestone](milestones/M05-spherical-topology.md) · [Technical design](../technical/planetary-map.md#local-minimap-experiment) · [Open work](https://github.com/jmmeijer/Ascend/issues/18)
 
-**Both renderers averaged 60.0 FPS at QSC 256² with Local enabled.** Redrawing the inset terrain took roughly three quarters of measured overlay CPU time. Prioritise that work before increasing world resolution. Keep QSC as the lab default while the device comparison continues.
+**In the initial reference runs both renderers averaged 60.0 FPS at QSC 256² with Local enabled.** Redrawing the inset terrain took roughly three quarters of measured overlay CPU time. Prioritise that work before increasing world resolution. Keep QSC as the lab default while the device comparison continues.
 
 ## What was measured
 
@@ -53,9 +53,25 @@ On build `8f2d10c2daea`, the S24 ran one WebGPU sweep per mode with QSC 256², L
 
 Cached reduced median raster time by 1.5 ms (20.8%) in this pair. It took 211.6 ms to prepare and retained 1,585,176 additional bytes. The sample cannot establish a causal change in stalls. The [regional trials](milestones/M05-spherical-topology.md#regional-map-trials) test lower terrain resolution and reuse. Repeat the reference on the new build because the compositing path has changed.
 
+## Moving window decision
+
+On Galaxy S24 Chrome, 128 px and 256 px terrain looked equivalent at compact size. The player found 15 Hz jittery and 30 Hz smooth, preferred camera-centered movement and accepted a moving window if it halved total map CPU cost. Fixed regional lost continuous orientation. That excludes the stationary local mode from gameplay. The regional globe serves a different purpose.
+
+Build `794f9da7e405`. Each row compares two 60-second cached Local rotations with 128 px visible terrain and a 30 Hz target. Values are camera-centered → moving window. Savings use mean total map CPU time per displayed frame, including overlays. They do not measure total game or GPU savings.
+
+| Renderer and grid per face | Map ms/frame | Saving | Mean FPS | Frame p99 ms | Worst terrain rebuild ms |
+| --- | --- | --- | --- | --- | --- |
+| WebGPU 256², first | 1.976 → 0.310 | 84.3% | 60.2 → 57.0 | 22.8 → 42.0 | 6.6 → 15.6 |
+| WebGPU 256², repeat | 4.616 → 0.574 | 87.6% | 28.4 → 25.9 | 44.3 → 44.9 | 10.9 → 16.9 |
+| WebGL 2 128² | 2.798 → 0.477 | 82.9% | 59.8 → 60.0 | 23.2 → 21.0 | 15.5 → 20.5 |
+
+Adopt the [moving window for compact Local](../technical/planetary-map.md#local-map-for-gameplay) as the design target. It rebuilt terrain 35 times in each run. On WebGL 2 the proportion of frames over 20 ms fell from 3.7% to 1.5%, yet one rebuild alone exceeded the 16.7 ms frame budget. Test incremental preparation before sign-off. Hiding the map during a miracle is a separate, unmeasured optimisation.
+
+**Unresolved pacing.** The first WebGPU window run slowed in the final ten seconds. Both WebGPU repeats dropped from about 60 to 24 frames per second after three seconds. Their starting orientations and viewport heights differed. The matched WebGL 2 pair avoided sustained slowdown, but both renderer and world size changed between series. Cause unknown. Flag sustained cadence changes in exports and compare one variable at a time with identical views, recording interaction, visibility and power conditions. Keep affected runs in the report.
+
 ## Remaining checks
 
-1. Repeat the matched configuration on a physical integrated-graphics laptop. Record the actual backend and any unavailable path. Complete the phone 128² WebGL 2 case and repeat both resolutions on each device.
+1. Repeat the matched configuration on a physical integrated-graphics laptop. Record the actual backend and any unavailable path. Complete the full phone 128² WebGL 2 reference protocol beyond the Local pair and repeat both resolutions on each device.
 2. Use the [measurement protocol](../functional/non-functional.md#measurement-protocol) for repeated trials, including warm-up, three recorded runs, raw traces, device conditions and worst-run reporting. Compare Off, Globe, Local and expanded views with matching camera paths. Keep one variable changing at a time.
 3. Compare QSC with alternatives under the same conditions. Check seam and corner targeting, area-weighted brush coverage and shape distortion before selecting a versioned mapping. Preserve failures and rejected alternatives in the decision record.
 

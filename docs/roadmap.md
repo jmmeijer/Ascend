@@ -32,7 +32,7 @@ Prove that a boulder can rest, fall and roll on editable ground anywhere on the 
 | --- | --- | --- | --- | --- |
 | M05 | [Spherical topology](development/milestones/M05-spherical-topology.md) | M00 | Large | Compare normalised, equiangular, sigmoid and QSC grids. Test seams, brush area, inverse cost and an experimental minimap before selecting one versioned mapping. |
 | M06 | Planetary rendering | M01 M05 | Medium | Display both grid sizes with shared normals and bounds. Compare a stylised lighting and colour sample with the concept art. Build a lightweight globe and cached geography tiles. |
-| M07 | World navigation | M06 | Large | Grab, zoom, turn, tilt, focus and return across poles on mouse and touch. Recover a landmark without editing. Ship the adaptive minimap, footprint and Focus controls. Test MAP01–MAP03 and MAP05. |
+| M07 | World navigation | M06 | Large | Grab, zoom, turn, tilt, focus and return across poles on mouse and touch. Recover a landmark without editing. Ship the adaptive minimap, footprint and Focus controls. Test MAP01–MAP03 and MAP05. Measure [moving-window](technical/planetary-map.md#local-map-for-gameplay) recenter spikes, seam picks and fallback. |
 | M08 | Planetary physics | M03 M06 | Large | Drop equal-size bodies of different masses on every hemisphere. Verify inward acceleration and resting clearance with B01. Measure sleep and wake behaviour under radial force. |
 | M09 | Dynamic collision geometry | M07 M08 | Very large | Edit support with a minimal test brush. Repeat B02–B04 using reloadable fixed geometry and injected replacement failures. Check map invalidation on committed and rejected edits. |
 
@@ -54,7 +54,7 @@ Join [terrain tools](design/terrain-manipulation.md) and [water](technical/hydro
 | ID | Milestone | Prerequisites | Size | What to demonstrate |
 | --- | --- | --- | --- | --- |
 | M10 | Procedural generation | M05 M06 | Large | Reproduce seeded islands, author the strait and corner fixtures at both resolutions, and recover from failed world replacement. Seed the geographic layer and landmark pins. Test map replacement. |
-| M11 | Terrain manipulation | M09 M10 | Large | Apply all four tools across seams. Test stroke independence, preview and interruption. Defer wet outcomes to M13. Verify map refresh for every brush and history action. |
+| M11 | Terrain manipulation | M09 M10 | Large | Apply all four tools across seams. Test stroke independence, preview and interruption. Defer wet outcomes to M13. Verify visible map refresh for every brush and history action without camera takeover. |
 | M12 | Hydrology simulation | M05 M10 | Very large | Run the CPU solver on unequal cells and generated terrain. Audit volume, still lakes and barrier flow before drawing water. |
 | M13 | Water rendering | M07 M11 M12 | Large | Show a dry enclosed basin filling through a breach. Verify submerged picking, shoreline updates and camera clearance. Patch wet tiles across seams and complete MAP04. |
 | M14 | Environmental interaction | M13 | Large | Seal and breach a dam, drain a pond and test buoyancy. Repeat B04 with water enabled, run B05 and complete Y01–Y07. |
@@ -71,7 +71,7 @@ Build the systems behind [The First Believer](design/first-believer.md). Keep th
 | M18 | Planetary pathfinding | M13 M17 | Very large | Route around steep terrain and deep water. Invalidate affected routes after a breach and recover stranded agents. |
 | M19 | Inhabitant simulation | M18 | Large | Demonstrate needs, work, waiting and task recovery as a route disappears and reopens. |
 | M20 | Character visualisation | M15 M19 | Medium | Animate recognisable inhabitants. Test whether a new player distinguishes idle, working and blocked villagers at settlement scale. Test marker grouping and shaman tracking. |
-| M21 | Divine influence | M17 M20 | Large | Devotion fills mana. Preview one rain cloud, charge once on a valid cast and show the crop recover. |
+| M21 | Divine influence | M17 M20 | Large | Devotion fills mana. Preview one rain cloud, charge once on a valid cast and show the crop recover. Keep camera control throughout. |
 | M22 | The First Believer | M21 | Medium | A newcomer waters the crop, sees one conversion and explains faster mana gain. Waiting and missed taps remain safe. |
 
 ## Phase V · Strategic gameplay
@@ -85,7 +85,7 @@ Preserve choices and their consequences from the first interaction. M32 evaluate
 | M25 | Settlement simulation | M24 | Large | Autonomous households gather, eat and use shelter. Track household ties and recover from a shortage without stalled orders. |
 | M26 | Religion | M21 M25 | Large | Track worship separately from control. Show conversion and income. Test voluntary [harvest and livestock offerings](design/sacrifices.md) and one-time shrine payouts. |
 | M27 | Character control | M20 M25 | Large | Possess and release a shaman or follower in first person. Preserve inventory and avoid duplicate orders across viewpoint changes. Limit the map to host orientation during possession. |
-| M28 | Divine progression | M26 | Medium | Unlock a stronger rain miracle. Keep the first cloud useful and show cost, reach and consequences. |
+| M28 | Divine progression | M26 | Medium | Unlock a stronger rain miracle. Keep the first cloud useful and show cost, reach and consequences. Prototype [optional live presentation](design/terrain-manipulation.md#live-miracle-presentation) with a staged flood fixture. Run [CINE01–CINE03](functional/navigation.md#miracle-presentation) before enabling directed shots. Defer volcano content. |
 | M29 | Civilisation progression | M24 M25 | Large | Research a prerequisite and unlock a building with a measurable effect on settlement choices. |
 | M30 | Factions and diplomacy | M26 | Large | Model two tribes, remembered aid or harm, patronage and independent political allegiance. Filter territory, units and event cues by observation. |
 | M31 | Combat | M27 M30 | Large | Test defence, retreat, severed supply routes and surrender without automatic conversion. |

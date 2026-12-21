@@ -72,6 +72,10 @@ Click or tap to mark, then choose **Focus** to travel. Drag the globe to inspect
 
 **Later layers.** Let players filter known territories, settlements, resources, units, miracles and warnings. Cluster crowded markers and offer a labelled list. Provide a shaman shortcut using the same Focus rules. Follow [shared observation rules](game-design-overview.md#what-the-player-can-know) even when a marker is hidden behind the planet. Test a raid disappearing from view, a vision miracle ending and a possession handoff without revealing new information.
 
+Keep the settlement view centred on the player's focus as the map moves underneath it. A stationary regional image that jumps between anchors makes it harder to follow a route. The separate miniature globe remains available at regional distance.
+
+During a [live miracle](terrain-manipulation.md#live-miracle-presentation), temporarily hide the inset only while the presentation owns the camera. Preserve its previous scale, pin and expanded or collapsed state. On return, show the heading and a refresh indication until the changed coastline is ready. Never offer travel through an outdated map.
+
 ## Strategic navigation after the PoC
 
 ### Markers, overlays and camera points

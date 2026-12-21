@@ -61,7 +61,7 @@ Promote a candidate only if repeated runs reduce overlay CPU time without worsen
 
 ## Regional map rendering
 
-Keep the spherical world and flatten only the inset. A separate terrain canvas lets the marker canvas retain its normal resolution. The map uses an azimuthal equidistant projection around an anchor, with one display radius equal to 45° at that anchor. Only the default view continuously centres the projection on the camera.
+Keep the spherical world and flatten only the inset. A separate terrain canvas lets the marker canvas retain its normal resolution. The map uses an azimuthal equidistant projection around an anchor, with one display radius equal to 45° at that anchor. Only the camera-centered lab default continuously centres the projection on the camera.
 
 | Local mode | Anchor and crop |
 | --- | --- |
@@ -71,7 +71,24 @@ Keep the spherical world and flatten only the inset. A separate terrain canvas l
 
 Each visible frame projects the current camera and overlays into the displayed basis. Subtract the crop offset when projecting markers. For picking, reject taps outside the visible disc first, add the same offset, then invert through the anchor basis. The terrain source rectangle flips the vertical offset for canvas coordinates. Distances away from the anchor remain distorted. Recentering bounds that distortion and may change orientation visibly.
 
-The refresh clock skips missed ticks and schedules a final pending view after motion stops. Rebuild invalidated terrain immediately. Report the estimated RGBA surface separately from typed arrays and cache bytes. Timings cover CPU submission and exclude GPU completion. Recheck picking before adopting another projection or cadence.
+The refresh clock skips missed ticks and schedules a final pending view after motion stops. In the static lab, rebuild invalidated terrain immediately. For editable worlds use the tile rules above. Report the estimated RGBA surface separately from typed arrays and cache bytes. Timings cover CPU submission and exclude GPU completion. Recheck picking before adopting another projection or cadence.
+
+### Local map for gameplay
+
+Use the cached moving window for the compact settlement map on both backends. Start with a 128 × 128 crop from a 192 × 192 image at a 30 Hz target. Draw the camera footprint and markers at display cadence in the displayed coordinate frame. Size expanded terrain independently after legibility and latency tests. Keep camera-centered rendering as a fallback and fixed regional as a lab comparison. See [the phone results](../development/m05-mobile-results.md#moving-window-decision).
+
+Prepare a replacement before the crop reaches its limit. Split work across frames or use a worker. Swap pixels, projection, crop offset and picking transform together after validating revisions. If a rapid jump outruns preparation, indicate refresh and disable affected picks. Measure peak rebuild cost as well as mean cost. A hidden inset cannot solve ordinary navigation spikes.
+
+## Miracle Presentation System
+
+This proposed campaign component coordinates the camera, HUD and map. The simulation owns validation, mana, terrain, collision, water and consequences. It accepts a cast once and publishes its identity, world generation, affected region, scale and start tick. Presentation observes committed events and samples the current world. It cannot advance a tick, spend mana, delay a commit or decide when flooding ends.
+
+1. **Enter.** Ignore duplicate events. Apply the [player preferences](../functional/navigation.md#miracle-presentation) and current control context. Only an eligible directed shot takes camera control. Save the view, Return point, selection and map state. Cancel pointer capture and pending gestures. Leave later events as cues.
+2. **Follow.** Frame the live effect using the normal scene. While hidden, suspend inset drawing, picking, uploads and geography rebuilds. Keep accumulating dirty tile identities across seams and the latest committed revisions, coalescing repeated changes. Continue normal simulation, observation and critical alerts. Short and Off keep updating visible tiles under the usual budget.
+3. **Prepare.** During aftermath, prioritise visible tiles for the return view. Rebuild from committed elevation and wet state within the frame budget. Skip starts the same work immediately. Validate pending jobs against the world, revisions and observation rules above. Keep patching wet tiles after control returns.
+4. **Exit once.** Completion, Skip, control interruption and presentation failure share cleanup. Release input ownership, consume the terminating gesture and restore valid state immediately. Recalculate clearance over changed ground. Use a safe strategic view if the old target is gone. Keep invalid areas visibly pending until the matching map and transforms are ready. A previously collapsed map stays collapsed. World replacement discards the old snapshot and jobs. Graphics recovery rebuilds from the current world.
+
+Run CINE01–CINE03 with both renderers. Record peak main-thread work, time to regain control and time to the first accurate map separately. Compare the same event with the map visible to measure any savings. Keep the existing visible-map terrain checks intact.
 
 ## Knowledge and control
 
