@@ -13,6 +13,7 @@ import { groundRadius } from "../world/ground";
 import { placeHamlet, villageView, site } from "./hamlet";
 import { submitChunks, tilePreview } from "./chunks";
 import { buildSurface } from "../world/surface";
+import { grassTrial } from "./grass";
 import type { GeometryView } from "./geometry";
 
 export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
@@ -35,6 +36,7 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   village.material = paint;
   const light = new HemisphericLight("sun", Vector3.Up(), scene);
   const ctrl = new AbortController();
+  const grass = grassTrial(target, material, ctrl.signal);
   const el = (id: string) => document.getElementById(id)!;
   const input = (id: string) => el(id) as HTMLInputElement;
   const on = (id: string, event: string, fn: () => void) =>
@@ -62,6 +64,7 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
   function show(q: Quaternion, z = zoom) {
     target.rotationQuaternion = view = q.normalize();
     zoom = Math.min(96, Math.max(1, z));
+    grass.refresh(zoom);
     const desired = Number(slider.value);
     const blend = approach(zoom);
     const b = 1.18 / zoom;
@@ -380,6 +383,7 @@ export function surfaceScene(engine: AbstractEngine, saved?: GeometryView) {
         Projection: "QSC",
         "Cells per face": input("detail").value + "²",
         "Peak radius": surface.peak.toFixed(4),
+        ...grass.report(),
         ...metrics,
         "Surface build": el("buildTime").textContent!,
         Sunlight: input("sun").value,

@@ -170,3 +170,47 @@ for (const forced of [true, false])
       expect(errors).toEqual([]);
     },
   );
+
+for (const forced of [true, false]) {
+  test(
+    "village grass comparison on " + (forced ? "WebGL 2" : "automatic"),
+    async ({ page }) => {
+      test.setTimeout(90000);
+      const errors: string[] = [];
+      const requests: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("request", (r) => {
+        if (r.url().includes("/grass/"))
+          requests.push(r.url().split("/").pop()!);
+      });
+      await page.setViewportSize({ width: 411, height: 781 });
+      await page.goto(
+        "./?lab=surface&view=village&grass=current" +
+          (forced ? "&backend=webgl2" : ""),
+      );
+      await expect(page.getByRole("status")).toHaveAttribute(
+        "data-state",
+        "ready",
+        { timeout: 30000 },
+      );
+      const grass = page.locator("#grass");
+      await expect(grass).toHaveValue("current");
+      // Sample the foreground below the villagers, clear of the controls.
+      const ground = () =>
+        page.screenshot({ clip: { x: 165, y: 315, width: 78, height: 52 } });
+      let previous = await ground();
+      expect(requests).toEqual([]);
+      for (const mode of ["natural", "stylised", "painterly", "current"]) {
+        await grass.selectOption(mode);
+        await expect(page.locator("#grassNote")).toHaveText("");
+        await expect(grass).toHaveValue(mode);
+        await expect
+          .poll(async () => previous.equals(await ground()), { timeout: 12000 })
+          .toBe(false);
+        previous = await ground();
+      }
+      expect(requests).toEqual(["spring.webp", "painted.webp"]);
+      expect(errors).toEqual([]);
+    },
+  );
+}
