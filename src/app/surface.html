@@ -1,6 +1,13 @@
 <div id="stage">
   <div id="planet"></div>
   <button id="expandView" aria-pressed="false">Expand</button>
+  <select id="grass" aria-label="Grass material">
+    <option value="current">Current</option>
+    <option value="natural">Natural</option>
+    <option value="stylised">Stylised</option>
+    <option value="painterly">Painterly</option>
+  </select>
+  <small id="grassNote" aria-live="polite"></small>
   <div id="turns">
     <button id="left" aria-label="Turn left">←</button>
     <button id="right" aria-label="Turn right">→</button>

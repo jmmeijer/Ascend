@@ -413,3 +413,52 @@
   border: 1px solid #346270;
   border-radius: 4px;
 }
+
+#grass,
+#grassNote {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #061924ed;
+  color: #fff4db;
+  font: 600 0.8rem system-ui;
+  top: 0;
+}
+#grass {
+  border: 1px solid #90e6cc;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  max-width: 37%;
+}
+#grassNote {
+  top: 48px;
+  width: max-content;
+  max-width: 95%;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  pointer-events: none;
+}
+#grassNote:empty {
+  display: none;
+}
+#stage.expanded #grass {
+  top: 1rem;
+}
+#stage.expanded #grassNote {
+  top: 4rem;
+}
+@container (max-width:325px) {
+  #stage #grass {
+    top: 3.1rem;
+  }
+  #stage #grassNote {
+    top: 6rem;
+  }
+  #stage.expanded #grass {
+    top: 4rem;
+  }
+  #stage.expanded #grassNote {
+    top: 7rem;
+  }
+}
