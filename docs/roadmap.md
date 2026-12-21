@@ -1,6 +1,6 @@
 # Ascend · Development roadmap
 
-[Home](../README.md) · v0.10 · 21 December 2026 · M04 deployed. [AR-01 evidence](development/foundation-review.md) under review. [M00 verification record](https://github.com/jmmeijer/Ascend/issues/1).
+[Home](../README.md) · v0.10 · 21 December 2026 · [AR-01](development/foundation-review.md) approved. Phase II open. [M00 verification record](https://github.com/jmmeijer/Ascend/issues/1).
 
 **[M01](development/milestones/M01-rendering-foundation.md) is in hardware verification after [M00](development/milestones/M00-project-infrastructure.md).** The first integrated demonstration is a falling sphere on a static platform, served from a production build on two graphics backends. The first full player acceptance test is the [terrain crossing](functional/acceptance-tests.md#crossing-exercise) in M16.
 
@@ -35,6 +35,15 @@ Prove that a boulder can rest, fall and roll on editable ground anywhere on the 
 | M07 | World navigation | M06 | Large | Grab, zoom, turn, tilt, focus and return across poles on mouse and touch. Recover a landmark without editing. Ship the adaptive minimap, footprint and Focus controls. Test MAP01–MAP03 and MAP05. |
 | M08 | Planetary physics | M03 M06 | Large | Drop equal-size bodies of different masses on every hemisphere. Verify inward acceleration and resting clearance with B01. Measure sleep and wake behaviour under radial force. |
 | M09 | Dynamic collision geometry | M07 M08 | Very large | Edit support with a minimal test brush. Repeat B02–B04 using reloadable fixed geometry and injected replacement failures. Check map invalidation on committed and rejected edits. |
+
+### Phase II delivery sequence
+
+Start with the [M05 comparison](development/milestones/M05-spherical-topology.md). Use uniform or synthetic fixtures until M10. Defer campaign features and live water to later phases.
+
+- **M06** uses M01 and the selected M05 mapping. Build shared normals and bounds, patch cached geography and compare ground and inset renderings at both resolutions. Check seams and measure uploads separately from generation.
+- **M07** follows M06. Add surface gestures, inset selection and Focus, then recover the beach from the far side. Exercise C01–C15 and MAP01–MAP03 plus MAP05 with touch and mouse. Keep possession out of this build.
+- **M08** uses M03 and M06. Test inward force, varied masses, rest and activation on fixed terrain with B01. Recheck step counts after app switches. Defer dynamic support to M09.
+- **M09** combines M07 and M08. Update support and dependent map tiles atomically. Reject a replacement, then retry across a seam. Run B02–B04 and the terrain part of MAP04. Save both device traces for AR-02.
 
 ## Phase III · Dynamic environment
 
@@ -101,7 +110,7 @@ Record one outcome per review. **Proceed** opens the next phase. **Optimise** ke
 
 | Review | After | Evidence and decision | Result |
 | --- | --- | --- | --- |
-| AR-01 | M04 | Do [F01–F05](technical/engineering-foundation.md#foundation-checks) pass on the integrated build, including real graphics paths and a compute-capable device? | [Pending device follow-up](development/foundation-review.md) |
+| AR-01 | M04 | Do [F01–F05](technical/engineering-foundation.md#foundation-checks) pass on the integrated build, including real graphics paths and a compute-capable device? | [Proceed](development/foundation-review.md) |
 | AR-02 | M09 | Do [B01–B04](technical/planetary-physics.md#laboratory-checks) and navigation trials show continuous movement, stable contacts and safe rollback at seams? Check minimap targeting and edit rollback. Record collision cost at both resolutions. | Pending |
 | AR-03 | M16 | Meet the [PoC completion criteria](functional/acceptance-tests.md#definition-of-done). Can a newcomer find, connect and reopen the strait? Record B04 with water, B05, device evidence and decisions on missed targets. | Pending |
 | AR-04 | M22 | Does a first-time player explain the shaman’s initial mana and the farmer’s contribution after the [lesson](design/first-believer.md#playtest)? If confused, revise feedback and replay. | Pending |
