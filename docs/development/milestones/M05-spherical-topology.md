@@ -108,6 +108,10 @@ Signed coverage error in percent for a 15° cap, computed from the numeric model
 
 Centre inclusion makes boundary error non-monotonic at individual sites. QSC's area uniformity alone does not predict the best brush coverage. Compare additional centres and radii on the devices.
 
+## Local map follow-up
+
+The [S24 comparisons](../m05-mobile-results.md#moving-window-decision) favour a moving window at 128 px and 30 Hz for compact Local. The lab retains its original defaults for reproducibility. Compare [camera-centered](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=30&behaviour=Centered) and [moving window](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=30&behaviour=Window) with identical zoom, starting orientation and viewport. Flag sustained frame-rate shifts by recording frames per second alongside the full-run summary. Repeat at each grid size on both backends. This decision leaves world projection selection open.
+
 ## Selection rule
 
 QSC leads on preliminary area uniformity. Keep sigmoid as the principal alternative. Disqualify mappings that fail continuity, invertibility, reproducibility or targeting correctness. Among the remaining candidates prefer the best measured coverage and shape quality that meets device targets with the minimap enabled. If QSC misses, profile cache reuse and batched sampling before comparing the alternatives again. Explain any unresolved trade-off. Never silently change a saved world's mapping to meet a device budget.

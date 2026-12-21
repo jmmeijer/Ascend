@@ -47,6 +47,22 @@ In Ready, map input belongs to the inset through release. Use the same 6 CSS pix
 
 Ignore taps outside the disc. A globe tap selects only the visible side. A known far-side cue rotates the inset first. Marking cancels any brush preview and selects Navigate. Explicit Focus uses the selected direction and current surface clearance, respects reduced motion and can be interrupted. Keep the saved Return point until the next departure to orbit. Overview clears pending targets. Changing scale never changes the active world or spends mana.
 
+## Miracle presentation
+
+These campaign requirements apply after the terrain PoC. The [terrain playground](terrain-poc.md) keeps its live map during edits. First rain and routine casts stay under player control.
+
+| ID | Player-facing rule | Campaign check |
+| --- | --- | --- |
+| FR-CINE-001 | Full follows the [event scale](../design/terrain-manipulation.md#live-miracle-presentation). Short briefly highlights the site in the current view. Off keeps the ordinary interface. Reduced motion suppresses automatic travel and shake. | CINE01 |
+| FR-CINE-002 | While the camera is directed, expose a labelled Skip button for touch and mouse and accept Escape. Keep pause and urgent alerts available. Skip returns control immediately even if flooding continues. | CINE02 |
+| FR-CINE-003 | Restore the previous view, selection and map state where valid. Preserve Return. Show updating areas and block stale map targets. | CINE03 |
+
+**CINE01 · Same cast, same outcome.** Repeat a committed flood from the same save with identical simulation inputs under Full, Short, Off and reduced motion. Compare mana, terrain, water and affected inhabitants at equal ticks. A rejected cast leaves control and mana unchanged.
+
+**CINE02 · Interrupt safely.** Skip during approach, impact and aftermath. Check that the release cannot place a pin, cast again or issue an order. Pause, background and resume during a shot. The clock follows normal pause rules. A second event cannot take over the camera. During possession or immediate combat danger, use an in-place cue and retain control.
+
+**CINE03 · Return before the water settles.** Raise an island across a face seam with a pinned shore. Test natural completion and Skip with the inset open and collapsed. Verify safe camera height, valid pins, accurate Focus and a shoreline that continues to change. Repeat with a lost host and a world replacement. No obsolete selection or map may reappear.
+
 ## Gesture ownership
 
 1. A press on an interface control belongs to that control until release. A press on sky cannot acquire land mid-drag. Keyboard commands only apply to the focused game surface without browser modifiers.

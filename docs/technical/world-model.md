@@ -10,6 +10,7 @@ Start with a working graphics and physics integration. Prove that a body can res
 | [TD-02 · Planetary geometry and minimap](planetary-map.md) | Projection, coordinates, visibility and incremental rendering |
 | [TD-07 · Planetary physics](planetary-physics.md) | Havok Physics V2, radial forces, collision replacement and buoyancy |
 | [TD-06 · Hydrology](hydrology.md) | Finite water, displacement, flooding and conservation |
+| [Miracle Presentation System](planetary-map.md#miracle-presentation-system) | Live camera direction, HUD suspension and safe return during ongoing terrain and water changes |
 | [Architecture decisions](decisions.md) | Trade-offs and evidence that would justify a change |
 
 Module numbers are stable identifiers. Follow the [roadmap](../roadmap.md) for build order.

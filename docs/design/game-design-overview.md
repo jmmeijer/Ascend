@@ -153,6 +153,8 @@ The [minimap](world-navigation.md#the-adaptive-minimap) and the main view share 
 
 Temples, watchtowers or a temporary vision miracle could extend observation. These are progression options to test. Every player starts with orientation, navigation and a route back to their shaman. Expiring vision removes live detail from the map, marker lists and alerts together.
 
+Large miracles can briefly use the [live world as a cinematic](terrain-manipulation.md#live-miracle-presentation). The player can skip the shot while the world continues to respond. Keep the first rain and ordinary terrain work interactive. [Navigation requirements](../functional/navigation.md#miracle-presentation) cover interruption and return.
+
 ## Outcomes and recovery
 
 Scenarios define victory and defeat. The Narrow Crossing treats voluntary patronage and surrender as separate victories. On either outcome, let the player inspect control, worship, food and remembered events before restarting. The terrain PoC has no loss state.

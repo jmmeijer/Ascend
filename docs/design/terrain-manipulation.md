@@ -52,6 +52,24 @@ For [The Narrow Crossing](first-settlement.md#miracles-and-the-land), calibrate 
 2. On Cast, recheck the host, range, permitted area, available mana and current terrain. If the geometry, price or affected parties have changed, refresh the preview and ask the player to confirm again.
 3. Reject an invalid cast in full and mark the reason. On success, charge once, apply the change and recalculate affected orders. A carrier keeps an undelivered parcel. Cutting a route home never reverses an earlier delivery.
 
+## Live miracle presentation
+
+When a volcano breaks the surface, let the player see the water pull away from the rising rock and surge towards the shore. Follow the wave far enough to reveal whether a nearby village escaped. On returning to the map, the player should recognise the new island and see which routes are still flooded. This is a live view of play. A flood can keep spreading after the camera returns.
+
+Choose the treatment by the extent and stakes of the event. These durations are initial playtest targets for Full presentation. They never set the duration of a simulation effect.
+
+| Scale | Example | Camera and interface |
+| --- | --- | --- |
+| Minor | First rain, a brush stroke or a routine local cast | Keep control, feedback and the usual map throughout. |
+| Major | A large causeway closes a strait | Offer 1–3 seconds of emphasis. Reduce the HUD and hide the inset while framing the change. |
+| Cataclysmic | An eruption creates an island or a flood sweeps a valley | Offer a 3–10 second full-screen view of the impact and its consequences. Keep Skip and urgent warnings available. |
+
+After a successful invocation, show the shaman's gesture, frame the affected ground, follow the change and let the player read its aftermath. Return to the player's prior view with safe clearance. If the event has already advanced, join it in progress. Never replay the impact to fit a shot.
+
+A protective ridge might draw attention to villagers reaching high ground. A destructive breach might follow the water towards a granary. Let sound, colour and framing reflect the deity's progression and the actual consequences. The same power can save one settlement and endanger another.
+
+See [presentation controls and checks](../functional/navigation.md#miracle-presentation) and [simulation and map coordination](../technical/planetary-map.md#miracle-presentation-system). These later campaign examples add no powers to the terrain playground.
+
 ## What mastery could add
 
 A later **Causeway** miracle would let the player choose two shores. Preview a strip along the shorter surface arc, with sloped approaches at both ends. Flag cliffs, deep sections and restricted areas before casting. If either bank needs lowering, show that explicitly. A blocked or unaffordable plan stays a preview. Players can still build a cheaper route by hand through the shallows.
