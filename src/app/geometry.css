@@ -97,7 +97,8 @@
   grid-template-columns: 1.2fr 1fr;
   gap: 0.55rem;
 }
-.fields select {
+.fields select,
+#behaviour {
   display: block;
   margin-top: 0.25rem;
   padding: 0 0.45rem;
@@ -236,5 +237,17 @@
 }
 .geometry aside #cacheNote {
   margin: 0;
+  line-height: 1.35;
+}
+
+#mapOptions,
+#behaviourLabel {
+  margin-top: 0.55rem;
+}
+#behaviourLabel:not([hidden]) {
+  display: block;
+}
+.geometry aside #regionNote {
+  margin-top: 0.4rem;
   line-height: 1.35;
 }

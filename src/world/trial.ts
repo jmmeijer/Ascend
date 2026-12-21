@@ -6,7 +6,7 @@ import {
   direction,
   angle,
 } from "./sphere";
-import { disc, pixel } from "./disc";
+import { disc, pixel, type Offset } from "./disc";
 
 export function percentile(samples: number[], fraction: number) {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -14,7 +14,7 @@ export function percentile(samples: number[], fraction: number) {
 }
 
 // Precompute identical sample directions for every projection.
-export function trial(mapping: Mapping, local: boolean) {
+export function trial(mapping: Mapping, local: boolean, offset?: Offset) {
   let seed = 5;
   const rnd = () => {
     seed = (1664525 * seed + 1013904223) >>> 0;
@@ -40,7 +40,7 @@ export function trial(mapping: Mapping, local: boolean) {
     error = Math.max(error, angle(p, direction(mapping, q.f, q.u, q.v)));
   }
   for (const [x, y] of points) {
-    const [a, b] = pixel(disc(x, y, local)!, local)!;
+    const [a, b] = pixel(disc(x, y, local, offset)!, local, offset)!;
     discError = Math.max(discError, Math.hypot(x - a, y - b));
   }
   function timed(label: string, fn: () => void) {
@@ -68,11 +68,12 @@ export function trial(mapping: Mapping, local: boolean) {
         for (const p of track) inverse(p);
       });
       timed("Disc picks", () => {
-        for (const [x, y] of points) inverse(transform(disc(x, y, local)!));
+        for (const [x, y] of points)
+          inverse(transform(disc(x, y, local, offset)!));
       });
       timed("Markers", () => {
         for (const p of scattered)
-          checksum += pixel(transform(p), local)?.[0] ?? 0;
+          checksum += pixel(transform(p), local, offset)?.[0] ?? 0;
       });
     },
   };

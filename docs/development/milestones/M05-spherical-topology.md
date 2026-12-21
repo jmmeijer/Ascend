@@ -46,15 +46,34 @@ Both presets start at QSC 256², Local 192, zoom 1, default pin and orientation,
 2. Check the exported **Map terrain** field. A blocked or failed worker reverts to Direct. Record failed builds separately. **Cache ready** measures elapsed time from request through worker startup, generation and transfer. **Cache bytes** covers the extra retained height array. **Inset buffers** covers the existing pixel directions and image.
 3. Compare Motion raster and Motion overlay medians and p95 alongside frame p95, p99 and stalls. Raster is part of overlay. Check coastlines, rims, face edges and corners at both inset sizes. Repeat after renderer recovery. The [promotion criteria](../../technical/planetary-map.md#local-minimap-experiment) still apply.
 
+### Regional map trials
+
+**Question.** How much CPU time can the minimap save while keeping coastlines readable and taps accurate? Start with these matched QSC 256² Local presets. All use Cached terrain, the 192 px marker layer, default zoom and the same camera. Confirm the renderer in Diagnostics.
+
+| Trial | What changes | What to watch |
+| --- | --- | --- |
+| [192 px every frame](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=192&rate=0&behaviour=Centered) | Reference | Baseline raster time and shoreline detail |
+| [128 px every frame](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=0&behaviour=Centered) | Terrain resolution only | Thin channels and small islands |
+| [128 px at 15 Hz](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=15&behaviour=Centered) | Update rate only | Camera cross movement between updates |
+| [Fixed regional](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=15&behaviour=Fixed) | Same 128 px and 15 Hz target, fixed anchor | Orientation and jumps when the map recentres |
+| [Moving window](https://jmmeijer.github.io/Ascend/?lab=geometry&trial=cached&resolution=128&rate=15&behaviour=Window) | Same settings, translated crop | Drift at the rim and cost of rebuilding the larger image |
+
+Select **Test rotation · 60 s** and save each JSON before changing a setting. Compare the same build and viewport. Repeat in reverse order to check for warm-up and temperature effects. Append `&backend=webgl2` to force the fallback. Phone screening comes first. The physical laptop matrix remains deferred.
+
+- **Terrain resolution** controls pixels across the visible terrain. Auto follows the 192 or 320 px marker canvas. Fixed choices are 96, 128, 144, 192 and 256 px. Expanding with a fixed choice keeps the terrain resolution and enlarges the overlay. World cells per face are independent.
+- **Map refresh** sets the Local terrain or crop update target to every frame, 60, 30, 15 or 10 Hz. The camera cross, footprint and pin follow the displayed view between updates. The target cannot create frames the renderer misses. Fixed and Window rebuild terrain only when necessary.
+- **Motion raster** records per-frame raster time including zero for reuse. **Raster updates** contains only actual redraws. Check count, achieved rate, worst redraw and **Raster mean per frame**. A zero median can hide costly redraws. **Motion map** also includes compositing and marker work. **Map mean per frame** is the broader measure for the experimental sub-1 ms CPU goal. These durations nest inside Motion overlay. Inspect frame p95, p99 and individual stalls before preferring a mode.
+- Outside the sweep, tap a landmark near the centre and rim, press **Focus pin**, and check the same location on the main globe. Repeat at a seam, corner, pole and just before and after a recenter. Reject lost targets, visible drift, unreadable shores or persistent blank edges. The short **Benchmark** deliberately forces redraws and cannot measure cadence savings.
+
 ### Continuous rotation
 
-Use **Test rotation · 60 s** for a reproducible camera sweep. The first two seconds warm up the view. The camera then turns at 12° per second for 60 measured seconds and returns to the original orientation. Local follows the camera and recomputes the terrain raster each frame. Globe keeps its own orientation and reuses the terrain while updating the footprint. Off isolates the main viewport. The map reuses one pixel-direction table and image for its active size (28 bytes per pixel, about 1 MiB at 192 and 2.73 MiB at 320). Projected grid paths are reused for a fixed view. Inset buffers are reported separately from grid arrays. Browser-managed path, surface and GPU allocations are outside these counters.
+Use **Test rotation · 60 s** for a reproducible camera sweep. The first two seconds warm up the view. The camera then turns at 12° per second for 60 measured seconds and returns to the original orientation. Local defaults to camera-centered terrain at every frame. The regional controls can change this. Globe keeps its own orientation and reuses the terrain while updating the footprint. Off isolates the main viewport. The map reuses one pixel-direction table and image for its active size (28 bytes per pixel, about 1 MiB at 192 and 2.73 MiB at 320). Projected grid paths are reused for a fixed view. Inset buffers are reported separately from grid arrays. Browser-managed path, surface and GPU allocations are outside these counters.
 
 The lab requests a screen wake lock for the rotation test and releases it on completion, cancellation or renderer teardown. If the browser declines or revokes the request, tap the planet or the hint to keep the screen awake. Navigation and settings are locked during the sweep. **Stop rotation** cancels the test. Switching away interrupts it.
 
 1. Reload for the default camera. Start with QSC at 256, default zoom, 15° brush, Grid and Faces on, heat off, Local at 192. Keep the viewport fixed. Stop or switch away to discard a run.
 2. Save each JSON before changing anything. Repeat with Globe and Off, then change just the projection or resolution. Repeat the same sequence on forced WebGL 2 and a laptop. Use one warm-up run followed by three recorded runs for final comparisons. Record device and power conditions alongside the files.
-3. Compare median and p95 frame intervals, p99, median instantaneous FPS, mean throughput and the fraction over 20 ms. Inspect individual stalls. Frame samples span successive scene callbacks and include scheduling delays. Overlay CPU includes raster work. Avoid adding those durations. Only Local records a per-frame rotation raster series. A rotation run isolates navigation and excludes the short benchmark's artificial query load. It cannot certify terrain editing or gameplay.
+3. Compare median and p95 frame intervals, p99, median instantaneous FPS, mean throughput and the fraction over 20 ms. Inspect individual stalls. Frame samples span successive scene callbacks and include scheduling delays. Overlay CPU includes raster work. Avoid adding those durations. Both visible inset modes record raster and total map times. Off skips both series. A rotation run isolates navigation and excludes the short benchmark's artificial query load. It cannot certify terrain editing or gameplay.
 
 ### Matched Local runs
 

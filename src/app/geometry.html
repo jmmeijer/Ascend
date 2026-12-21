@@ -77,6 +77,37 @@
     >
     <small id="cacheNote" aria-live="polite"></small>
   </div>
+  <div id="mapOptions">
+    <div class="fields">
+      <label
+        >Terrain resolution<select id="resolution">
+          <option value="0">Auto</option>
+          <option value="96">96 × 96</option>
+          <option value="128">128 × 128</option>
+          <option value="144">144 × 144</option>
+          <option value="192">192 × 192</option>
+          <option value="256">256 × 256</option>
+        </select></label
+      >
+      <label id="rateLabel"
+        >Map refresh<select id="rate">
+          <option value="0">Every frame</option>
+          <option value="60">60 Hz</option>
+          <option value="30">30 Hz</option>
+          <option value="15">15 Hz</option>
+          <option value="10">10 Hz</option>
+        </select></label
+      >
+    </div>
+    <label id="behaviourLabel"
+      >Local map<select id="behaviour">
+        <option value="Centered">Camera-centered</option>
+        <option value="Fixed">Fixed regional</option>
+        <option value="Window">Moving window</option>
+      </select></label
+    >
+    <small id="regionNote"></small>
+  </div>
   <div class="switches" id="presets">
     <button>Centre</button><button>Edge</button><button>Corner</button
     ><button>Pole</button>

@@ -20,7 +20,14 @@ import {
   coverage,
   direction,
 } from "../world/sphere";
-import { disc, pixel, ring } from "../world/disc";
+import {
+  region,
+  RefreshClock,
+  origin,
+  margin,
+  type Behaviour,
+} from "../world/regional";
+import { disc, pixel, ring, type Offset } from "../world/disc";
 import { geometry } from "./terrain";
 import { land } from "../world/relief";
 import { geographySampler } from "../world/geography";
@@ -96,6 +103,49 @@ export function geometryScene(
   let timings: Record<string, string> = {};
   const local = () => input("view").value === "Local";
   const mapEnabled = () => input("view").value !== "Off";
+  const behaviour = () => input("behaviour").value as Behaviour;
+  const rate = () => Number(input("rate").value);
+  const resolution = () => Number(input("resolution").value) || map.width;
+  const bufferScale = () => (local() && behaviour() === "Window" ? margin : 1);
+  const clock = new RefreshClock();
+  let offset: Offset = origin,
+    pending = false,
+    refreshed = false,
+    mapMs = 0;
+  const terrain = document.createElement("canvas");
+  const surface = terrain.getContext("2d")!;
+  function syncRegion(now: number) {
+    refreshed = false;
+    if (!local() || !pending) return;
+    const force = !base;
+    if (!force && !clock.due(now)) return;
+    clock.advance(now, rate(), force);
+    pending = false;
+    const focus = mapForward(back([0, 0, -1]));
+    const next = region(behaviour(), focus);
+    if (force || next.recenter) {
+      inset = view.clone();
+      mapForward = rotation(inset);
+      mapBack = rotation(inset.conjugate());
+      offset = origin;
+      base = undefined;
+    } else offset = next.offset;
+  }
+  function options() {
+    el("mapOptions").hidden = !mapEnabled();
+    el("rateLabel").hidden =
+      el("behaviourLabel").hidden =
+      el("regionNote").hidden =
+        !local();
+    el("regionNote").textContent = {
+      Centered: "Terrain follows the camera. The white cross tracks your view.",
+      Fixed: "The region stays still until the cross approaches its edge.",
+      Window: "A moving crop reuses a larger terrain image.",
+    }[behaviour()];
+    resetResults();
+    invalidate();
+    update();
+  }
   const radius = () => Number(input("radius").value) * deg;
   function select() {
     resetResults();
@@ -146,10 +196,13 @@ export function geometryScene(
     const bound = 1 / (0.9 * zoom);
     camera.orthoLeft = camera.orthoBottom = -bound;
     camera.orthoRight = camera.orthoTop = bound;
-    if (local()) inset = view.clone();
-    mapForward = rotation(inset);
-    mapBack = rotation(inset.conjugate());
-    if (mapChanged || local()) base = undefined;
+    pending = local();
+    if (!local()) {
+      offset = origin;
+      mapForward = rotation(inset);
+      mapBack = rotation(inset.conjugate());
+    }
+    if (mapChanged) base = undefined;
     dirty = true;
   }
   function focus() {
@@ -175,7 +228,7 @@ export function geometryScene(
     let start = true;
     c.beginPath();
     for (const p of points) {
-      const xy = pixel(transform(p), useLocal);
+      const xy = pixel(transform(p), useLocal, useLocal ? offset : undefined);
       if (!xy) {
         start = true;
         continue;
@@ -195,7 +248,7 @@ export function geometryScene(
     c.lineWidth = 2 / size;
     c.strokeStyle = "#fff6bb";
     path(c, brush, transform, isLocal);
-    const pos = pixel(transform(pin), isLocal);
+    const pos = pixel(transform(pin), isLocal, isLocal ? offset : undefined);
     if (!pos) return;
     c.beginPath();
     c.arc(...pos, 5 / size, 0, Math.PI * 2);
@@ -208,18 +261,32 @@ export function geometryScene(
   // table and one reusable image, bounded by the current inset dimensions.
   let rays: Float64Array | undefined;
   let image: ImageData | undefined;
-  let rayLocal = false;
+  let rayLocal = false,
+    rayScale = 0;
   function raster(tile = false) {
     const t = performance.now(),
-      w = map.width;
+      scale = bufferScale(),
+      w = resolution() * scale;
     const isLocal = local();
-    if (!rays || image?.width !== w || rayLocal !== isLocal) {
+    if (
+      !rays ||
+      image?.width !== w ||
+      rayLocal !== isLocal ||
+      rayScale !== scale
+    ) {
       image = mini.createImageData(w, w);
       rays = new Float64Array(w * w * 3);
       rayLocal = isLocal;
+      rayScale = scale;
       for (let j = 0; j < w; j++)
         for (let i = 0; i < w; i++) {
-          const point = disc((2 * i + 1) / w - 1, 1 - (2 * j + 1) / w, isLocal);
+          const point = disc(
+            ((2 * i + 1) / w - 1) * scale,
+            (1 - (2 * j + 1) / w) * scale,
+            isLocal,
+            undefined,
+            scale,
+          );
           if (point) rays.set(point, 3 * (j * w + i));
         }
     }
@@ -230,7 +297,7 @@ export function geometryScene(
     for (let j = begin; j < end; j++)
       for (let i = begin; i < end; i++) {
         const offset = 3 * (j * w + i);
-        // Pixel centres on both supported even grids are strictly inside or outside.
+        // Pixel centres on the supported even grids are strictly inside or outside.
         if (!rays[offset + 2]) continue;
         p[0] = rays[offset]!;
         p[1] = rays[offset + 1]!;
@@ -321,8 +388,31 @@ export function geometryScene(
     }
     mark(ctx, forward, r / scale);
     if (mapEnabled()) {
-      base ??= raster();
-      mini.putImageData(base, 0, 0);
+      const mapStart = performance.now();
+      syncRegion(mapStart);
+      if (!base) {
+        base = raster();
+        refreshed = true;
+        if (terrain.width !== base.width)
+          terrain.width = terrain.height = base.width;
+        surface.putImageData(base, 0, 0);
+      }
+      const size = resolution(),
+        halfSize = size / 2,
+        pad = (base.width - size) / 2;
+      mini.resetTransform();
+      mini.clearRect(0, 0, map.width, map.height);
+      mini.drawImage(
+        terrain,
+        pad + offset[0] * halfSize,
+        pad - offset[1] * halfSize,
+        size,
+        size,
+        0,
+        0,
+        map.width,
+        map.height,
+      );
       const half = map.width / 2;
       mini.setTransform(half, 0, 0, -half, half, half);
       mini.strokeStyle = "#ffffffaa";
@@ -343,6 +433,25 @@ export function geometryScene(
       path(mini, footprint, mapForward, local());
       footprintMs = performance.now() - clipStart;
       mark(mini, mapForward, half, local());
+      if (local()) {
+        const center = pixel(mapForward(back([0, 0, -1])), true, offset);
+        if (center) {
+          const [x, y] = center,
+            d = 6 / half;
+          mini.beginPath();
+          mini.moveTo(x - d, y);
+          mini.lineTo(x + d, y);
+          mini.moveTo(x, y - d);
+          mini.lineTo(x, y + d);
+          mini.strokeStyle = "#072541";
+          mini.lineWidth = 3 / half;
+          mini.stroke();
+          mini.strokeStyle = "#fff";
+          mini.lineWidth = 1.5 / half;
+          mini.stroke();
+        }
+      }
+      mapMs = performance.now() - mapStart;
     }
     overlayMs = performance.now() - t;
     dirty = false;
@@ -431,6 +540,7 @@ export function geometryScene(
           (e.clientX - box.left - box.width / 2) / r,
           (box.top + box.height / 2 - e.clientY) / r,
           isMap && local(),
+          isMap && local() ? offset : undefined,
         );
         if (p) {
           pin = unit(...(isMap ? mapBack : back)(p));
@@ -489,11 +599,13 @@ export function geometryScene(
   });
   on(el("radius"), "change", select);
   on(el("sampler"), "change", configureCache);
+  for (const name of ["resolution", "rate", "behaviour"])
+    on(el(name), "change", options);
   on(el("view"), "change", () => {
     configureCache();
     el("inset").hidden = !mapEnabled();
     inset = view.clone();
-    update();
+    options();
   });
   on(el("mapSize"), "click", () => {
     const big = el("inset").classList.toggle("large");
@@ -515,7 +627,7 @@ export function geometryScene(
   });
   scene.onBeforeRenderObservable.add(() => {
     if (motion) advanceMotion();
-    else if (dirty) draw();
+    else if (dirty || (pending && clock.due(performance.now()))) draw();
   });
   let saved = "";
   const measure = el("measure") as HTMLButtonElement;
@@ -538,6 +650,8 @@ export function geometryScene(
         grid.n,
         input("view").value,
         sampler(),
+        resolution(),
+        ...(local() ? [behaviour(), rate() ? rate() + "Hz" : "frame"] : []),
         engine.isWebGPU ? "WebGPU" : "WebGL2",
       ].join("-") + ".json";
     link.click();
@@ -559,6 +673,9 @@ export function geometryScene(
       inset.toString(),
       pin.join(),
       sampler(),
+      resolution(),
+      local() ? behaviour() : "-",
+      local() ? rate() : "-",
     ].join("/");
   function save(
     kind: string,
@@ -595,6 +712,8 @@ export function geometryScene(
     | {
         trial: MotionTrial;
         original: Quaternion;
+        inset: Quaternion;
+        offset: Offset;
         start: string;
         width: number;
         progress: string;
@@ -605,7 +724,16 @@ export function geometryScene(
     if (!motion) return;
     motion.unlock();
     view = motion.original;
+    inset = motion.inset;
+    offset = motion.offset;
+    base = undefined;
     update(false);
+    // Restore the pre-trial regional anchor, including a nonzero crop.
+    if (local()) {
+      mapForward = rotation(inset);
+      mapBack = rotation(inset.conjugate());
+      pending = false;
+    }
     motion = undefined;
     measure.disabled = false;
     motionButton.textContent = "Test rotation · 60 s";
@@ -629,6 +757,8 @@ export function geometryScene(
         "Motion frame": trial.frames,
         "Motion overlay": trial.overlays,
         "Motion raster": trial.rasters,
+        "Motion map": trial.maps,
+        "Raster updates": trial.updates,
       });
       el("benchText").textContent =
         "Done · " +
@@ -648,7 +778,11 @@ export function geometryScene(
     draw();
     if (step.sampling) {
       trial.overlays.push(overlayMs);
-      if (local()) trial.rasters.push(refreshMs);
+      if (mapEnabled()) {
+        trial.maps.push(mapMs);
+        trial.rasters.push(refreshed ? refreshMs : 0);
+        if (refreshed) trial.updates.push(refreshMs);
+      }
     }
   }
   on(motionButton, "click", () => {
@@ -663,6 +797,7 @@ export function geometryScene(
     >("section aside :is(button,input,select):enabled:not(#motion)");
     for (const control of controls) control.disabled = true;
     el("stage").inert = true;
+    if (local()) base = undefined;
     const release = keepScreenAwake(el("wakeHint"));
     motionButton.textContent = "Stop rotation";
     motion = {
@@ -673,6 +808,8 @@ export function geometryScene(
       },
       trial: new MotionTrial(),
       original: view,
+      inset,
+      offset,
       start: settings(),
       width: ink.clientWidth,
       progress: "",
@@ -745,9 +882,11 @@ export function geometryScene(
     }
   }
   function invalidate() {
+    pending = local();
     base = undefined;
     dirty = true;
   }
+  on(terrain, "contextrestored", invalidate);
   on(map, "contextrestored", invalidate);
   on(ink, "contextrestored", invalidate);
   let generation = 0;
@@ -762,13 +901,17 @@ export function geometryScene(
   );
   on(measure, "click", async () => {
     resetResults();
+    if (pending) {
+      base = undefined;
+      draw();
+    }
     input("sampler").disabled = input("view").disabled = true;
     motionButton.disabled = true;
     measure.disabled = true;
     const start = settings(),
       epoch = generation;
     try {
-      const data = trial(grid.m, local());
+      const data = trial(grid.m, local(), local() ? offset : undefined);
       const frames: number[] = [],
         paint: number[] = [],
         cached: number[] = [],
@@ -845,7 +988,7 @@ export function geometryScene(
   motionButton.textContent = "Test rotation · 60 s";
   el("inset").hidden = !mapEnabled();
   rebuild();
-  update();
+  options();
   configureCache();
   const report = () => {
     const { stats: s } = grid;
@@ -853,6 +996,9 @@ export function geometryScene(
       Projection: grid.m,
       "Cells per face": grid.n + "²",
       "Grid build": grid.build.toFixed(2) + " ms",
+      "Terrain surface RGBA estimate": mapEnabled()
+        ? 4 * (resolution() * bufferScale()) ** 2 + " bytes"
+        : "Off",
       "Inset buffers":
         (rays?.byteLength ?? 0) + (image?.data.byteLength ?? 0) + " bytes",
       "CPU arrays": grid.bytes + " bytes",
@@ -872,6 +1018,17 @@ export function geometryScene(
       "Round trip": lookupError.toExponential(3) + "°",
       Inset: input("view").value,
       "Map terrain": sampler(),
+      "Terrain width": mapEnabled() ? resolution() + " px" : "Off",
+      "Backing width": mapEnabled()
+        ? resolution() * bufferScale() + " px"
+        : "Off",
+      "Marker width": mapEnabled() ? map.width + " px" : "Off",
+      "Local mode": local() ? behaviour() : "—",
+      "Refresh target": local()
+        ? rate()
+          ? rate() + " Hz"
+          : "Every frame"
+        : "—",
       "Cache bytes": String(cacheBytes),
       "Cache ready": cached ? cacheMs.toFixed(2) + " ms" : "—",
       "Last raster": mapEnabled() ? refreshMs.toFixed(2) + " ms" : "Off",

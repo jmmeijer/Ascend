@@ -5,6 +5,8 @@ import { percentile } from "./trial";
 export class MotionTrial {
   readonly frames: number[] = [];
   readonly overlays: number[] = [];
+  readonly maps: number[] = [];
+  readonly updates: number[] = [];
   readonly rasters: number[] = [];
   private start?: number;
   private last?: number;
@@ -27,7 +29,18 @@ export class MotionTrial {
     };
   }
   summary() {
+    const avg = (values: number[]) =>
+      (values.reduce((a, b) => a + b, 0) / this.frames.length).toFixed(3) +
+      " ms";
     return {
+      "Raster count": String(this.updates.length),
+      "Raster rate":
+        ((1000 * this.updates.length) / this.measured).toFixed(2) + " Hz",
+      "Raster mean per frame": avg(this.rasters),
+      "Map mean per frame": avg(this.maps),
+      "Worst raster": this.updates.length
+        ? percentile(this.updates, 1).toFixed(2) + " ms"
+        : "—",
       "Motion duration": (this.measured / 1000).toFixed(2) + " s",
       "Motion frames": String(this.frames.length),
       "Motion FPS": percentile(
