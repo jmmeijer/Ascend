@@ -12,3 +12,15 @@ export function webGPUFailure(error: unknown) {
   if (/timed out/i.test(message)) return "First draw timed out";
   return "Initialisation failed";
 }
+
+export function whenVisible() {
+  return new Promise<void>((resolve) => {
+    function resume() {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", resume);
+      resolve();
+    }
+    document.addEventListener("visibilitychange", resume);
+    resume();
+  });
+}

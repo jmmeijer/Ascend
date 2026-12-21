@@ -111,3 +111,57 @@ test("return trace pairs the last hidden step with the same renderer session", a
   expect(pair[0]).toBe(pair[1]);
   await expect(session).toHaveText(id);
 });
+
+test("geometry waits for foreground after context loss and keeps the selected location", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.goto("./?lab=geometry&backend=webgl2");
+  const status = page.getByRole("status");
+  await expect(status).toHaveText("WebGL 2", { timeout: 20000 });
+  await page.locator("#size").selectOption("256");
+  await page.getByText("Corner", { exact: true }).click();
+  await page.locator("#plus").click();
+  await page.locator("#inspect").click();
+  const pin = page.locator('dt:text-is("Pin direction") + dd');
+  const before = await pin.innerText();
+  await page.locator("#close").click();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    const canvas = document.querySelector<HTMLCanvasElement>("#planet canvas")!;
+    canvas.dataset.original = "yes";
+    canvas
+      .getContext("webgl2")!
+      .getExtension("WEBGL_lose_context")!
+      .loseContext();
+  });
+  await expect(status).toHaveAttribute("data-state", "loading");
+  await expect(page.locator("#planet canvas")).toHaveAttribute(
+    "data-original",
+    "yes",
+  );
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: false,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(status).toHaveText("WebGL 2", { timeout: 20000 });
+  await expect(page.locator("#planet canvas")).toHaveCount(1);
+  await expect(page.locator("#size")).toHaveValue("256");
+  await page.locator("#inspect").click();
+  await expect(pin).toHaveText(before);
+  await expect(
+    page.locator('dt:text-is("Last graphics interruption") + dd'),
+  ).toHaveText("WebGL 2 · Context lost · hidden");
+  expect(
+    await page.evaluate(
+      () => performance.getEntriesByName("ascend-ready").length,
+    ),
+  ).toBe(2);
+});

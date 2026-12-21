@@ -1,5 +1,5 @@
 import { diagnostics, type Session } from "./diagnostics";
-import { candidates, webGPUFailure } from "./startup";
+import { candidates, webGPUFailure, whenVisible } from "./startup";
 import { render, PhysicsError } from "../render/session";
 
 import type { DropSnapshot } from "../physics/drop";
@@ -57,13 +57,19 @@ link.href = physics
     ? "?lab=physics&backend=webgl2"
     : "?lab=physics";
 let session: Session | undefined;
-const report = diagnostics(() => session);
+let view: import("../render/geometry").GeometryView | undefined;
+let interruption = "None";
+const report = diagnostics(
+  () => session,
+  () => interruption,
+);
 let revision = 0;
 async function start() {
   const id = ++revision;
-  const began = id === 1 ? 0 : performance.now();
+  let began = id === 1 ? 0 : performance.now();
   retry.hidden = true;
   if (!geometry) drop.hidden = pause.hidden = true;
+  if (session?.atlas) view = session.atlas.snapshot();
   if (session?.lab) {
     checkpoint = session.lab.clock.snapshot;
     if (session.lab.clock.queued)
@@ -83,6 +89,11 @@ async function start() {
         : "Starting",
   );
   for (const backend of candidates(forceGL, "gpu" in navigator)) {
+    if (document.hidden) {
+      await whenVisible();
+      began = performance.now();
+    }
+    if (id !== revision) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute(
       "aria-label",
@@ -97,7 +108,13 @@ async function start() {
       const result = await render(
         canvas,
         backend,
-        () => {
+        (reason) => {
+          if (revision !== id || interrupted) return;
+          interruption =
+            backend +
+            " · " +
+            reason +
+            (document.hidden ? " · hidden" : " · visible");
           interrupted = true;
           if (ready && revision === id)
             queueMicrotask(() => {
@@ -107,6 +124,7 @@ async function start() {
         physics ? show : undefined,
         checkpoint,
         geometry,
+        view,
       );
       if (id !== revision || interrupted) {
         result.dispose();
@@ -137,14 +155,22 @@ async function start() {
         retry.hidden = false;
         return;
       }
+      if (!interrupted && backend === "WebGL 2")
+        interruption = backend + " · " + webGPUFailure(error);
       if (backend === "WebGPU") report(webGPUFailure(error));
     }
+  }
+  // The final candidate can itself lose its context during hidden setup.
+  if (document.hidden) {
+    await whenVisible();
+    if (id === revision) void start();
+    return;
   }
   host.replaceChildren();
   status.dataset.state = "error";
   if (physics) show("Unable to display the lab.");
   status.textContent =
-    "Graphics unavailable. Check hardware acceleration or try another browser.";
+    "Graphics unavailable. Try again to restart the renderer.";
   retry.hidden = false;
 }
 retry.addEventListener("click", () => void start());
