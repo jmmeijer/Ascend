@@ -16,6 +16,7 @@ export async function render(
   restore?: DropSnapshot,
   geometry: boolean | "surface" = false,
   view?: import("./geometry").GeometryView,
+  signal?: AbortSignal,
 ) {
   let engine: Engine | WebGPUEngine | undefined;
   let compute: ReturnType<typeof probe> | undefined;
@@ -96,12 +97,15 @@ export async function render(
     if (active.isWebGPU)
       void (active as WebGPUEngine)._device.lost.then(onLost);
     else canvas.addEventListener("webglcontextlost", onLost, { once: true });
-    const world =
+    // A previous mode can finish importing after the new controls appear.
+    const build =
       geometry === "surface"
-        ? (await import("./surface")).surfaceScene(active, view)
+        ? (await import("./surface")).surfaceScene
         : geometry
-          ? (await import("./geometry")).geometryScene(active, view)
+          ? (await import("./geometry")).geometryScene
           : undefined;
+    signal?.throwIfAborted();
+    const world = build?.(active, view);
     atlas = world?.atlas;
     const fixture =
       world ??
@@ -113,6 +117,7 @@ export async function render(
             })
         : planetScene(active));
     lab = fixture.lab;
+    signal?.throwIfAborted();
     if (interrupted) throw new Error("Context lost during setup");
     const { scene, target } = fixture;
     instrumentation = new SceneInstrumentation(scene);
@@ -146,7 +151,11 @@ export async function render(
           failDraw?.(new Error("First draw timed out"));
         }, remaining);
       }
+      const cancel = () =>
+        finish(new DOMException("Mode changed", "AbortError"));
+      signal?.addEventListener("abort", cancel, { once: true });
       function finish(error?: unknown) {
+        signal?.removeEventListener("abort", cancel);
         window.clearTimeout(timer);
         document.removeEventListener("visibilitychange", watch);
         failDraw = undefined;
