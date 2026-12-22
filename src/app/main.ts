@@ -1,3 +1,4 @@
+import { setupMusic } from "./music";
 import { diagnostics, type Session } from "./diagnostics";
 import { candidates, webGPUFailure, whenVisible } from "./startup";
 import { render, PhysicsError } from "../render/session";
@@ -7,6 +8,7 @@ import "./style.css";
 import "./geometry.css";
 import markup from "./geometry.html?raw";
 import surfaceMarkup from "./surface.html?raw";
+setupMusic();
 const params = new URL(location.href).searchParams;
 const surface = params.get("lab") === "surface";
 const geometry = surface || params.get("lab") === "geometry";
