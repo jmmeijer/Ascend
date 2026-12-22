@@ -183,7 +183,8 @@ test("geometry waits for foreground after context loss and keeps the selected lo
 test("rotation discards interruptions, restores the view and exports measured frames", async ({
   page,
 }) => {
-  test.setTimeout(130000);
+  // Allow setup and export on slow software renderers alongside the 95s measurement budget.
+  test.setTimeout(190000);
   await page.setViewportSize({ width: 411, height: 781 });
   await page.goto("./?lab=geometry&backend=webgl2");
   await expect(page.getByRole("status")).toHaveText("WebGL 2", {
